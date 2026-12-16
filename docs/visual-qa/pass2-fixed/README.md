@@ -87,7 +87,17 @@ was deleted.
 
 ---
 
-## 4. Files
+## 4. Live app spot-check
+
+`http://192.168.86.32:8091` (deployed at `03e685f`, before this branch) was read
+through the Paseo browser: the System page and the status bar still show the
+pre-fix state — bare `slskd connected` dot on the left, no budget meter in the
+bar, five panels in three rows with underline sub-tabs, and at `$0.23 / $25.00`
+the budget fill is a single sub-pixel tick. That is the state described in
+report §3 and §6.1, so the deltas fixed here match what the deployment renders.
+No live job was deleted; the delete flow was exercised only on the mock preview.
+
+## 5. Files
 
 `before/` — jobs (desktop, mobile), job-1 (desktop), search (desktop, mobile),
 review (mobile), system (desktop, mobile), event log (desktop, mobile).
@@ -99,7 +109,7 @@ three delete-flow shots.
 colours, filter chips, touch targets, System panels/meter/runtime, job-detail grid
 and meta, search cells, review meta, log row.
 
-## 5. Reproduce
+## 6. Reproduce
 
 ```bash
 # mock preview (reseed the temp dir for the 10-job dataset)
