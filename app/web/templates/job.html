@@ -29,42 +29,45 @@
 {% set status_tones = {"auto": "info", "review": "warn", "overridden": "muted"} %}
 
 {% block content %}
-<nav class="breadcrumb" aria-label="Breadcrumb">
-  <a href="/">Jobs</a><span class="crumb-sep" aria-hidden="true">/</span><span class="mono">#{{ job.id }}</span>
-</nav>
-
+{# One flat header block with a single bottom hairline (Stitch job detail 42):
+   breadcrumb, title + state pill + actions, labelled meta, pipeline strip. #}
 <header class="detail-head">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Jobs</a><span class="crumb-sep" aria-hidden="true">/</span><span class="mono">#{{ job.id }}</span>
+  </nav>
+
   <div class="detail-title-row">
     <h1 class="page-title">{{ title }}</h1>
     <span class="badge" data-tone="{{ state_tone(job.state) }}">{{ state_label(job.state) }}</span>
+    <div class="detail-actions">
+      <form method="post" action="/jobs/{{ job.id }}/run">
+        <button class="btn btn-outline" type="submit">Re-plan</button>
+      </form>
+      {% if files and job.state != "imported" %}
+      <form method="post" action="/jobs/{{ job.id }}/import">
+        <button class="btn btn-primary" type="submit">{{ "Preview Import" if settings.dry_run else "Import" }}</button>
+      </form>
+      {% endif %}
+      {# destructive and quiet: never a primary CTA, always two steps (open, then
+         delete) and the copy says the files are kept #}
+      <details class="detail-delete" data-row-menu>
+        <summary class="btn btn-outline" data-tone="bad" title="Delete this job">Delete job</summary>
+        <div class="detail-delete-body">
+          <p>Removes job #{{ job.id }}, its decisions, overrides and events. Files already in staging or quarantine are kept.</p>
+          <form method="post" action="/jobs/{{ job.id }}/delete">
+            <button class="btn btn-danger" type="submit">Delete job #{{ job.id }}</button>
+          </form>
+        </div>
+      </details>
+    </div>
   </div>
+
   <p class="detail-meta mono">
     {% for label, value in facts %}<span class="meta-pair"><span class="meta-key">{{ label }}</span><span class="meta-val">{{ value }}</span></span>{% endfor %}
   </p>
-  <div class="detail-actions">
-    <form method="post" action="/jobs/{{ job.id }}/run">
-      <button class="btn btn-outline" type="submit">Re-plan</button>
-    </form>
-    {% if files and job.state != "imported" %}
-    <form method="post" action="/jobs/{{ job.id }}/import">
-      <button class="btn btn-primary" type="submit">{{ "Preview Import" if settings.dry_run else "Import" }}</button>
-    </form>
-    {% endif %}
-    {# destructive and quiet: never a primary CTA, always two steps (open, then
-       delete) and the copy says the files are kept #}
-    <details class="detail-delete" data-row-menu>
-      <summary class="btn btn-outline" data-tone="bad" title="Delete this job">Delete job</summary>
-      <div class="detail-delete-body">
-        <p>Removes job #{{ job.id }}, its decisions, overrides and events. Files already in staging or quarantine are kept.</p>
-        <form method="post" action="/jobs/{{ job.id }}/delete">
-          <button class="btn btn-danger" type="submit">Delete job #{{ job.id }}</button>
-        </form>
-      </div>
-    </details>
-  </div>
-</header>
 
-{{ pipeline_strip(job.state) }}
+  {{ pipeline_strip(job.state) }}
+</header>
 
 {# §1 ACQUISITION only exists when a prompt was recorded: a manual grab has no
    prompt, no query plan and no Source selection, so the section is omitted
@@ -77,49 +80,53 @@
     <span class="section-hint mono">{{ "prompt" if job.prompt else "manual grab" }}</span>
     <span class="chev" aria-hidden="true">›</span>
   </summary>
-  <div class="section-body">
-    <div class="kv">
-      <div class="kv-row">
-        <span class="kv-key">Original prompt</span>
-        <span class="kv-val">
-          {% if job.prompt %}
-          <q class="prompt-quote">{{ job.prompt }}</q>
-          {% else %}
-          <span class="muted">Manual grab — no natural-language prompt recorded.</span>
-          {% endif %}
-        </span>
+  {# flat rows: hairline between rows only, no inner card (Stitch 42 §1) #}
+  <div class="section-body acq-body">
+    <div class="acq-row">
+      <span class="acq-key mono">Original prompt</span>
+      {% if job.prompt %}
+      <q class="prompt-quote">{{ job.prompt }}</q>
+      {% else %}
+      <span class="muted">Manual grab — no natural-language prompt recorded.</span>
+      {% endif %}
+    </div>
+
+    <div class="acq-row">
+      <div class="subhead-row">
+        <span class="subhead">Planned queries</span>
+        {% if query_plan %}<span class="mono muted">{{ query_plan.candidate_count or 0 }} candidates</span>{% endif %}
       </div>
+      {% if job.query_plan_json and query_plan_slim.queries %}
+      {# the plan is a JSON attribute: single quotes, because tojson escapes < > & '
+         but not the double quotes that would otherwise end the attribute #}
+      <div class="variant-list" data-query-variants data-query-plan='{{ query_plan_slim | tojson }}'>
+        <noscript><p class="empty-inline">Query plan recorded; enable JavaScript to expand the variant pills.</p></noscript>
+      </div>
+      {{ json_drawer(job.query_plan_json, "Query plan JSON") }}
+      {% elif job.query_plan_json %}
+      {# planning found nothing: no pills and no empty JSON drawer (NEW-5) #}
+      <p class="empty-inline">Planning found no query variants — Re-plan retries the request.</p>
+      {% else %}
+      <p class="empty-inline">No query plan recorded for this job.</p>
+      {% endif %}
     </div>
 
-    <div class="subhead-row">
-      <span class="subhead">Planned queries</span>
-      {% if query_plan %}<span class="mono muted">{{ query_plan.candidate_count or 0 }} candidates</span>{% endif %}
+    <div class="acq-row">
+      <div class="subhead-row"><span class="subhead">Source selection</span></div>
+      {% if pick %}
+      <p class="inline-value mono">
+        {{ pick.choice }} · {{ (pick.confidence * 100) | round | int }}% confidence ·
+        {{ pick.provider }}/{{ pick.model }}
+      </p>
+      {% else %}
+      <p class="empty-inline">No source-selection decision recorded for this job.</p>
+      {% endif %}
     </div>
-    {% if job.query_plan_json and query_plan_slim.queries %}
-    <div class="variant-list" data-query-variants data-query-plan="{{ query_plan_slim | tojson | e }}">
-      <noscript><p class="empty-inline">Query plan recorded; enable JavaScript to expand the variant pills.</p></noscript>
-    </div>
-    {{ json_drawer(job.query_plan_json, "Query plan JSON") }}
-    {% elif job.query_plan_json %}
-    {# planning found nothing: no pills and no empty JSON drawer (NEW-5) #}
-    <p class="empty-inline">Planning found no query variants — Re-plan retries the request.</p>
-    {% else %}
-    <p class="empty-inline">No query plan recorded for this job.</p>
-    {% endif %}
 
-    <div class="subhead-row"><span class="subhead">Source selection</span></div>
-    {% if pick %}
-    <p class="inline-value mono">
-      {{ pick.choice }} · {{ (pick.confidence * 100) | round | int }}% confidence ·
-      {{ pick.provider }}/{{ pick.model }}
-    </p>
-    {% else %}
-    <p class="empty-inline">No source-selection decision recorded for this job.</p>
-    {% endif %}
     {% if progress %}
-    <div class="kv-row">
-      <span class="kv-key">Download progress</span>
-      <span class="kv-val mono">
+    <div class="acq-row">
+      <span class="acq-key mono">Download progress</span>
+      <span class="inline-value mono">
         {{ progress.completed }}/{{ progress.files }} files · {{ (progress.pct * 100) | round | int }}%
         {% if progress.error %} · {{ progress.error }}{% endif %}
       </span>
@@ -133,17 +140,17 @@
   <summary class="section-summary">
     <span class="section-kicker mono">{{ "%02d" | format(section_base + 1) }}</span>
     <span class="section-title">Enrich &amp; Import Plan</span>
-    <span class="section-hint mono">{{ rules.import_mode }}</span>
+    {# mode status lives in the summary, as Stitch does: the body starts with the
+       key-value strip. The long form needs room, so 390px gets the short one. #}
+    <span class="section-mode mono" data-tone="{{ 'warn' if settings.dry_run else 'bad' }}">
+      <span class="mode-lg">{{ "Dry-Run Move" if settings.dry_run else "Live write" }} · import_mode: {{ rules.import_mode }}{% if settings.dry_run %} · no files written{% else %} · conflicts quarantine{% endif %}</span>
+      <span class="mode-sm">{{ "Dry-run" if settings.dry_run else "Live" }} {{ rules.import_mode }}</span>
+    </span>
     <span class="chev" aria-hidden="true">›</span>
   </summary>
-  <div class="section-body">
-    <div class="mode-line">
-      {{ badge("DRY RUN" if settings.dry_run else "LIVE", "warn" if settings.dry_run else "bad") }}
-      <span class="mono muted">import_mode: {{ rules.import_mode }}</span>
-      <span class="muted">{{ "Preview only — no files are written." if settings.dry_run else "Live write mode — conflicts quarantine, never overwrite." }}</span>
-    </div>
-
-    {# labelled summary cells, as the Stitch 4-column bar (D-7) #}
+  <div class="section-body flush">
+    {# labelled summary cells, as the Stitch 4-column bar (D-7): vertical hairlines
+       and one bottom hairline, no box #}
     {% set roman = plan.get("romanized") if plan.get("romanized") else None %}
     <div class="kv-grid">
       <div class="kv-cell">
@@ -184,9 +191,11 @@
       </div>
     </div>
 
+    {# routing override: one full-width tinted row with inline labels, closed by a
+       hairline — not a rounded box #}
     <form class="override-bar" method="post" action="/jobs/{{ job.id }}/force_rule" data-rule-form>
-      <label class="field">
-        <span class="field-label">Folder rule</span>
+      <label class="ov-field">
+        <span class="ov-label mono">Folder rule</span>
         <select class="select" name="rule">
           {% if not plan.get("rule") %}<option value="" disabled selected>— no rule yet —</option>{% endif %}
           {% for option in rules.routing %}
@@ -194,8 +203,8 @@
           {% endfor %}
         </select>
       </label>
-      <label class="field field-grow">
-        <span class="field-label">Folder name</span>
+      <label class="ov-field ov-field-grow">
+        <span class="ov-label mono">Folder name</span>
         <input class="input mono" name="name" value="{{ dest_name }}"
                placeholder="Override the folder name (Folder name decision)">
       </label>
@@ -203,34 +212,60 @@
               {{ "disabled" if not plan.get("rule") }}>Override &amp; Re-plan</button>
     </form>
 
-    <div class="subhead-row">
-      <span class="subhead">File plan</span>
-      <span class="mono muted">{{ files | length }} file{{ "" if files | length == 1 else "s" }}</span>
-    </div>
     {% if files %}
-    <div class="file-plan" role="table" aria-label="File plan">
-      <div class="file-plan-head" role="row">
-        <span role="columnheader">Source</span>
-        <span role="columnheader">Destination</span>
-      </div>
-      {% for f in files[:120] %}
-      {% set tags = f.tags or {} %}
-      <div class="file-plan-row" role="row">
-        <span class="file-src-cell" role="cell" title="{{ f.src }}">
-          {{ play_button(f.preview, "Play " ~ f.src.rsplit("/", 1)[-1]) }}
-          <span class="file-src mono">{{ f.src.rsplit("/", 1)[-1] }}</span>
-          {% if tags.get("length_s") %}<span class="file-dur mono">{{ tags.get("length_s") | mmss }}</span>{% endif %}
-        </span>
-        <span class="file-arrow" aria-hidden="true">→</span>
-        <span class="file-dst mono" role="cell" title="{{ f.dst }}">{{ f.dst_rel or f.dst }}</span>
-      </div>
-      {% endfor %}
-      {% if files | length > 120 %}
-      <p class="empty-inline">…and {{ (files | length) - 120 }} more files</p>
-      {% endif %}
-    </div>
+    {# per-file diff preview as a real table (spec §4B): header row, hairline row
+       separators, no surrounding box #}
+    <table class="file-plan">
+      <colgroup>
+        <col class="fp-col-src">
+        <col class="fp-col-arrow">
+        <col class="fp-col-dst">
+        <col class="fp-col-tags">
+        <col class="fp-col-lyrics">
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col">Source file</th>
+          <th scope="col" aria-label="to">→</th>
+          <th scope="col">Destination filename</th>
+          <th scope="col">Tags</th>
+          <th scope="col">Lyrics</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in files[:120] %}
+        {% set tags = f.tags or {} %}
+        {% set kbps = (tags.get("bitrate") / 1000) | round | int if tags.get("bitrate") else None %}
+        {% set drel = f.dst_rel or f.dst %}
+        {% set dparts = drel.rsplit("/", 1) %}
+        <tr>
+          <td>
+            <span class="file-src-cell">
+              {{ play_button(f.preview, "Play " ~ f.src.rsplit("/", 1)[-1]) }}
+              <span class="file-src mono" title="{{ f.src }}">{{ f.src.rsplit("/", 1)[-1] }}</span>
+              {% if tags.get("length_s") %}<span class="file-dur mono">{{ tags.get("length_s") | mmss }}</span>{% endif %}
+            </span>
+          </td>
+          <td class="file-arrow" aria-hidden="true">→</td>
+          <td class="file-dst mono" title="{{ f.dst }}">
+            {%- if dparts | length > 1 %}<span class="fp-dst-dir">{{ dparts[0] }}/</span>{% endif -%}
+            {{- dparts[-1] -}}
+          </td>
+          <td class="file-tags mono">
+            {{ kbps ~ "k" if kbps else "—" }}{% if not tags.get("title") %} <span class="muted">untagged</span>{% endif %}
+          </td>
+          <td class="file-lyrics mono" data-has="{{ 'yes' if f.has_lyrics else 'no' }}">
+            {{ "✓ .lrc" if f.has_lyrics else "– none" }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if files | length > 120 %}
+    <p class="file-plan-foot mono">+ {{ (files | length) - 120 }} more files</p>
+    {% endif %}
     {% else %}
-    <p class="empty-inline">No plan yet — Re-plan builds the destination diff.</p>
+    <p class="empty-inline flush-pad">No plan yet — Re-plan builds the destination diff.</p>
     {% endif %}
   </div>
 </details>

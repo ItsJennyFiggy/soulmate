@@ -840,17 +840,19 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
    Job detail
    ========================================================================== */
 
+/* one flat header block closed by a single hairline (Stitch job detail 42):
+   breadcrumb, title + state + actions, labelled meta, pipeline strip */
 .detail-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 8px 14px;
+  flex-direction: column;
+  gap: 8px;
   margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline);
 }
+.detail-head .breadcrumb { margin-bottom: 0; }
 .detail-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .detail-meta {
-  flex-basis: 100%;
-  order: 3;
   display: flex;
   flex-wrap: wrap;
   gap: 2px 12px;
@@ -869,16 +871,13 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .meta-val { min-width: 0; overflow-wrap: anywhere; }
 .detail-actions { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
 
+/* pipeline strip: a bare line inside the header, never its own panel */
 .pipeline-strip {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 4px 8px;
-  padding: 9px 12px;
-  margin-bottom: 12px;
-  background: var(--panel);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
+  padding: 0;
   font: 500 10.5px/1.5 var(--font-mono);
 }
 .pipeline-card {
@@ -939,6 +938,11 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
   color: var(--muted);
 }
 .section-hint { margin-left: auto; color: var(--disabled); font-size: 10.5px; }
+/* import mode status, right side of the Enrich summary (Stitch job detail 42) */
+.section-mode { margin-left: auto; font-size: 10.5px; white-space: nowrap; }
+.section-mode[data-tone="warn"] { color: var(--amber); }
+.section-mode[data-tone="bad"] { color: var(--rose); }
+.mode-sm { display: none; }
 .chev { color: var(--disabled); font-size: 14px; line-height: 1; transition: transform .12s ease; }
 .section[open] > .section-summary .chev { transform: rotate(90deg); }
 .section-body { padding: 12px; border-top: 1px solid var(--hairline); }
@@ -958,14 +962,12 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .kv-val { min-width: 0; overflow-wrap: anywhere; }
 
 /* labelled summary cells (Metadata match / Romanization / Lyrics / Destination):
-   a 4-column divided grid, as the Stitch job-detail summary bar (D-7) */
+   a 4-column divided strip, as the Stitch job-detail summary bar (D-7). Vertical
+   hairlines plus one bottom hairline — the section panel is the only box. */
 .kv-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--recessed);
+  border-bottom: 1px solid var(--hairline);
 }
 .kv-cell {
   display: flex;
@@ -991,6 +993,7 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .inline-value { color: var(--text); font-size: 11.5px; }
 
 .variant-list { display: flex; flex-wrap: wrap; gap: 6px; }
+/* query pills: a hairline chip, no fill, so they stay chips and not boxes */
 .variant {
   display: inline-flex;
   align-items: center;
@@ -999,60 +1002,84 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
   padding: 0 9px;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-sm);
-  background: var(--recessed);
   font-size: 11px;
 }
 .variant-query { color: var(--text); }
 .variant-hits { color: var(--disabled); font-size: 10px; }
 
-.mode-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid rgba(38, 42, 52, .55);
-  font-size: 11.5px;
+/* acquisition body: padded column, rows told apart by a top hairline only */
+.acq-body { display: flex; flex-direction: column; }
+.acq-row { display: flex; flex-direction: column; gap: 6px; padding: 9px 0; }
+.acq-row + .acq-row { border-top: 1px solid rgba(38, 42, 52, .55); }
+.acq-row:first-child { padding-top: 0; }
+.acq-row:last-child { padding-bottom: 0; }
+.acq-row .subhead-row { margin: 0; }
+.acq-key {
+  color: var(--disabled);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
 }
 
+/* routing override: one full-width tinted row with inline labels, closed by the
+   same hairline every other row uses — not a rounded box */
 .override-bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 8px;
-  margin: 12px 0 4px;
-  padding: 10px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--recessed);
+  align-items: center;
+  gap: 8px 14px;
+  padding: 9px 12px;
+  background: var(--panel-high);
+  border-bottom: 1px solid var(--hairline);
 }
 .override-bar .btn { margin-bottom: 0; }
+.ov-field { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.ov-field-grow { flex: 1 1 240px; }
+.ov-label { color: var(--disabled); font-size: 10px; white-space: nowrap; }
+.ov-field .select { max-width: 220px; }
+.ov-field .input { width: 100%; min-width: 0; }
 
-.file-plan { border: 1px solid var(--hairline); border-radius: var(--radius-sm); overflow: hidden; }
-.file-plan-head,
-.file-plan-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1.25fr);
-  gap: 8px;
-  align-items: center;
-  padding: 6px 10px;
-  border-bottom: 1px solid rgba(38, 42, 52, .55);
-  font-size: 11px;
-}
-.file-plan-head {
-  background: var(--recessed);
+/* per-file diff preview: a real table, hairline rows, no surrounding box */
+.file-plan { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.fp-col-src { width: 34%; }
+.fp-col-arrow { width: 22px; }
+.fp-col-dst { width: 33%; }
+.fp-col-tags { width: 18%; }
+.fp-col-lyrics { width: 13%; }
+.file-plan th {
+  padding: 6px 12px;
+  background: var(--panel-high);
   border-bottom: 1px solid var(--hairline);
   color: var(--disabled);
   font-size: 9.5px;
   font-weight: 600;
   letter-spacing: .06em;
   text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
 }
-.file-plan-head span:nth-child(2) { grid-column: 2 / span 2; }
-.file-plan-row:last-child { border-bottom: 0; }
+.file-plan td {
+  padding: 6px 12px;
+  border-bottom: 1px solid rgba(38, 42, 52, .55);
+  vertical-align: middle;
+  font-size: 11px;
+  overflow: hidden;
+}
+.file-plan tbody tr:last-child td { border-bottom: 0; }
+.file-plan tbody tr:hover td { background: #181C24; }
+.file-plan-foot {
+  padding: 6px 12px;
+  border-top: 1px solid var(--hairline);
+  color: var(--disabled);
+  font-size: 10px;
+}
 .file-src-cell { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .file-src { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .file-dur { color: var(--disabled); font-size: 10px; flex: none; }
+.file-tags { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-lyrics { text-align: right; color: var(--disabled); white-space: nowrap; }
+.file-lyrics[data-has="yes"] { color: var(--emerald); }
 
 /* audio preview: a 24px toggle + hidden <audio>, no native player chrome */
 .audio-preview { display: inline-flex; align-items: center; flex: none; }
@@ -1074,15 +1101,17 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .play-btn.is-playing .play-icon { display: none; }
 .play-btn.is-playing .pause-icon { display: block; }
 .file-dst { color: var(--text); overflow-wrap: anywhere; }
+.fp-dst-dir { color: var(--disabled); }
 .file-arrow { color: var(--disabled); text-align: center; }
 
 /* tabs */
+/* tab header row sits on the section panel itself: tinted strip + hairline */
 .tablist {
   display: flex;
   align-items: stretch;
   gap: 2px;
   padding: 0 10px;
-  background: var(--recessed);
+  background: var(--panel-high);
   border-bottom: 1px solid var(--hairline);
 }
 .tab {
@@ -1103,6 +1132,50 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .tab.is-active { color: var(--cyan); border-bottom-color: var(--cyan); }
 .tab-count { color: var(--disabled); font-size: 10px; }
 .tabpanel { padding: 10px 12px 12px; }
+/* a flush body's empty state still needs the panel gutter */
+.flush-pad { padding: 10px 12px; }
+
+/* ==========================================================================
+   Job detail is one panel deep (Stitch job detail 42)
+
+   Inside a section body — and in the page header — the section panel is the only
+   painted box: everything nested is a hairline row. Controls keep their shape
+   (radius, tint, icon) but drop the painted border or the painted fill, so no
+   descendant of .section-body reads as a card inside a card.
+   ========================================================================== */
+
+body[data-page="job"] .badge { border: 0; }
+body[data-page="job"] .btn-primary { border: 0; }
+body[data-page="job"] .btn-danger { border: 0; }
+body[data-page="job"] .detail-delete-body { border: 0; }
+body[data-page="job"] .play-btn,
+body[data-page="job"] .play-btn.is-playing { background: transparent; }
+body[data-page="job"] .override-bar .input,
+body[data-page="job"] .override-bar .select { background-color: transparent; }
+body[data-page="job"] .json {
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+body[data-page="job"] .json-copy { border: 0; background: transparent; }
+/* the event log reads as a plain table inside the section, not a panel in it */
+body[data-page="job"] .job-events { border: 0; border-radius: 0; background: transparent; }
+/* …including the modal-mode card treatment the log gets at 390px */
+body[data-page="job"] .job-events .log-item {
+  margin-bottom: 0;
+  border: 0;
+  border-bottom: 1px solid rgba(38, 42, 52, .7);
+  border-radius: 0;
+  background: transparent;
+}
+body[data-page="job"] .job-events .log-item:last-child { border-bottom: 0; }
+body[data-page="job"] .job-events .log-json {
+  border: 0;
+  border-left: 2px solid var(--hairline);
+  border-radius: 0;
+  background: transparent;
+}
 
 .decision { border-bottom: 1px solid rgba(38, 42, 52, .6); }
 .decision:last-child { border-bottom: 0; }
@@ -1894,35 +1967,59 @@ a.decision-name:hover { color: var(--cyan); }
   .pipeline-label { font-size: 9px; }
 
   /* detail */
-  .detail-head { gap: 6px 10px; }
-  .detail-title-row { flex-basis: 100%; }
-  .detail-meta { order: 2; }
+  .detail-head { gap: 6px; }
+  .detail-title-row { align-items: flex-start; }
   .detail-actions { order: 3; margin-left: 0; flex-basis: 100%; }
   .detail-actions .btn { flex: 1 1 auto; }
   /* delete stays quiet next to the primary CTA; its confirm opens full width */
   .detail-delete { flex: 0 0 auto; }
   .detail-delete-body { position: static; width: 100%; margin-top: 6px; }
   .detail-delete[open] { flex-basis: 100%; }
-  .pipeline-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 10px; }
+  .pipeline-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .pipeline-arrow { display: none; }
   .pipeline-card { align-items: flex-start; gap: 4px; }
   .pipeline-card-label { white-space: normal; font-size: 9.5px; line-height: 1.35; }
   .pipeline-card-status { display: block; font-size: 9.5px; }
 
   .section-hint { display: none; }
+  .section-mode { font-size: 10px; }
+  .mode-lg { display: none; }
+  .mode-sm { display: inline; }
   .section-body { padding: 10px; }
   .kv-row { grid-template-columns: 108px minmax(0, 1fr); gap: 8px; font-size: 11.5px; }
-  /* summary cells stack: one labelled row per fact (D-7) */
+  /* summary cells stack: one labelled row per fact, told apart by a top hairline */
   .kv-grid { grid-template-columns: minmax(0, 1fr); }
-  .kv-cell { border-right: 0; border-bottom: 1px solid var(--hairline); }
-  .kv-cell:last-child { border-bottom: 0; }
+  .kv-cell { border-right: 0; border-top: 1px solid var(--hairline); }
+  .kv-cell:first-child { border-top: 0; }
+  /* the override row keeps its labels above the controls at 390px */
+  .override-bar { align-items: stretch; padding: 9px 10px; }
+  .ov-field { flex: 1 1 100%; }
+  .ov-field .select { max-width: none; flex: 1 1 auto; }
+  .override-bar .btn { flex: 1 1 100%; }
   .dist-row { grid-template-columns: minmax(0, 1fr) 96px 68px; gap: 6px; }
   .dist-pct { font-size: 9px; }
-  .file-plan-head,
-  .file-plan-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-  .file-plan-head span:nth-child(2) { display: none; }
-  .file-arrow { display: none; }
+  /* file plan keeps source + destination; the arrow, tags and lyrics columns
+     would need 5 columns of horizontal room (spec 4D: no horizontal scroll).
+     The cells are hidden, not removed: a display:none cell shifts the rest into
+     the earlier columns and the destination collapses to zero width. */
+  .fp-col-arrow,
+  .fp-col-tags,
+  .fp-col-lyrics { width: 0; }
+  .fp-col-src { width: 46%; }
+  .fp-col-dst { width: 54%; }
+  .file-plan th:nth-child(2),
+  .file-plan td:nth-child(2),
+  .file-plan th:nth-child(4),
+  .file-plan td:nth-child(4),
+  .file-plan th:nth-child(5),
+  .file-plan td:nth-child(5) { visibility: hidden; padding: 0; border: 0; }
+  .file-plan th,
+  .file-plan td { padding: 6px 8px; }
   .file-dst { font-size: 10px; color: var(--muted); }
+  /* the folder is the same on every row: the destination cell keeps the name */
+  .fp-dst-dir { display: none; }
+  .file-plan th:first-child,
+  .file-plan td:first-child { padding-left: 10px; }
   .decision-summary { gap: 6px; }
   .decision-model, .decision-cost, .decision-latency { font-size: 9.5px; }
   .decision-body .json { font-size: 10px; }

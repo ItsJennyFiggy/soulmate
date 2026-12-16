@@ -191,3 +191,45 @@ async def test_job_events_tab_has_no_job_column(client: AsyncClient):
     events = html.split('class="table log-table job-events"', 1)[1].split("</div>", 1)[0]
     assert "Job" not in events
     assert 'class="cell log-job' not in events
+
+
+async def test_job_detail_is_one_panel_deep(client: AsyncClient):
+    """Stitch job detail 42: the section panel is the only painted box.
+
+    The hairlines themselves are CSS, so this pins the markup half: the file
+    plan is a real table with a header row, the mode line lives in the section
+    summary, and the summary strip and routing override are rows, not cards.
+    """
+    html = (await client.get("/jobs/1")).text
+
+    # file plan: a table with a header row, never the bordered div grid
+    assert '<table class="file-plan">' in html
+    for label in ("Source file", "Destination filename", "Tags", "Lyrics"):
+        assert f'<th scope="col">{label}</th>' in html, label
+    assert "<thead>" in html and "<tbody>" in html
+    assert "file-plan-head" not in html and "file-plan-row" not in html
+
+    # mode line sits in the Enrich summary; the body opens with the KV strip
+    summaries = [s.split("</summary>", 1)[0] for s in html.split('class="section-summary"')[1:]]
+    enrich = next((s for s in summaries if "Enrich &amp; Import Plan" in s), None)
+    assert enrich is not None
+    assert "section-mode" in enrich
+    assert "Dry-Run Move" in enrich and "import_mode" in enrich
+    assert 'class="mode-line"' not in html
+    enrich_body = html.split('<div class="section-body flush">', 1)[1]
+    assert enrich_body.lstrip().startswith('<div class="kv-grid">')
+
+    # a header row is a row: no nested card, no per-cell box
+    assert 'class="kv-grid"' in html and 'class="kv-cell"' in html
+    assert 'class="override-bar"' in html
+
+
+async def test_job_detail_query_plan_attribute_is_valid_json(client: AsyncClient):
+    """The variant pills read their data from a JSON attribute: if the quotes
+    are not escaped the attribute truncates and no pill ever renders."""
+    import json
+
+    html = (await client.get("/jobs/6")).text
+    raw = html.split("data-query-plan='", 1)[1].split("'", 1)[0]
+    plan = json.loads(raw)
+    assert plan["queries"] == ["Vaundy fly away way out", "Vaundy way out FLAC", "Vaundy 2026"]
