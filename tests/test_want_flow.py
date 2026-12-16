@@ -79,6 +79,29 @@ async def test_plan_queries_stage_stores_generative_variants(settings, rules, db
     assert dec and dec["task_type"] == "plan_queries"  # generative, not a fixed-choice decision
 
 
+async def test_plan_queries_accepts_low_confidence_generative_plan(settings, rules, dbp, engine, mock_provider):
+    # generative sample agreement is paraphrase variance, not correctness:
+    # a parseable GENERATED payload is used even when status is "review"
+    script_engine(engine, mock_provider, {
+        "plan_queries": [[RawSample(None, {"queries": ["Test Song Test Artist", "Test Song"]}, 0.2, "spread")]],
+    })
+    job_id = make_job(dbp, "Test Artist - Test Song")
+    job = await want.plan_queries_stage(settings, rules, engine, dbp, db.get_job(dbp, job_id))
+    plan = json.loads(job["query_plan_json"])
+    assert plan["fallback"] is False
+    assert plan["queries"] == ["Test Song Test Artist", "Test Song"]
+
+
+async def test_plan_queries_fallback_strips_trailing_clause(settings, rules, dbp, engine, mock_provider):
+    script_engine(engine, mock_provider, {
+        "plan_queries": [[RawSample(None, None, 0.0, "unparseable")]],
+    })
+    job_id = make_job(dbp, "I Don't Like Mondays by Groooovy, the album if it exists")
+    job = await want.plan_queries_stage(settings, rules, engine, dbp, db.get_job(dbp, job_id))
+    plan = json.loads(job["query_plan_json"])
+    assert plan["queries"] == ["I Don't Like Mondays Groooovy"]
+
+
 async def test_plan_queries_falls_back_to_title_only_on_abstain(settings, rules, dbp, engine, mock_provider):
     script_engine(engine, mock_provider, {
         "plan_queries": [[RawSample(None, None, 0.0, "unparseable answer")]],

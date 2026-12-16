@@ -65,14 +65,19 @@ PLAN_QUERIES_SCHEMA = {
 _FILLER = {
     "the", "a", "an", "song", "album", "single", "track", "ep", "by", "please",
     "want", "get", "me", "find", "download", "flac", "lossless", "new", "if",
-    "possible", "any", "of",
+    "possible", "any", "of", "it", "exists", "there", "has", "have", "some",
+    "also", "just", "available",
 }
 
 
 def fallback_queries(prompt: str) -> list[str]:
     """Deterministic title-only fallback when the generative plan is unavailable."""
     words = [w for w in re.split(r"\s+", (prompt or "").strip()) if w]
-    kept = [w for w in words if w.lower().strip(".,!?:;\"'") not in _FILLER]
+    kept = []
+    for w in words:
+        k = w.strip(".,!?:;\"'")
+        if k and k.lower() not in _FILLER:
+            kept.append(k)
     title = " ".join(kept).strip()
     return [title or (prompt or "").strip()]
 
@@ -139,13 +144,18 @@ async def plan_queries_stage(settings, rules, engine: DecisionEngine, db_path: P
     )
     queries: list[str] = []
     planned = False
-    if res.status in APPLIED_STATUSES and res.choice.startswith("GENERATED:"):
+    # Generative output: sample agreement is not a correctness signal (paraphrase
+    # variance keeps it low), so accept any parseable GENERATED payload regardless
+    # of status; fall back only on provider error / budget cap / ABSTAIN / garbage.
+    if res.choice.startswith("GENERATED:"):
         try:
             value = json.loads(res.choice[len("GENERATED:"):])
         except json.JSONDecodeError:
             value = None
-        queries = _clean_queries(value, prompt)
-        planned = True
+        raw = value.get("queries") if isinstance(value, dict) else value
+        if isinstance(raw, list) and any(isinstance(q, str) and q.strip() for q in raw):
+            queries = _clean_queries(value, prompt)
+            planned = True
     if not planned:
         # provider error / budget cap / low confidence: non-fatal title-only fallback
         queries = fallback_queries(prompt)
