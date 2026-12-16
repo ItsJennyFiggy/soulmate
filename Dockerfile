@@ -1,13 +1,11 @@
 FROM python:3.12-slim
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
-
 WORKDIR /app
 
 COPY pyproject.toml README.md ./
 COPY app ./app
 
-RUN uv pip install --system --no-cache .
+RUN pip install --no-cache-dir .
 
 ENV SOULMATE_PORT=8091 \
     SOULMATE_RULES_PATH=/app/config/rules.yaml
