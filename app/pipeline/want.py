@@ -37,7 +37,7 @@ from app.pipeline.state import is_japanese, parse_folder_hints, sanitize_compone
 from app.slskd import AUDIO_EXTS, SlskdClient
 from app.trust import user_trust
 
-ACQUISITION_STATES = {"planning", "searching", "decided", "downloading"}
+ACQUISITION_STATES = {"planning", "searching", "decided", "downloading", "manual"}
 
 MAX_QUERIES = 6
 MAX_CANDIDATES_STORED = 100
@@ -184,18 +184,24 @@ async def search_stage(settings, rules, slskd: SlskdClient, engine: DecisionEngi
     merged: dict[tuple[str, str], dict] = {}
     hits: dict[str, int] = {}
 
-    async def _one(q: str):
-        try:
-            raw = await slskd.search(q)
-        except Exception as exc:
-            audit(db_path, "want", "search_failed", item_id=job["id"], level="warning",
-                  query=q, error=repr(exc))
-            return q, 0, []
-        responses = raw.get("responses", [])
-        return q, sum(len(r.get("files", [])) for r in responses), responses
+    sem = asyncio.Semaphore(3)  # slskd throttles bursts of parallel searches
 
-    # queries run concurrently: slskd handles parallel searches, and sequential
-    # 45s polls would make a 6-query plan take minutes
+    async def _one(q: str):
+        for attempt in (1, 2):
+            try:
+                async with sem:
+                    raw = await slskd.search(q)
+                responses = raw.get("responses", [])
+                return q, sum(len(r.get("files", [])) for r in responses), responses
+            except Exception as exc:
+                if attempt == 2:
+                    audit(db_path, "want", "search_failed", item_id=job["id"], level="warning",
+                          query=q, error=repr(exc))
+                    return q, 0, []
+                await asyncio.sleep(2.0)
+
+    # queries run concurrently: sequential 45s polls would make a 6-query plan
+    # take minutes
     for q, n, responses in await asyncio.gather(*[_one(q) for q in queries]):
         hits[q] = n
         for resp in responses:
