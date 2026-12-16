@@ -40,6 +40,6 @@ def test_rank_prefers_unlocked_lossless_with_free_slot():
     good_mp3["username"] = "mp3user"
     good_flac = _resp([_file("z\\c.flac"), _file("z\\d.flac")], free=True, queue=2)
     good_flac["username"] = "flacuser"
-    ranked = rank_results([locked_flac, good_mp3, good_flac])
+    ranked = rank_results([_norm_response(r) for r in (locked_flac, good_mp3, good_flac)])
     assert ranked[0]["username"] == "flacuser"   # lossless + complete folder first
     assert ranked[-1]["username"] == "lockeduser"  # fully locked folder last
