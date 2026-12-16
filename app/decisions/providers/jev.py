@@ -6,7 +6,7 @@ import structlog
 from app.decisions.providers.base import HttpProvider
 from app.decisions.schemas import DecisionRequest, RawSample
 
-log = structlog.get_logger("needle.provider.jev")
+log = structlog.get_logger("soulmate.provider.jev")
 
 
 class JevProvider(HttpProvider):

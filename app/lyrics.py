@@ -3,7 +3,7 @@ from __future__ import annotations
 import httpx
 import structlog
 
-log = structlog.get_logger("needle.lyrics")
+log = structlog.get_logger("soulmate.lyrics")
 
 LRCLIB = "https://lrclib.net/api"
 
@@ -13,7 +13,7 @@ class LyricsClient:
         self.client = client or httpx.AsyncClient(
             base_url=LRCLIB,
             timeout=30.0,
-            headers={"User-Agent": "needle v0.1.0 (https://lrclib.net)"},
+            headers={"User-Agent": "soulmate v0.1.0 (https://lrclib.net)"},
         )
 
     async def search(self, *, artist: str, track: str, album: str | None = None,

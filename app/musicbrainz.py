@@ -9,10 +9,10 @@ import structlog
 
 from app import db
 
-log = structlog.get_logger("needle.musicbrainz")
+log = structlog.get_logger("soulmate.musicbrainz")
 
 MB_BASE = "https://musicbrainz.org/ws/2"
-UA = "needle/0.1.0 (self-hosted music organizer; contact: root@localhost)"
+UA = "soulmate/0.1.0 (self-hosted music organizer; contact: root@localhost)"
 
 
 class MusicBrainzClient:

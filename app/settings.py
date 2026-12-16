@@ -7,14 +7,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="NEEDLE_", env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_prefix="SOULMATE_", env_file=".env", extra="ignore")
 
     # paths
     data_dir: Path = Path("./data")
     rules_path: Path = Path("./config/rules.yaml")
     slskd_complete_dir: Path = Path("/data/slskd/complete")
-    staging_dir: Path = Path("/data/needle/staging")
-    quarantine_dir: Path = Path("/data/needle/quarantine")
+    staging_dir: Path = Path("/data/soulmate/staging")
+    quarantine_dir: Path = Path("/data/soulmate/quarantine")
     library_dir: Path = Path("/data/media/music")
 
     # behaviour
@@ -49,7 +49,7 @@ class Settings(BaseSettings):
 
     @property
     def db_path(self) -> Path:
-        return self.data_dir / "needle.db"
+        return self.data_dir / "soulmate.db"
 
     def ensure_dirs(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)

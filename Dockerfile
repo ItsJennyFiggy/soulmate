@@ -9,8 +9,8 @@ COPY app ./app
 
 RUN uv pip install --system --no-cache .
 
-ENV NEEDLE_PORT=8091 \
-    NEEDLE_RULES_PATH=/app/config/rules.yaml
+ENV SOULMATE_PORT=8091 \
+    SOULMATE_RULES_PATH=/app/config/rules.yaml
 
 EXPOSE 8091
 

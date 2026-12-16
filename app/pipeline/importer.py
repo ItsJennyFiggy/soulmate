@@ -23,7 +23,7 @@ def apply_plan(settings, rules, db_path: Path, item: dict, plan: dict) -> dict:
     if settings.dry_run:
         audit(db_path, "import", "dry_run_preview", item_id=item_id, level="warning",
               destination=plan["destination_dir"], files=len(plan["files"]),
-              note="NEEDLE_DRY_RUN=true: nothing written")
+              note="SOULMATE_DRY_RUN=true: nothing written")
         return {"dry_run": True, "destination": plan["destination_dir"], "files": len(plan["files"])}
 
     written = []

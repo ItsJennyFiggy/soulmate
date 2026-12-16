@@ -1,4 +1,4 @@
-# Needle rules — copy to config/rules.yaml and edit.
+# Soulmate rules — copy to config/rules.yaml and edit.
 # All behavior policy lives here: routing, romanization, lyrics, decision
 # thresholds, provider order, budget. Bump `version` when you change rules:
 # it is part of every decision cache key.
@@ -80,6 +80,6 @@ budget_usd_monthly: 25
 # Write operations are only allowed under these roots.
 path_allowlist:
   - /data/slskd/complete
-  - /data/needle/staging
-  - /data/needle/quarantine
+  - /data/soulmate/staging
+  - /data/soulmate/quarantine
   - /data/media/music

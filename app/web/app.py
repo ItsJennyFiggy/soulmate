@@ -30,7 +30,7 @@ def create_app() -> FastAPI:
     engine = DecisionEngine(settings, rules, settings.db_path)
     slskd = SlskdClient(settings)
 
-    app = FastAPI(title="needle")
+    app = FastAPI(title="soulmate")
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
     templates = Jinja2Templates(directory=TEMPLATES)
     app.state.settings = settings

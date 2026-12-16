@@ -28,4 +28,4 @@ def configure_logging(settings: Settings) -> structlog.BoundLogger:
         logger_factory=structlog.stdlib.LoggerFactory(),
         cache_logger_on_first_use=True,
     )
-    return structlog.get_logger("needle")
+    return structlog.get_logger("soulmate")

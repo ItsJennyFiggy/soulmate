@@ -7,7 +7,7 @@ import structlog
 
 from app.settings import Settings
 
-log = structlog.get_logger("needle.slskd")
+log = structlog.get_logger("soulmate.slskd")
 
 AUDIO_EXTS = {".flac", ".mp3", ".ogg", ".opus", ".m4a", ".wav", ".wma", ".aac"}
 

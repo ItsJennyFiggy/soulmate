@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="needle", description="Semi-deterministic Soulseek music organizer")
+    parser = argparse.ArgumentParser(prog="soulmate", description="Semi-deterministic Soulseek music organizer")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("serve", help="run the web UI")
@@ -19,7 +19,7 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--all", action="store_true")
     run.add_argument("--item-id", type=int, default=None)
 
-    imp = sub.add_parser("import", help="apply an approved plan (respects NEEDLE_DRY_RUN)")
+    imp = sub.add_parser("import", help="apply an approved plan (respects SOULMATE_DRY_RUN)")
     imp.add_argument("--item-id", type=int, required=True)
 
     args = parser.parse_args(argv)

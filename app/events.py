@@ -6,7 +6,7 @@ import structlog
 
 from app import db
 
-_log = structlog.get_logger("needle.audit")
+_log = structlog.get_logger("soulmate.audit")
 
 
 def audit(

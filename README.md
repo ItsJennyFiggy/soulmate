@@ -1,4 +1,4 @@
-# Needle
+# Soulmate
 
 A semi-deterministic organizer for music collected over Soulseek. It replaces
 ad-hoc "download with slskd, tag with Picard, fetch lyrics, move to the NAS"
@@ -58,16 +58,16 @@ Providers (all optional except one):
 
 | Provider | Class | Config |
 |---|---|---|
-| `mistral_chat` | chat model via Mistral API (e.g. `deepseek-v4-1-flash-1017`) | `NEEDLE_MISTRAL_API_KEY` |
-| `systemone` | any `/v1/systemone` endpoint, local or remote (Kev, Lev, LM Studio, Ollama, ...) | `NEEDLE_SYSTEMONE_BASE_URL` + `NEEDLE_SYSTEMONE_MODEL` |
-| `jev` | hosted TypeSafe Jev | `NEEDLE_JEV_API_KEY` |
+| `mistral_chat` | chat model via Mistral API (e.g. `deepseek-v4-1-flash-1017`) | `SOULMATE_MISTRAL_API_KEY` |
+| `systemone` | any `/v1/systemone` endpoint, local or remote (Kev, Lev, LM Studio, Ollama, ...) | `SOULMATE_SYSTEMONE_BASE_URL` + `SOULMATE_SYSTEMONE_MODEL` |
+| `jev` | hosted TypeSafe Jev | `SOULMATE_JEV_API_KEY` |
 
-Needle never hosts or manages a model itself; local models are just another
+Soulmate never hosts or manages a model itself; local models are just another
 API endpoint you point at.
 
 ## Safety
 
-- **Dry-run by default** (`NEEDLE_DRY_RUN=true`): plans are computed and shown
+- **Dry-run by default** (`SOULMATE_DRY_RUN=true`): plans are computed and shown
   as a diff preview, but nothing is moved or written to the library.
 - **Path allowlist**: the importer only writes under the configured library
   root, staging and quarantine dirs; all path components are sanitized and
@@ -80,7 +80,7 @@ API endpoint you point at.
 
 - **UI Log page** (`/log`): filterable event stream (level / stage / item /
   text), each row expandable to full JSON — prompts included when
-  `NEEDLE_DEBUG=true` (otherwise only hashes are stored).
+  `SOULMATE_DEBUG=true` (otherwise only hashes are stored).
 - **Per-item trace** (`/items/{id}`): the full lifecycle of one item.
 - **Structured JSON logs on stdout** (visible via `docker logs` / Dozzle):
   one line per event with item id, stage, decision id, latency, cost.
@@ -95,19 +95,19 @@ docker compose up -d --build
 # open http://localhost:8091
 ```
 
-To run alongside slskd in an existing compose stack, copy the `needle` service
+To run alongside slskd in an existing compose stack, copy the `soulmate` service
 from `docker-compose.yml` into that stack, join the network that contains slskd,
-and set `NEEDLE_SLSKD_BASE_URL=http://slskd:5030`. Create a dedicated readwrite
-API key in slskd and put it in `NEEDLE_SLSKD_API_KEY`.
+and set `SOULMATE_SLSKD_BASE_URL=http://slskd:5030`. Create a dedicated readwrite
+API key in slskd and put it in `SOULMATE_SLSKD_API_KEY`.
 
 Local development:
 
 ```bash
 uv sync --extra dev
 uv run pytest
-uv run needle serve        # web UI
-uv run needle scan         # intake new downloads
-uv run needle run --all    # build dry-run plans for staged items
+uv run soulmate serve        # web UI
+uv run soulmate scan         # intake new downloads
+uv run soulmate run --all    # build dry-run plans for staged items
 ```
 
 ## Configuration

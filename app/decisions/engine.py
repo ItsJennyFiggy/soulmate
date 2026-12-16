@@ -24,7 +24,7 @@ from app.events import audit
 from app.rules import Rules
 from app.settings import Settings
 
-log = structlog.get_logger("needle.decisions")
+log = structlog.get_logger("soulmate.decisions")
 
 
 class DecisionEngine:

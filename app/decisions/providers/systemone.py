@@ -6,7 +6,7 @@ import structlog
 from app.decisions.providers.base import HttpProvider
 from app.decisions.schemas import ABSTAIN, DecisionRequest, RawSample
 
-log = structlog.get_logger("needle.provider.systemone")
+log = structlog.get_logger("soulmate.provider.systemone")
 
 
 class SystemOneProvider(HttpProvider):

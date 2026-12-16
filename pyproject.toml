@@ -1,5 +1,5 @@
 [project]
-name = "needle"
+name = "soulmate"
 version = "0.1.0"
 description = "Semi-deterministic Soulseek music organizer: search, download, tag, romanize, fetch lyrics and file music into a library, with LLM-as-judge decisions behind a fixed choice schema."
 readme = "README.md"
@@ -26,7 +26,7 @@ dev = [
 ]
 
 [project.scripts]
-needle = "app.cli:main"
+soulmate = "app.cli:main"
 
 [build-system]
 requires = ["hatchling"]

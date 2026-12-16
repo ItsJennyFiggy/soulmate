@@ -14,7 +14,7 @@ from app.decisions.providers.base import (
 )
 from app.decisions.schemas import DecisionRequest, RawSample
 
-log = structlog.get_logger("needle.provider.mistral_chat")
+log = structlog.get_logger("soulmate.provider.mistral_chat")
 
 
 class MistralChatProvider(HttpProvider):
