@@ -1,0 +1,17 @@
+{% from "_v2_macros.html" import json_drawer %}
+{% set level = (e.level or "INFO") | upper %}
+{% set tone = "bad" if level == "ERROR" else ("warn" if level in ("WARNING", "WARN") else ("muted" if level == "DEBUG" else "info")) %}
+<details class="log-item">
+  <summary class="tr log-row">
+    <span class="cell log-time mono" title="{{ e.ts }}">{{ e.ts[5:19] | replace("T", " ") }}</span>
+    <span class="cell"><span class="badge" data-tone="{{ tone }}">{{ level }}</span></span>
+    <span class="cell log-stage mono">{{ e.stage }}</span>
+    <span class="cell log-job mono">{% if e.item_id %}#{{ e.item_id }}{% else %}—{% endif %}</span>
+    <span class="cell log-event">{{ e.event }}</span>
+    <span class="cell log-data mono" title="{{ e.data_json }}">{{ e.data_json | truncate(52) }}</span>
+    <span class="log-chev" aria-hidden="true">›</span>
+  </summary>
+  <div class="log-drawer">
+    {{ json_drawer(e.data_json, "Event JSON") }}
+  </div>
+</details>

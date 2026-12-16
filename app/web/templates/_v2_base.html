@@ -1,0 +1,34 @@
+<!doctype html>
+{# v2 screens extend this shell. Screen → template map:
+   jobs list     jobs.html + _v2_job_row.html
+   job detail    job.html + _v2_log_item.html
+   review        review.html + _v2_review_card.html
+   search        search.html + _v2_search_result.html
+   system        system.html
+   event log     log.html + _v2_log_item.html
+   Shared div-table classes: .table .table-head .tr .cell.
+   Static assets live in app/web/static/v2.{css,js}; swap markup only. #}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>{% block title %}{{ page | replace("_", " ") | title }}{% endblock %} · soulmate</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/v2.css">
+</head>
+<body data-page="{{ page }}">
+<a class="skip-link" href="#main">Skip to content</a>
+{% include "_v2_statusbar.html" %}
+<div class="shell">
+  {% include "_v2_sidebar.html" %}
+  <main id="main" class="content" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% include "_v2_bottombar.html" %}
+<div class="toast" data-toast role="status" aria-live="polite" hidden></div>
+<script src="/static/v2.js" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

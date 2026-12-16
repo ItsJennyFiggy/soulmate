@@ -1,0 +1,31 @@
+{% from "_v2_macros.html" import icon %}
+{% set path = request.url.path %}
+<aside class="sidebar" aria-label="Primary navigation">
+  <div class="nav-label">Workspace</div>
+  <nav class="nav">
+    <a class="nav-item{{ ' is-active' if path == '/' or path.startswith('/jobs') }}" href="/"
+       {% if path == '/' or path.startswith('/jobs') %}aria-current="page"{% endif %}>
+      {{ icon("jobs") }}<span class="nav-text">Jobs</span>
+    </a>
+    <a class="nav-item{{ ' is-active' if path.startswith('/search') }}" href="/search"
+       {% if path.startswith('/search') %}aria-current="page"{% endif %}>
+      {{ icon("search") }}<span class="nav-text">Search</span>
+    </a>
+    <a class="nav-item{{ ' is-active' if path.startswith('/review') }}" href="/review"
+       {% if path.startswith('/review') %}aria-current="page"{% endif %}>
+      {{ icon("review") }}<span class="nav-text">Review</span>
+      {% if pending_count %}<span class="nav-badge" title="{{ pending_count }} decisions pending">{{ pending_count }}</span>{% endif %}
+    </a>
+    <a class="nav-item{{ ' is-active' if path.startswith('/system') }}" href="/system"
+       {% if path.startswith('/system') %}aria-current="page"{% endif %}>
+      {{ icon("system") }}<span class="nav-text">System</span>
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="telemetry-row" title="slskd queue depth is not exposed by /api/status">
+      <span class="telemetry-key">slskd queue</span><span class="mono">—</span>
+    </div>
+    <div class="telemetry-row"><span class="telemetry-key">version</span><span class="mono">v{{ version }}</span></div>
+    <div class="telemetry-row"><span class="telemetry-key">data</span><span class="mono">{{ "mock" if settings.mock else "live" }}</span></div>
+  </div>
+</aside>

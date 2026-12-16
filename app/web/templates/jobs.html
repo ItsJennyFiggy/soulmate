@@ -1,0 +1,57 @@
+{% extends "_v2_base.html" %}
+{% block title %}Jobs{% endblock %}
+
+{% block content %}
+<div class="intake-wrap">
+  <div class="intake">
+    <form class="intake-main" data-stub-form="Read-only shell: creating a job from a prompt is not wired on this branch.">
+      <label class="sr-only" for="new-job-prompt">Describe the release you want</label>
+      <input class="input intake-input" id="new-job-prompt" name="prompt" type="text"
+             placeholder='Describe a release — e.g. "the new Vaundy album, lossless"' autocomplete="off">
+      <button class="btn btn-primary" type="submit">+ New Job</button>
+    </form>
+    <form class="intake-scan" method="post" action="/scan">
+      <button class="btn btn-outline" type="submit" title="Scan the configured slskd complete dir">Scan Complete Dir</button>
+    </form>
+  </div>
+</div>
+
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Jobs</h1>
+    <p class="page-sub">Release pipeline · request → download → enrich → import</p>
+  </div>
+  <div class="page-meta mono">{{ jobs | length }} job{{ "" if jobs | length == 1 else "s" }}</div>
+</div>
+
+<div class="filters" role="group" aria-label="Filter jobs by state">
+  {% for bucket in buckets %}
+  <button type="button" class="filter{{ ' is-active' if bucket.id == 'all' }}"
+          data-bucket-filter="{{ bucket.id }}" aria-pressed="{{ 'true' if bucket.id == 'all' else 'false' }}">
+    {{ bucket.label }}<span class="filter-count">{{ counts.get(bucket.id, 0) }}</span>
+  </button>
+  {% endfor %}
+</div>
+
+<div class="table jobs-table" role="table" aria-label="Jobs" data-jobs-table>
+  <div class="table-head" role="row">
+    <span role="columnheader">Job</span>
+    <span role="columnheader">State</span>
+    <span role="columnheader">Pipeline</span>
+    <span role="columnheader" class="align-right">Actions</span>
+  </div>
+  {% for job in jobs %}
+    {% include "_v2_job_row.html" %}
+  {% else %}
+  <div class="empty-state">
+    <p class="empty-title">No jobs yet</p>
+    <p class="muted">Start one from the intake bar, or run <code class="mono">scripts/seed_mock.py</code>.</p>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="empty-state panel filter-empty" data-filter-empty hidden>
+  <p class="empty-title">No jobs in this bucket</p>
+  <p class="muted">Pick another state filter to see the rest of the pipeline.</p>
+</div>
+{% endblock %}

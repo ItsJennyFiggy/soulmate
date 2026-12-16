@@ -1,27 +1,41 @@
-{% extends "base.html" %}
+{% extends "_v2_base.html" %}
+{% from "_v2_macros.html" import badge %}
+{% block title %}Review{% endblock %}
+
 {% block content %}
-<h2>Review queue</h2>
-{% if not items and not decisions %}<p class="ok">nothing needs review.</p>{% endif %}
-{% if items %}
-<h3>Items needing review</h3>
-<table>
-<tr><th>id</th><th>name</th><th>state</th></tr>
-{% for it in items %}<tr><td>{{ it.id }}</td><td><a href="/items/{{ it.id }}">{{ it.name }}</a></td><td>{{ it.state }}</td></tr>{% endfor %}
-</table>
-{% endif %}
-{% if decisions %}
-<h3>Low-confidence decisions</h3>
-<table>
-<tr><th>id</th><th>item</th><th>task</th><th>choice</th><th>conf</th><th>distribution</th><th>model</th></tr>
-{% for d in decisions %}
-<tr>
-  <td>{{ d.id }}</td><td><a href="/items/{{ d.item_id }}">{{ d.item_id }}</a></td><td>{{ d.task_type }}</td>
-  <td>{{ d.choice }}</td><td>{{ '%.2f'|format(d.confidence) }}</td>
-  <td><details><summary>dist</summary><pre>{{ d.distribution_json }}</pre></details></td>
-  <td class="muted">{{ d.provider }}/{{ d.model }}</td>
-</tr>
-{% endfor %}
-</table>
-<p class="muted">Open an item to see full context and override the routing rule.</p>
-{% endif %}
+{% set cards = pending or [] %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Review</h1>
+    <p class="page-sub">{{ cards | length }} decision{{ "" if cards | length == 1 else "s" }} pending · the badge counts decisions, not jobs</p>
+  </div>
+  <div class="page-meta mono">no pre-selection</div>
+</div>
+
+<div class="filters" role="group" aria-label="Filter decisions by type">
+  <button type="button" class="filter is-active" data-task-filter="all" aria-pressed="true">
+    All decisions<span class="filter-count">{{ cards | length }}</span>
+  </button>
+  {% for group in cards | groupby("task_type") %}
+  <button type="button" class="filter" data-task-filter="{{ group.grouper }}" aria-pressed="false">
+    {{ task_label(group.grouper) }}<span class="filter-count">{{ group.list | length }}</span>
+  </button>
+  {% endfor %}
+</div>
+
+<div class="review-list" data-review-list>
+  {% for card in cards %}
+    {% include "_v2_review_card.html" %}
+  {% else %}
+  <div class="empty-state panel">
+    <p class="empty-title">Nothing to review</p>
+    <p class="muted">Low-confidence and ABSTAIN decisions land here. The mock seed includes two.</p>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="empty-state panel filter-empty" data-review-empty hidden>
+  <p class="empty-title">No decisions of this type</p>
+  <p class="muted">Pick another decision type to see the rest of the queue.</p>
+</div>
 {% endblock %}

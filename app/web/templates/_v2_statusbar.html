@@ -1,0 +1,32 @@
+{% from "_v2_macros.html" import icon %}
+{% set mock = settings.mock %}
+{% set slskd_state = "mock" if mock else ("configured" if settings.slskd_api_key else "unreachable") %}
+{% set slskd_label = "mock" if mock else ("checking" if settings.slskd_api_key else "unreachable") %}
+<header class="statusbar">
+  <div class="statusbar-inner">
+    <a class="brand" href="/" aria-label="soulmate jobs">
+      <span class="brand-mark" aria-hidden="true">s</span>
+      <span class="brand-word">soulmate</span>
+    </a>
+    <span class="status-sep" aria-hidden="true"></span>
+    <div class="status-item" data-state="{{ slskd_state }}" data-status-slskd-item title="slskd connection">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="status-name">slskd</span>
+      <span class="status-value" data-status-slskd>{{ slskd_label }}</span>
+    </div>
+    <span class="status-spacer" aria-hidden="true"></span>
+    <span class="badge badge-mode" data-tone="{{ 'bad' if not settings.dry_run else 'warn' }}"
+          title="Write mode is configured by SOULMATE_DRY_RUN">
+      {{ "LIVE" if not settings.dry_run else "DRY RUN" }}
+    </span>
+    <div class="status-item budget desktop-only" title="LLM budget ledger this month">
+      <span class="mono status-budget" data-status-spend>$—</span>
+      <span class="mono status-muted">/ $<span data-status-cap>{{ "%.2f"|format(rules.budget_usd_monthly) }}</span></span>
+    </div>
+    <span class="pill pill-model mono desktop-only" title="Active decision model"
+          data-status-model>{{ settings.chat_model or "unconfigured" }}</span>
+    <button type="button" class="icon-btn" data-status-refresh title="Refresh status" aria-label="Refresh status">
+      {{ icon("refresh", "icon-14") }}
+    </button>
+  </div>
+</header>

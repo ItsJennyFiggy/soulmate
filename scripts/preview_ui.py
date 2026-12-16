@@ -1,12 +1,11 @@
-"""Run the v2 UI shell against a fully offline, seeded mock database.
+"""Run the merged app with the v2 templates against a seeded mock database.
 
 Usage:
     uv run python scripts/preview_ui.py            # http://127.0.0.1:8099
-    uv run python scripts/preview_ui.py --port 8099 --data-dir ./data-mock
+    uv run python scripts/preview_ui.py --data-dir ./data-mock
 
-The router is mounted on a fresh FastAPI app (not the v1 ``create_app``), so the
-preview exercises only the files added on this branch. The DB lives in a temp
-dir and is seeded on first run; delete the dir to start over.
+This mounts the real ``app.web.app.create_app`` (the routes now pick the v2
+templates when present), forces mock mode and seeds a temp DB on first run.
 """
 from __future__ import annotations
 
@@ -40,32 +39,20 @@ def main() -> int:
     os.environ["SOULMATE_DATA_DIR"] = str(data_dir)
     os.environ.setdefault("SOULMATE_DRY_RUN", "1")
 
-    from fastapi import FastAPI
-    from fastapi.staticfiles import StaticFiles
-
     from app import db, mock as mockmod
-    from app.rules import load_rules
     from app.settings import get_settings
-    from app.web import v2
+    from app.web.app import create_app
     from scripts.seed_mock import seed
 
     settings = get_settings()
     settings.mock = True
-    settings.ensure_dirs()
     mockmod.set_enabled(True)
     db.init_db(settings.db_path)
 
-    if not db.list_items(settings.db_path):
+    if not db.list_jobs(settings.db_path):
         seed(settings.db_path)
 
-    rules_path = settings.rules_path if settings.rules_path.exists() else REPO / "config" / "rules.example.yaml"
-    rules = load_rules(rules_path)
-
-    app = FastAPI(title="soulmate v2 preview")
-    app.state.settings = settings
-    app.state.rules = rules
-    app.mount("/static", StaticFiles(directory=v2.STATIC_DIR), name="v2-static")
-    app.include_router(v2.router)
+    app = create_app()
 
     print("soulmate v2 preview — mock mode")
     print(f"  db:   {settings.db_path}")

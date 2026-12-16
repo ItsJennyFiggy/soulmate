@@ -1,0 +1,33 @@
+{% from "_v2_macros.html" import job_title, job_tracks, pipeline, state_label, state_tone %}
+<div class="tr job-row" role="row" data-bucket="{{ job.bucket }}" data-job-id="{{ job.id }}">
+  <div class="cell job-main" role="cell">
+    {% set tracks = job_tracks(job) | int %}
+    <a class="job-title row-link" href="/jobs/{{ job.id }}">{{ job_title(job) | truncate(96) }}</a>
+    <span class="job-sub">
+      {% if tracks %}{{ tracks }} track{{ "" if tracks == 1 else "s" }} · {% else %}no plan · {% endif %}{% if job.prompt %}from "{{ job.prompt | truncate(44) }}"{% else %}from "{{ job.source_path.rsplit("/", 1)[-1] | truncate(40) }}"{% endif %}
+      {% if job.hints.format %} · {{ job.hints.format }}{% endif %}
+      {% if job.hints.year %} · {{ job.hints.year }}{% endif %}
+    </span>
+    {% if job.error %}<span class="job-error" title="{{ job.error }}">{{ job.error }}</span>{% endif %}
+  </div>
+  <div class="cell job-state" role="cell">
+    <span class="badge" data-tone="{{ state_tone(job.state) }}">{{ state_label(job.state) }}</span>
+  </div>
+  <div class="cell job-pipeline" role="cell">
+    {{ pipeline(job.state) }}
+  </div>
+  <div class="cell actions" role="cell">
+    {% if job.state == "needs_review" %}
+    <a class="btn btn-sm btn-outline" href="/review">Review</a>
+    {% elif job.state in ("planned", "approved") %}
+    <form method="post" action="/jobs/{{ job.id }}/import">
+      <button class="btn btn-sm btn-outline" type="submit">{{ "Preview Import" if settings.dry_run else "Import" }}</button>
+    </form>
+    {% elif job.state in ("failed", "quarantined") %}
+    <form method="post" action="/jobs/{{ job.id }}/run">
+      <button class="btn btn-sm btn-outline" type="submit">Retry</button>
+    </form>
+    {% endif %}
+  </div>
+  <span class="row-chevron" aria-hidden="true">›</span>
+</div>

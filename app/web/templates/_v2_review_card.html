@@ -1,0 +1,84 @@
+{% from "_v2_macros.html" import bar, badge %}
+{% set job = card.job %}
+{% set hints = job.hints if job else {} %}
+{% set policy = rules.task_policy(card.task_type, settings.samples) %}
+{% set reason_tone = "bad" if card.reason == "budget_cap" else ("muted" if card.reason == "no_provider" else "warn") %}
+{% set reason_label = "Model unsure" if card.reason == "model_abstain" else
+   ("Below threshold" if card.reason == "below_threshold" else
+   ("Budget cap" if card.reason == "budget_cap" else "No provider")) %}
+<article class="decision-card" data-decision-card data-decision-id="{{ card.decision_id }}"
+         data-task="{{ card.task_type }}">
+  <header class="decision-head">
+    <span class="badge" data-tone="{{ reason_tone }}">{{ reason_label }}</span>
+    <span class="decision-title">{{ card.task_label }}</span>
+    <span class="decision-threshold mono" title="Auto-accept threshold">≥ {{ (policy.threshold * 100) | round | int }}% auto</span>
+    {% if job %}
+    <a class="decision-job mono" href="/jobs/{{ job.id }}">{{ job.name | truncate(38) }} · Job #{{ job.id }} ›</a>
+    {% else %}
+    <span class="decision-job mono">Unlinked decision</span>
+    {% endif %}
+  </header>
+
+  <div class="decision-meta mono">
+    {% if hints.get("year") or hints.get("format") %}
+    <span>{{ hints.get("year") or "" }}{{ " · " if hints.get("year") and hints.get("format") else "" }}{{ hints.get("format") or "" }}</span>
+    <span class="meta-sep">·</span>
+    {% endif %}
+    <span>{{ (card.confidence * 100) | round | int }}% confidence</span>
+    <span class="meta-sep">·</span>
+    <span>{{ card.provider }}/{{ card.model }}</span>
+    <span class="meta-sep">·</span>
+    <span>${{ "%.4f" | format(card.cost_usd or 0) }}</span>
+    <span class="meta-sep">·</span>
+    <span>{{ card.latency_ms or 0 }} ms</span>
+    {% if card.cached %}{{ badge("cached", "muted") }}{% endif %}
+  </div>
+
+  {% if card.rationale %}<p class="rationale">{{ card.rationale }}</p>{% endif %}
+
+  <form class="decision-options" method="post" action="/api/decisions/{{ card.decision_id }}/override">
+    <input type="hidden" name="replan" value="1">
+    <input type="hidden" name="redirect" value="1">
+    <input type="hidden" name="redirect_to" value="review">
+
+    {% for choice in card.choices %}
+    {% set pct = (choice.probability * 100) | round | int %}
+    {% set votes = (choice.probability * settings.samples) | round | int %}
+    {% set matched_rule = (rules.routing | selectattr("id", "equalto", choice.id) | list | first) %}
+    <label class="option{{ ' is-top' if loop.first }}">
+      <input type="radio" name="choice" value="{{ choice.id }}" data-decision-choice>
+      <span class="option-main">
+        <span class="option-label">
+          {% if card.task_type == "classify" and matched_rule %}{{ matched_rule.description or choice.label }}
+          {% elif card.task_type == "lyrics_match" and choice.label.startswith("match_") %}Lyrics candidate {{ (choice.label.split("_")[-1] | int) + 1 }}
+          {% else %}{{ choice.label }}{% endif %}
+        </span>
+        {% if choice.destination %}<span class="option-path mono">{{ choice.destination }}</span>{% endif %}
+      </span>
+      <span class="option-votes">
+        <span class="vote-label mono">{{ pct }}% <span class="vote-frac">({{ votes }}/{{ settings.samples }})</span></span>
+        {{ bar(pct if pct > 0 else 1, "warn" if choice.probability < 0.5 else "info") }}
+      </span>
+    </label>
+    {% endfor %}
+
+    {% set abstain_pct = (card.abstain_probability * 100) | round | int %}
+    {% if abstain_pct > 0 %}
+    <div class="abstain-row" data-tone="warn">
+      <span class="abstain-dot" aria-hidden="true"></span>
+      <span class="abstain-text">Unsure — sent to review</span>
+      <span class="abstain-pct mono">{{ abstain_pct }}% <span class="vote-frac">({{ (card.abstain_probability * settings.samples) | round | int }}/{{ settings.samples }})</span></span>
+      <span class="abstain-bar">{{ bar(abstain_pct, "warn") }}</span>
+    </div>
+    {% endif %}
+
+    <div class="decision-actions">
+      <span class="hint muted" data-choice-hint>Choose an option to apply.</span>
+      {% if card.task_type == "pick_download" %}
+      <button class="btn btn-sm btn-outline" type="button"
+              data-stub="Mark Manual is not wired on this branch yet.">Mark Manual</button>
+      {% endif %}
+      <button class="btn btn-primary" type="submit" data-apply disabled>Apply &amp; Re-plan</button>
+    </div>
+  </form>
+</article>

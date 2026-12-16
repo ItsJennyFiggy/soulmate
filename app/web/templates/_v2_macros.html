@@ -1,0 +1,129 @@
+{# Shared macros for the v2 screen templates. Markup-only: every data value
+   comes from the context app/web/app.py already passes, or from the global
+   task_label/job_bucket/buckets helpers. #}
+
+{% macro icon(name, cls="nav-icon") -%}
+<svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {%- if name == "jobs" -%}
+  <path d="M4 6.5h10M4 12h16M4 17.5h8"/><circle cx="18" cy="6.5" r="1.6"/><circle cx="16" cy="17.5" r="1.6"/>
+  {%- elif name == "search" -%}
+  <circle cx="10.5" cy="10.5" r="6"/><path d="m15.2 15.2 4.3 4.3"/>
+  {%- elif name == "review" -%}
+  <rect x="4" y="4.5" width="16" height="15" rx="2"/><path d="m8 12 2.6 2.6 5.4-5.4"/>
+  {%- elif name == "system" -%}
+  <path d="M4 7h8M16 7h4M4 17h4M12 17h8"/><circle cx="14" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>
+  {%- elif name == "refresh" -%}
+  <path d="M19 8a7 7 0 1 0 1 6"/><path d="M19 4v4h-4"/>
+  {%- endif -%}
+</svg>
+{%- endmacro %}
+
+{% macro badge(label, tone="muted") -%}
+<span class="badge" data-tone="{{ tone }}">{{ label }}</span>
+{%- endmacro %}
+
+{% macro state_tone(state) -%}
+{%- if state == "imported" -%}ok
+{%- elif state in ("planned", "approved", "planning", "searching", "decided", "downloading", "staged") -%}info
+{%- elif state == "needs_review" -%}warn
+{%- elif state in ("failed", "quarantined") -%}bad
+{%- else -%}muted{%- endif -%}
+{%- endmacro %}
+
+{% macro state_label(state) -%}
+{{ (state or "unknown") | replace("_", " ") | title }}
+{%- endmacro %}
+
+{% macro pipeline(state, compact=false) -%}
+{%- set _ = state or "" -%}
+{%- if state in ("planning", "searching", "decided", "downloading") -%}{% set acq = "active" %}
+{%- elif state in ("staged", "planned", "needs_review", "approved", "imported", "failed", "quarantined") -%}{% set acq = "done" %}
+{%- elif state in ("discovered", "manual") -%}{% set acq = "dim" %}
+{%- else -%}{% set acq = "pending" %}{%- endif -%}
+{%- if state == "staged" -%}{% set enr = "active" %}
+{%- elif state in ("planned", "approved", "imported") -%}{% set enr = "done" %}
+{%- elif state == "needs_review" -%}{% set enr = "review" %}
+{%- elif state in ("failed", "quarantined") -%}{% set enr = "failed" %}
+{%- else -%}{% set enr = "pending" %}{%- endif -%}
+{%- if state == "imported" -%}{% set imp = "done" %}
+{%- elif state in ("planned", "approved") -%}{% set imp = "ready" %}
+{%- else -%}{% set imp = "pending" %}{%- endif -%}
+{%- set tones = {"done": "ok", "active": "info", "review": "warn", "failed": "bad",
+                 "ready": "info", "dim": "muted", "pending": "muted"} -%}
+{%- set titles = {"done": "complete", "active": "in progress", "review": "needs review",
+                  "failed": "failed", "ready": "ready to import", "dim": "not tracked",
+                  "pending": "pending"} -%}
+<div class="pipeline{{ ' is-compact' if compact }}" aria-label="Acquisition, enrichment, import">
+  {%- for label, status in [("Acq", acq), ("Enr", enr), ("Imp", imp)] -%}
+  <span class="pipeline-step" data-tone="{{ tones[status] }}" title="{{ label }}: {{ titles[status] }}">
+    <span class="pipeline-dot" aria-hidden="true"></span>
+    {%- if not compact %}<span class="pipeline-label">{{ label }}</span>{% endif -%}
+  </span>
+  {%- if not loop.last %}<span class="pipeline-rail" aria-hidden="true"></span>{% endif -%}
+  {%- endfor -%}
+</div>
+{%- endmacro %}
+
+{% macro pipeline_strip(state) -%}
+{%- if state in ("planning", "searching", "decided", "downloading") -%}{% set acq = "active" %}
+{%- elif state in ("staged", "planned", "needs_review", "approved", "imported", "failed", "quarantined") -%}{% set acq = "done" %}
+{%- elif state in ("discovered", "manual") -%}{% set acq = "dim" %}
+{%- else -%}{% set acq = "pending" %}{%- endif -%}
+{%- if state == "staged" -%}{% set enr = "active" %}
+{%- elif state in ("planned", "approved", "imported") -%}{% set enr = "done" %}
+{%- elif state == "needs_review" -%}{% set enr = "review" %}
+{%- elif state in ("failed", "quarantined") -%}{% set enr = "failed" %}
+{%- else -%}{% set enr = "pending" %}{%- endif -%}
+{%- if state == "imported" -%}{% set imp = "done" %}
+{%- elif state in ("planned", "approved") -%}{% set imp = "ready" %}
+{%- else -%}{% set imp = "pending" %}{%- endif -%}
+{%- set tones = {"done": "ok", "active": "info", "review": "warn", "failed": "bad",
+                 "ready": "info", "dim": "muted", "pending": "muted"} -%}
+{%- set titles = {"done": "complete", "active": "in progress", "review": "needs review",
+                  "failed": "failed", "ready": "ready to import", "dim": "not tracked",
+                  "pending": "pending"} -%}
+<div class="pipeline-strip" aria-label="Pipeline state">
+  {%- for label, status in [("Acq", acq), ("Enr", enr), ("Imp", imp)] -%}
+  <div class="pipeline-card" data-tone="{{ tones[status] }}">
+    <span class="pipeline-dot-lg" aria-hidden="true"></span>
+    <span class="pipeline-card-label">{{ label }}</span>
+    <span class="pipeline-card-status">{{ titles[status] }}</span>
+  </div>
+  {%- if not loop.last %}<span class="pipeline-connector" aria-hidden="true"></span>{% endif -%}
+  {%- endfor -%}
+</div>
+{%- endmacro %}
+
+{% macro bar(pct, tone="info") -%}
+<span class="bar" data-tone="{{ tone }}"><span style="width: {{ pct }}%"></span></span>
+{%- endmacro %}
+
+{% macro json_drawer(text, label="JSON") -%}
+<details class="json-block">
+  <summary>{{ label }}</summary>
+  <div class="json-body">
+    <pre class="json mono">{{ text }}</pre>
+    <button type="button" class="btn btn-sm json-copy" data-copy>Copy</button>
+  </div>
+</details>
+{%- endmacro %}
+
+{% macro stub_button(label, tone="btn", message="This action is not wired on this branch yet.") -%}
+<button type="button" class="{{ tone }}" data-stub="{{ message }}">{{ label }}</button>
+{%- endmacro %}
+
+{# The jobs route sends plan_json as a string (job detail gets it parsed).
+   These two display helpers read the destination folder + planned track count
+   without a backend change; they fall back to the job name when no plan exists. #}
+{% macro job_title(job) -%}
+{%- if job.plan_json and '"destination_rel": "' in job.plan_json -%}
+{{ job.plan_json.split('"destination_rel": "', 1)[1].split('"', 1)[0].rsplit("/", 1)[-1] }}
+{%- else -%}
+{{ job.name }}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro job_tracks(job) -%}
+{{ job.plan_json.count('"src":') if job.plan_json else 0 }}
+{%- endmacro %}

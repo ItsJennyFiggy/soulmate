@@ -1,27 +1,84 @@
-{% extends "base.html" %}
+{% extends "_v2_base.html" %}
+{% block title %}Event Log{% endblock %}
+
 {% block content %}
-<h2>Log</h2>
-<form method="get" action="/log">
-  <input type="text" name="q" value="{{ f_q }}" placeholder="search text">
-  <input type="text" name="stage" value="{{ f_stage }}" placeholder="stage">
-  <select name="level">
-    <option value="">any level</option>
-    {% for lv in ['INFO','WARNING','ERROR'] %}<option value="{{ lv }}" {% if f_level==lv %}selected{% endif %}>{{ lv }}</option>{% endfor %}
-  </select>
-  <input type="text" name="item_id" value="{{ f_item }}" placeholder="item id" size="6">
-  <button>Filter</button>
+{% set stage_options = events | map(attribute="stage") | unique | sort | list %}
+{% set max_id = (events | map(attribute="id") | max) if events else 0 %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Event Log</h1>
+    <p class="page-sub">Audit trail · every stage writes here</p>
+  </div>
+  <div class="page-meta mono">{{ events | length }} event{{ "" if events | length == 1 else "s" }}</div>
+</div>
+
+<div class="subtabs" role="navigation" aria-label="System sections">
+  <a class="subtab" href="/system">Config &amp; Budget</a>
+  <a class="subtab is-active" href="/system/log" aria-current="page">Event Log</a>
+</div>
+
+<div class="level-chips" role="group" aria-label="Filter by level">
+  {% set all_qs = request.url.remove_query_params("level").query %}
+  <a class="filter{{ ' is-active' if not f_level }}" href="{{ request.url.path }}{{ '?' ~ all_qs if all_qs else '' }}">
+    All<span class="filter-count">{{ events | length }}</span>
+  </a>
+  {% for value, label in [("INFO", "Info"), ("WARNING", "Warn"), ("ERROR", "Error")] %}
+  {% set qs = request.url.include_query_params(level=value).query %}
+  <a class="filter{{ ' is-active' if f_level == value }}" href="{{ request.url.path }}?{{ qs }}">
+    {{ label }}<span class="filter-count">{{ events | selectattr("level", "equalto", value) | list | length }}</span>
+  </a>
+  {% endfor %}
+</div>
+
+<form class="log-filter" method="get" action="/system/log" role="search">
+  <label class="field">
+    <span class="field-label">Stage</span>
+    <select class="select" name="stage">
+      <option value="">All stages</option>
+      {% for option in stage_options %}
+      <option value="{{ option }}" {{ "selected" if option == f_stage }}>{{ option }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="field field-narrow">
+    <span class="field-label">Job #</span>
+    <input class="input mono" name="item_id" type="number" min="1" inputmode="numeric"
+           placeholder="any" value="{{ f_item }}">
+  </label>
+  <label class="field field-grow">
+    <span class="field-label">Text</span>
+    <input class="input" name="q" type="search" placeholder="event or JSON payload…" value="{{ f_q }}">
+  </label>
+  <input type="hidden" name="level" value="{{ f_level }}">
+  <button class="btn btn-outline" type="submit">Filter</button>
+  <label class="toggle" title="Poll /api/events and announce new rows">
+    <input type="checkbox" data-live-tail data-endpoint="/api/events" data-after-id="{{ max_id }}">
+    Live tail
+  </label>
+  <a class="btn btn-sm btn-ghost" href="/system/log">Clear</a>
 </form>
-<table>
-<tr><th>ts</th><th>item</th><th>stage</th><th>level</th><th>event</th><th>data</th></tr>
-{% for e in events %}
-<tr>
-  <td class="muted">{{ e.ts }}</td>
-  <td>{% if e.item_id %}<a href="/items/{{ e.item_id }}">{{ e.item_id }}</a>{% endif %}</td>
-  <td>{{ e.stage }}</td>
-  <td class="{{ 'err' if e.level=='ERROR' else ('warn' if e.level=='WARNING' else 'muted') }}">{{ e.level }}</td>
-  <td>{{ e.event }}</td>
-  <td><details><summary>data</summary><pre>{{ e.data_json }}</pre></details></td>
-</tr>
-{% else %}<tr><td colspan="6" class="muted">no events</td></tr>{% endfor %}
-</table>
+
+<div class="tail-status" data-tail-status hidden>
+  <a class="btn btn-sm btn-primary" data-tail-reload href="/system/log">New events — reload</a>
+</div>
+
+<div class="table log-table" role="table" aria-label="Event log">
+  <div class="table-head" role="row">
+    <span role="columnheader">Time</span>
+    <span role="columnheader">Level</span>
+    <span role="columnheader">Stage</span>
+    <span role="columnheader">Job</span>
+    <span role="columnheader">Event</span>
+    <span role="columnheader">Data</span>
+    <span aria-hidden="true"></span>
+  </div>
+  {% for e in events %}
+    {% include "_v2_log_item.html" %}
+  {% else %}
+  <div class="empty-state">
+    <p class="empty-title">No events match</p>
+    <p class="muted">Clear the filters, or seed the mock database.</p>
+  </div>
+  {% endfor %}
+</div>
 {% endblock %}

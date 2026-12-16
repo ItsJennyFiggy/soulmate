@@ -1,0 +1,271 @@
+{% extends "_v2_base.html" %}
+{% from "_v2_macros.html" import badge, bar, json_drawer, pipeline_strip, state_label, state_tone %}
+{% block title %}{{ job.name | truncate(40) }}{% endblock %}
+
+{% set hints = job.hints or {} %}
+{% set plan = plan or {} %}
+{% set metadata = plan.get("metadata") or {} %}
+{% set release = metadata.get("release") if metadata else None %}
+{% set entity = (plan.get("entity") or {}).get("entity") if plan.get("entity") else None %}
+{% set dest_rel = plan.get("destination_rel") or "" %}
+{% set dest_name = dest_rel.split("/")[-1] if dest_rel else "" %}
+{% set title = (release.get("title") if release else None) or entity or dest_name or job.name %}
+{% set files = plan.get("files") or [] %}
+{% set pick = (decisions | selectattr("id", "equalto", job.pick_decision_id) | list | first) if job.pick_decision_id else None %}
+{% set lyric_count = files | selectattr("has_lyrics") | list | length %}
+{% set facts = [] %}
+{% for value in [hints.get("catalog"), hints.get("year"), hints.get("format"), job.source_path.rsplit("/", 1)[-1]] %}
+  {% if value %}{% set _ = facts.append(value) %}{% endif %}
+{% endfor %}
+
+{% block content %}
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a href="/">Jobs</a><span class="crumb-sep" aria-hidden="true">/</span><span class="mono">#{{ job.id }}</span>
+</nav>
+
+<header class="detail-head">
+  <div class="detail-title-row">
+    <h1 class="page-title">{{ title }}</h1>
+    <span class="badge" data-tone="{{ state_tone(job.state) }}">{{ state_label(job.state) }}</span>
+  </div>
+  <p class="detail-meta mono">{{ facts | join(" · ") }}</p>
+  <div class="detail-actions">
+    <form method="post" action="/jobs/{{ job.id }}/run">
+      <button class="btn btn-outline" type="submit">Re-plan</button>
+    </form>
+    {% if files and job.state != "imported" %}
+    <form method="post" action="/jobs/{{ job.id }}/import">
+      <button class="btn btn-primary" type="submit">{{ "Preview Import" if settings.dry_run else "Import" }}</button>
+    </form>
+    {% endif %}
+  </div>
+</header>
+
+{{ pipeline_strip(job.state) }}
+
+<details class="section" data-open-desktop>
+  <summary class="section-summary">
+    <span class="section-kicker mono">01</span>
+    <span class="section-title">Acquisition</span>
+    <span class="section-hint mono">{{ "prompt" if job.prompt else "manual grab" }}</span>
+    <span class="chev" aria-hidden="true">›</span>
+  </summary>
+  <div class="section-body">
+    <div class="kv">
+      <div class="kv-row">
+        <span class="kv-key">Original prompt</span>
+        <span class="kv-val">
+          {% if job.prompt %}
+          <q class="prompt-quote">{{ job.prompt }}</q>
+          {% else %}
+          <span class="muted">Manual grab — no natural-language prompt recorded.</span>
+          {% endif %}
+        </span>
+      </div>
+    </div>
+
+    <div class="subhead-row"><span class="subhead">Planned queries</span></div>
+    {% if job.query_plan_json %}
+    <div class="variant-list" data-query-variants data-query-plan="{{ job.query_plan_json | e }}">
+      <noscript><p class="empty-inline">Query plan recorded; enable JavaScript to expand the variant pills.</p></noscript>
+    </div>
+    {{ json_drawer(job.query_plan_json, "Query plan JSON") }}
+    {% else %}
+    <p class="empty-inline">No query plan recorded for this job.</p>
+    {% endif %}
+
+    <div class="subhead-row"><span class="subhead">Source selection</span></div>
+    {% if pick %}
+    <p class="inline-value mono">
+      {{ pick.choice }} · {{ (pick.confidence * 100) | round | int }}% confidence ·
+      {{ pick.provider }}/{{ pick.model }}
+    </p>
+    {% else %}
+    <p class="empty-inline">No source-selection decision recorded for this job.</p>
+    {% endif %}
+  </div>
+</details>
+
+<details class="section" data-open-desktop data-mobile-open open>
+  <summary class="section-summary">
+    <span class="section-kicker mono">02</span>
+    <span class="section-title">Enrich &amp; Import Plan</span>
+    <span class="section-hint mono">{{ rules.import_mode }}</span>
+    <span class="chev" aria-hidden="true">›</span>
+  </summary>
+  <div class="section-body">
+    <div class="mode-line">
+      {{ badge("DRY RUN" if settings.dry_run else "LIVE", "warn" if settings.dry_run else "bad") }}
+      <span class="mono muted">import_mode: {{ rules.import_mode }}</span>
+      <span class="muted">{{ "Preview only — no files are written." if settings.dry_run else "Live write mode — conflicts quarantine, never overwrite." }}</span>
+    </div>
+
+    <div class="kv">
+      <div class="kv-row">
+        <span class="kv-key">Metadata match</span>
+        <span class="kv-val">
+          {% if release %}
+          <span>{{ release.get("title") or "—" }}</span>
+          <span class="mono muted">· {{ release.get("id") or "—" }} · {{ release.get("date") or "—" }}</span>
+          {% elif entity %}
+          <span>{{ entity }}</span>
+          {% else %}
+          <span class="muted">No release match</span>
+          {% endif %}
+        </span>
+      </div>
+      {% if plan.get("romanized") %}
+      {% set roman = plan.get("romanized") %}
+      <div class="kv-row">
+        <span class="kv-key">Romanization</span>
+        <span class="kv-val">
+          <span>{{ roman.get("romanized_title") or roman.get("romanized_album") or "—" }}</span>
+          <span class="mono muted">→ {{ roman.get("romanized_artist") or "—" }}</span>
+        </span>
+      </div>
+      {% endif %}
+      <div class="kv-row">
+        <span class="kv-key">Lyrics match</span>
+        <span class="kv-val mono">{% if files %}{{ lyric_count }} of {{ files | length }} tracks{% else %}—{% endif %}</span>
+      </div>
+      <div class="kv-row">
+        <span class="kv-key">Destination</span>
+        <span class="kv-val mono">{{ plan.get("destination_dir") or dest_rel or "—" }}</span>
+      </div>
+    </div>
+
+    <form class="override-bar" method="post" action="/jobs/{{ job.id }}/force_rule" data-rule-form>
+      <label class="field">
+        <span class="field-label">Folder rule</span>
+        <select class="select" name="rule">
+          {% if not plan.get("rule") %}<option value="" disabled selected>— no rule yet —</option>{% endif %}
+          {% for option in rules.routing %}
+          <option value="{{ option.id }}" {{ "selected" if option.id == plan.get("rule") }}>{{ option.id }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field field-grow">
+        <span class="field-label">Folder name</span>
+        <input class="input mono" value="{{ dest_name }}"
+               title="Folder-name overrides need a backend route; the rule select is live." readonly>
+      </label>
+      <button class="btn btn-outline" type="submit" data-rule-submit
+              {{ "disabled" if not plan.get("rule") }}>Override &amp; Re-plan</button>
+    </form>
+
+    <div class="subhead-row">
+      <span class="subhead">File plan</span>
+      <span class="mono muted">{{ files | length }} file{{ "" if files | length == 1 else "s" }}</span>
+    </div>
+    {% if files %}
+    <div class="file-plan" role="table" aria-label="File plan">
+      <div class="file-plan-head" role="row">
+        <span role="columnheader">Source</span>
+        <span role="columnheader">Destination</span>
+      </div>
+      {% for f in files[:120] %}
+      <div class="file-plan-row" role="row">
+        <span class="file-src mono" role="cell" title="{{ f.src }}">{{ f.src.rsplit("/", 1)[-1] }}</span>
+        <span class="file-arrow" aria-hidden="true">→</span>
+        <span class="file-dst mono" role="cell" title="{{ f.dst }}">{{ f.dst_rel or f.dst }}</span>
+      </div>
+      {% endfor %}
+      {% if files | length > 120 %}
+      <p class="empty-inline">…and {{ (files | length) - 120 }} more files</p>
+      {% endif %}
+    </div>
+    {% else %}
+    <p class="empty-inline">No plan yet — Re-plan builds the destination diff.</p>
+    {% endif %}
+  </div>
+</details>
+
+<details class="section" data-open-desktop data-mobile-open open>
+  <summary class="section-summary">
+    <span class="section-kicker mono">03</span>
+    <span class="section-title">Decisions &amp; Events</span>
+    <span class="section-hint mono">{{ decisions | length }} decision{{ "" if decisions | length == 1 else "s" }} · {{ events | length }} event{{ "" if events | length == 1 else "s" }}</span>
+    <span class="chev" aria-hidden="true">›</span>
+  </summary>
+  <div class="section-body flush">
+    <div class="tabs" data-tabs>
+      <div class="tablist" role="tablist" aria-label="Job detail panels">
+        <button class="tab is-active" type="button" role="tab" id="tab-decisions"
+                aria-controls="panel-decisions" aria-selected="true" data-tab="decisions">
+          AI Decisions <span class="tab-count mono">{{ decisions | length }}</span>
+        </button>
+        <button class="tab" type="button" role="tab" id="tab-events"
+                aria-controls="panel-events" aria-selected="false" data-tab="events">
+          Event Log <span class="tab-count mono">{{ events | length }}</span>
+        </button>
+      </div>
+
+      <div class="tabpanel" id="panel-decisions" role="tabpanel" aria-labelledby="tab-decisions" data-panel="decisions">
+        {% for d in decisions %}
+        {% set dist = d.distribution or {} %}
+        <details class="decision">
+          <summary class="decision-summary">
+            <span class="badge" data-tone="{{ 'warn' if d.status == 'review' else 'info' }}">{{ d.status }}</span>
+            <span class="decision-task">{{ d.task_label }}</span>
+            <span class="decision-choice mono">{{ "Unsure" if (d.choice or "") | upper == "ABSTAIN" else d.choice }}</span>
+            <span class="decision-conf mono">{{ (d.confidence * 100) | round | int }}%</span>
+            <span class="decision-model mono">{{ d.provider }}/{{ d.model }}</span>
+            <span class="decision-cost mono">${{ "%.4f" | format(d.cost_usd or 0) }}</span>
+            <span class="decision-latency mono">{{ d.latency_ms or 0 }} ms</span>
+            {% if d.cached %}{{ badge("cached", "muted") }}{% endif %}
+            <span class="chev" aria-hidden="true">›</span>
+          </summary>
+          <div class="decision-body">
+            <div class="dist">
+              {% for c in d.choices %}
+              {% set cid = c.id if c is mapping else c %}
+              {% set label = (c.label if c is mapping else c) or cid %}
+              {% if cid | upper != "ABSTAIN" %}
+              {% set pct = (dist.get(cid, 0) * 100) | round | int %}
+              {% set matched_rule = (rules.routing | selectattr("id", "equalto", cid) | list | first) if d.task_type == "classify" else None %}
+              <div class="dist-row">
+                <span class="dist-label">{% if matched_rule %}{{ matched_rule.description or label }}{% else %}{{ label }}{% endif %}</span>
+                <span class="dist-bar">{{ bar(pct if pct > 0 else 1, "info") }}</span>
+                <span class="dist-pct mono">{{ pct }}%</span>
+              </div>
+              {% endif %}
+              {% endfor %}
+              {% set abstain_pct = (dist.get("ABSTAIN", 0) * 100) | round | int %}
+              {% if abstain_pct > 0 %}
+              <div class="dist-row is-abstain">
+                <span class="dist-label">Unsure</span>
+                <span class="dist-bar">{{ bar(abstain_pct, "warn") }}</span>
+                <span class="dist-pct mono">{{ abstain_pct }}%</span>
+              </div>
+              {% endif %}
+            </div>
+            {{ json_drawer(d | tojson(indent=2), "Decision JSON") }}
+          </div>
+        </details>
+        {% else %}
+        <p class="empty-inline">No AI decisions recorded for this job.</p>
+        {% endfor %}
+      </div>
+
+      <div class="tabpanel" id="panel-events" role="tabpanel" aria-labelledby="tab-events" data-panel="events" hidden>
+        {% if events %}
+        <div class="table log-table job-events">
+          <div class="table-head" role="row">
+            <span role="columnheader">Time</span>
+            <span role="columnheader">Level</span>
+            <span role="columnheader">Stage</span>
+            <span role="columnheader">Job</span>
+            <span role="columnheader">Event</span>
+            <span role="columnheader">Data</span>
+            <span aria-hidden="true"></span>
+          </div>
+          {% for e in events %}{% include "_v2_log_item.html" %}{% endfor %}
+        </div>
+        {% else %}
+        <p class="empty-inline">No events recorded for this job.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</details>
+{% endblock %}

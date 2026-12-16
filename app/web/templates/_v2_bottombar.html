@@ -1,0 +1,29 @@
+{% from "_v2_macros.html" import icon %}
+{% set path = request.url.path %}
+<nav class="bottombar" aria-label="Primary navigation">
+  <a class="bottombar-item{{ ' is-active' if path == '/' or path.startswith('/jobs') }}" href="/"
+     {% if path == '/' or path.startswith('/jobs') %}aria-current="page"{% endif %}>
+    <span class="bottombar-icon-wrap">
+      {{ icon("jobs", "bottombar-icon") }}
+    </span>
+    <span class="bottombar-label">Jobs</span>
+  </a>
+  <a class="bottombar-item{{ ' is-active' if path.startswith('/search') }}" href="/search"
+     {% if path.startswith('/search') %}aria-current="page"{% endif %}>
+    <span class="bottombar-icon-wrap">{{ icon("search", "bottombar-icon") }}</span>
+    <span class="bottombar-label">Search</span>
+  </a>
+  <a class="bottombar-item{{ ' is-active' if path.startswith('/review') }}" href="/review"
+     {% if path.startswith('/review') %}aria-current="page"{% endif %}>
+    <span class="bottombar-icon-wrap">
+      {{ icon("review", "bottombar-icon") }}
+      {% if pending_count %}<span class="bottombar-badge">{{ pending_count }}</span>{% endif %}
+    </span>
+    <span class="bottombar-label">Review</span>
+  </a>
+  <a class="bottombar-item{{ ' is-active' if path.startswith('/system') }}" href="/system"
+     {% if path.startswith('/system') %}aria-current="page"{% endif %}>
+    <span class="bottombar-icon-wrap">{{ icon("system", "bottombar-icon") }}</span>
+    <span class="bottombar-label">System</span>
+  </a>
+</nav>

@@ -1,0 +1,107 @@
+{% from "_v2_macros.html" import bar %}
+{% set files = r.files or [] %}
+{% set usable = files | rejectattr("locked") | list %}
+{% set cfg = rules.search_cfg() %}
+{% set stats = namespace(flac=true, locked=0, suspect=false, low_mp3=false) %}
+{% for f in files %}
+  {% if f.extension | lower not in ("flac", "wav") %}{% set stats.flac = false %}{% endif %}
+{% endfor %}
+{% for f in usable %}
+  {% if f.extension | lower == "flac" and f.bitrate and f.bitrate < cfg.get("suspect_flac_kbps", 500) %}{% set stats.suspect = true %}{% endif %}
+  {% if f.extension | lower == "mp3" and (f.bitrate or 0) < cfg.get("min_mp3_kbps", 320) %}{% set stats.low_mp3 = true %}{% endif %}
+{% endfor %}
+{% for f in files %}
+  {% if f.locked %}{% set stats.locked = stats.locked + 1 %}{% endif %}
+{% endfor %}
+{% set total_kbps = usable | sum(attribute="bitrate") %}
+{% set avg_kbps = (total_kbps / (usable | length)) | round | int if usable else 0 %}
+{% set extensions = files | map(attribute="extension") | map("lower") | unique | list %}
+{% set fmt = "FLAC" if files and stats.flac else ("MP3" if extensions == ["mp3"] else ("Mixed" if files else "—")) %}
+{% set total_mb = ((files | sum(attribute="size") or 0) / 1000000) | round(1) %}
+{% set folder = files[0].name.rsplit("\\", 1)[0] if files else "" %}
+{% set trust_pct = ((results.trust.get(r.username, 0)) * 100) | round | int %}
+{% set has_history = r.username in results.trust %}
+{% set ai_pick = rank_index == results.chosen %}
+<div class="search-item{{ ' is-pick' if ai_pick }}" data-search-item data-lossless="{{ 'true' if files and stats.flac else 'false' }}">
+  <div class="tr search-row" role="row">
+    <div class="cell rank" role="cell">
+      <span class="rank-num mono">{{ "%02d" | format(rank_index + 1) }}</span>
+    </div>
+    <div class="cell peer" role="cell">
+      <span class="peer-line">
+        {% if ai_pick %}<span class="badge" data-tone="info">AI PICK</span>{% endif %}
+        <span class="peer-name mono">{{ r.username }}</span>
+      </span>
+      <span class="peer-trust mono">{{ trust_pct }}% trust{% if not has_history %} · new peer{% endif %}</span>
+      {{ bar(trust_pct, "ok" if trust_pct >= 80 else "muted") }}
+    </div>
+    <div class="cell slot" role="cell">
+      <span class="slot-state mono" data-tone="{{ 'ok' if r.free_upload_slot else 'warn' }}">{{ "FREE" if r.free_upload_slot else "WAIT" }}</span>
+      <span class="mono muted">queue {{ r.queue_length }}</span>
+    </div>
+    <div class="cell path" role="cell">
+      <span class="folder-path mono" title="{{ folder }}">{{ folder or "—" }}</span>
+      <span class="mono muted">{{ files | length }} audio file{{ "" if files | length == 1 else "s" }}</span>
+    </div>
+    <div class="cell quality" role="cell">
+      <span class="quality-main mono">{{ fmt }} · {% if usable %}~{{ avg_kbps }} kbps{% else %}no unlocked audio{% endif %}</span>
+      {% if stats.suspect %}<span class="quality-warn">suspect transcode</span>{% endif %}
+      {% if stats.low_mp3 %}<span class="quality-warn">below {{ cfg.get("min_mp3_kbps", 320) }} kbps</span>{% endif %}
+      {% if stats.locked %}<span class="quality-locked mono">{{ stats.locked }} locked</span>{% endif %}
+    </div>
+    <div class="cell files" role="cell">
+      <span class="mono">{{ r.audio_count }} unlocked</span>
+      <span class="mono muted">{{ total_mb }} MB</span>
+    </div>
+    <div class="cell actions" role="cell">
+      {% if r.audio_count %}
+      <form method="post" action="/search/download">
+        <input type="hidden" name="username" value="{{ r.username }}">
+        <input type="hidden" name="q" value="{{ results.q | e }}">
+        <input type="hidden" name="files" value="{{ r.files_json | e }}">
+        <button class="btn btn-sm btn-primary" type="submit">Download ({{ r.audio_count }})</button>
+      </form>
+      {% else %}
+      <span class="badge" data-tone="bad">locked</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <details class="drawer">
+    <summary class="drawer-summary">
+      <span class="mono">Files ({{ files | length }})</span>
+      <span class="mono muted">{{ total_mb }} MB</span>
+      {% if stats.locked %}<span class="mono" data-tone="bad">{{ stats.locked }} locked</span>{% endif %}
+      <span class="chev" aria-hidden="true">›</span>
+    </summary>
+    <div class="drawer-body" data-file-drawer>
+      <form method="post" action="/search/download" data-enqueue-form>
+        <input type="hidden" name="username" value="{{ r.username }}">
+        <input type="hidden" name="q" value="{{ results.q | e }}">
+        <input type="hidden" name="files" value="[]" data-files-input>
+        <div class="file-row file-head" aria-hidden="true">
+          <span></span><span>File</span><span>Bitrate</span><span>Size</span>
+        </div>
+        {% for f in files %}
+        <label class="file-row{{ ' is-locked' if f.locked }}">
+          <input type="checkbox" data-file-select data-filename="{{ f.name | e }}" data-size="{{ f.size or 0 }}"
+                 {{ "disabled" if f.locked }}>
+          <span class="file-name mono" title="{{ f.name }}">
+            {{ f.name.rsplit("\\", 1)[-1] }}
+            {% if f.locked %}<span class="badge" data-tone="bad">locked</span>{% endif %}
+          </span>
+          <span class="mono">{{ f.bitrate or 0 }} kbps</span>
+          <span class="mono muted">{{ ((f.size or 0) / 1000000) | round(1) }} MB</span>
+        </label>
+        {% endfor %}
+        <div class="drawer-actions">
+          <button class="btn btn-sm btn-outline" type="button" data-select-all>All</button>
+          <button class="btn btn-sm btn-outline" type="button" data-select-none>None</button>
+          <span class="status-spacer" aria-hidden="true"></span>
+          <span class="mono muted" data-select-count>0 selected</span>
+          <button class="btn btn-sm btn-primary" type="submit" data-enqueue disabled>Enqueue Selected (0)</button>
+        </div>
+      </form>
+    </div>
+  </details>
+</div>

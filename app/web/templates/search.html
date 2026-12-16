@@ -1,0 +1,82 @@
+{% extends "_v2_base.html" %}
+{% from "_v2_macros.html" import badge %}
+{% block title %}Search{% endblock %}
+
+{% block content %}
+{% set q = results.q if results else request.query_params.get("q", "") %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Search</h1>
+    <p class="page-sub">Ad-hoc slskd search · deterministic rank, then the AI pick</p>
+  </div>
+  <button class="btn btn-sm btn-outline" type="button"
+          data-stub="Track as Job is not wired on this branch yet.">Track as Job →</button>
+</div>
+
+<form class="search-form" method="get" action="/search" role="search">
+  <label class="sr-only" for="search-q">Search query</label>
+  <input class="input search-input" id="search-q" name="q" type="search" value="{{ q }}"
+         placeholder="Artist, album, folder…" autocomplete="off" spellcheck="false">
+  <button class="btn btn-primary" type="submit">Search</button>
+  <label class="toggle" title="Preference forwarded to ranking">
+    <input type="checkbox" checked> Prefer Full Album
+  </label>
+  <label class="toggle" title="Hide non-FLAC candidates">
+    <input type="checkbox" data-search-flac-only> FLAC Only
+  </label>
+</form>
+
+{% if results and results.error %}
+<div class="notice" data-tone="bad">Search failed: {{ results.error }}</div>
+{% elif q and not results %}
+<div class="notice" data-tone="warn">
+  slskd is not configured — set <code class="mono">SOULMATE_SLSKD_API_KEY</code>,
+  or run with <code class="mono">SOULMATE_MOCK=1</code> for the offline demo.
+</div>
+{% endif %}
+
+{% if results and results.responses %}
+<div class="search-status">
+  <span class="mono muted">
+    {{ results.responses | length }} peers ·
+    {{ results.responses | sum(attribute="audio_count") }} files ·
+    {{ "mock mode · deterministic" if settings.mock else "live slskd" }}
+  </span>
+  <span class="status-spacer" aria-hidden="true"></span>
+  {% if results.decision %}
+  {{ badge(results.decision.task_label ~ " · " ~ (results.decision.confidence * 100) | round | int ~ "%", "info") }}
+  <span class="mono muted">{{ results.decision.provider }}/{{ results.decision.model }}</span>
+  {% endif %}
+</div>
+
+<div class="table search-table" role="table" aria-label="Search results">
+  <div class="table-head" role="row">
+    <span role="columnheader">Rank</span>
+    <span role="columnheader">Peer &amp; trust</span>
+    <span role="columnheader">Slot &amp; queue</span>
+    <span role="columnheader">Release / folder path</span>
+    <span role="columnheader">Quality signal</span>
+    <span role="columnheader">Files</span>
+    <span role="columnheader" class="align-right">Action</span>
+  </div>
+  {% for r in results.responses %}
+    {% set rank_index = loop.index0 %}
+    {% include "_v2_search_result.html" %}
+  {% endfor %}
+</div>
+<div class="empty-state panel filter-empty" data-search-empty hidden>
+  <p class="empty-title">No FLAC candidates</p>
+  <p class="muted">Turn off the FLAC-only filter to see every peer.</p>
+</div>
+{% elif q %}
+<div class="empty-state panel">
+  <p class="empty-title">No candidates</p>
+  <p class="muted">Try a broader query.</p>
+</div>
+{% else %}
+<div class="empty-state panel search-intro">
+  <p class="empty-title">Search slskd</p>
+  <p class="muted">Ranking blends free slots, unlocked files, lossless share, bitrate, queue length and your own download history. The AI pick is advisory; enqueue is always a deliberate click.</p>
+</div>
+{% endif %}
+{% endblock %}
