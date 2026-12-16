@@ -38,10 +38,19 @@
     <div class="cell peer" role="cell">
       <span class="peer-line">
         {% if ai_pick %}<span class="badge" data-tone="info">AI PICK{% if results.decision %} · {{ (results.decision.confidence * 100) | round | int }}%{% endif %}</span>{% endif %}
-        <span class="peer-name mono" title="{{ r.username }}">{{ r.username }}</span>
-        <span class="peer-trust mono">{{ trust_pct }}%{% if not has_history %} · new{% endif %}</span>
+        {# name + trust stay on one line; the name ellipsizes instead of wrapping
+           the trust cell to a second line (NEW-6) #}
+        <span class="peer-id">
+          <span class="peer-name mono" title="{{ r.username }}">{{ r.username }}</span>
+          {# no grab history -> "new peer" and no zero-width bar (S-8) #}
+          {% if has_history %}
+          <span class="peer-trust mono">{{ trust_pct }}%</span>
+          {% else %}
+          <span class="peer-trust mono" title="No completed grabs from this peer yet">new peer</span>
+          {% endif %}
+        </span>
       </span>
-      {{ bar(trust_pct, "ok" if trust_pct >= 80 else "muted") }}
+      {% if has_history %}{{ bar(trust_pct, "ok" if trust_pct >= 80 else "muted") }}{% endif %}
     </div>
     <div class="cell slot" role="cell">
       <span class="slot-state mono" data-tone="{{ 'ok' if r.free_upload_slot else 'warn' }}">{{ "FREE" if r.free_upload_slot else "WAIT" }} · Q:{{ r.queue_length }}</span>

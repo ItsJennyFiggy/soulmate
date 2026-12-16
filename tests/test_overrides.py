@@ -156,8 +156,9 @@ def test_identical_release_labels_get_a_hint():
     ]
     labels = metadata.release_choice_labels(candidates)
     assert len(set(labels)) == len(labels)  # every row is distinguishable
-    assert labels[0].endswith("· aaaaaaaa")
-    assert labels[1].endswith("· bbbbbbbb")
+    # R-2: nothing human differs, so the hint is an edition number, never an id
+    assert labels[0].endswith("· edition 1")
+    assert labels[1].endswith("· edition 2")
     assert labels[2] == "Vida (2008)"
 
 

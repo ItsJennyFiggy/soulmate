@@ -112,7 +112,8 @@ def pending_decisions(rules, db_path: Path, limit: int = 200, settings=None) -> 
         ]
         if d["task_type"] == "pick_release":
             # Two MusicBrainz releases can share a title and render to the same
-            # destination (spec §4C): identical labels get an MBID/edition hint.
+            # destination (spec §4C): the differing attribute — track count,
+            # date, ... — separates them; ids stay in the JSON drawer (R-2).
             payloads = [c["payload"] for c in choices]
             plain = [labels.release_label(p) if p.get("title") else c["label"]
                      for p, c in zip(payloads, choices)]
@@ -121,8 +122,9 @@ def pending_decisions(rules, db_path: Path, limit: int = 200, settings=None) -> 
                 choice["label"] = plain[i]
                 if plain[i] not in duplicated:
                     continue
-                mbid = str(payloads[i].get("id") or "").strip()
-                choice["hint"] = f"MBID {mbid[:8]}" if mbid else f"edition {i + 1}"
+                group = [j for j, label in enumerate(plain) if label == plain[i]]
+                hint = labels.release_disambiguator(payloads[i], [payloads[j] for j in group])
+                choice["hint"] = hint or f"edition {group.index(i) + 1}"
         context = _loads(d.get("context_json"), {})
         out.append({
             "decision_id": d["id"],

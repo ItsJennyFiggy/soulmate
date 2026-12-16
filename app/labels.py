@@ -123,15 +123,49 @@ def release_label(candidate: dict) -> str:
     return f"{title} ({' · '.join(extra)})" if extra else title
 
 
+# Releases whose label renders identically are told apart by a real attribute —
+# track count, release date, and so on. Ids never reach a label (spec §3 keeps
+# them inside expandable JSON), so no MBID fragment is shown (R-2).
+RELEASE_DISAMBIGUATORS = (
+    ("track_count", lambda v: f"{v} tracks"),
+    ("date", lambda v: f"released {v}"),
+    ("country", lambda v: f"{v} release"),
+    ("label", lambda v: f"{v}"),
+    ("barcode", lambda v: f"barcode {v}"),
+)
+
+
+def release_disambiguator(candidate: dict, peers: list[dict]) -> str | None:
+    """Human detail that separates one release from peers with the same label.
+
+    Picks the first field that every peer carries and where every peer has a
+    distinct value, so the label itself distinguishes the options. None when the
+    releases carry nothing that differs — the caller falls back to an edition
+    number.
+    """
+    for field, render in RELEASE_DISAMBIGUATORS:
+        values = [str((p or {}).get(field) or "").strip() for p in peers]
+        mine = str((candidate or {}).get(field) or "").strip()
+        if mine and all(values) and len(set(values)) == len(values):
+            return render(mine)
+    return None
+
+
 def release_choice_labels(candidates: list[dict]) -> list[str]:
     """One label per candidate; identical labels get a disambiguating hint."""
-    out = [release_label(c) for c in candidates]
-    duplicates = {label for label in out if out.count(label) > 1}
+    plain = [release_label(c) for c in candidates]
+    groups: dict[str, list[int]] = {}
+    for i, label in enumerate(plain):
+        groups.setdefault(label, []).append(i)
+    out = list(plain)
     for i, candidate in enumerate(candidates):
-        if out[i] not in duplicates:
+        group = groups[plain[i]]
+        if len(group) < 2:
             continue
-        hint = str(candidate.get("id") or "").strip()[:8] or f"edition {i + 1}"
-        out[i] = f"{out[i]} · {hint}"
+        hint = release_disambiguator(candidate, [candidates[j] for j in group])
+        if not hint:
+            hint = f"edition {group.index(i) + 1}"
+        out[i] = f"{plain[i]} · {hint}"
     return out
 
 

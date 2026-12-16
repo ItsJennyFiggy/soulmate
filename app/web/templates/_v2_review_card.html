@@ -58,13 +58,15 @@
   <p class="rationale" title="{{ card.rationale }}">{{ card.rationale }}</p>
   {% endif %}
 
-  <div class="decision-meta mono">
-    <span>{{ conf_pct }}% confidence</span>
-    <span>{{ card.provider }}/{{ card.model }}</span>
-    <span>${{ "%.4f" | format(card.cost_usd or 0) }}</span>
+  {# one line of telemetry in normal text flow, so the separators travel with
+     their value and the line wraps cleanly at 390px (NEW-8) #}
+  <p class="decision-meta mono">
+    <span>{{ conf_pct }}% confidence</span><span class="meta-sep">·</span>
+    <span>{{ card.provider }}/{{ card.model }}</span><span class="meta-sep">·</span>
+    <span>${{ "%.4f" | format(card.cost_usd or 0) }}</span><span class="meta-sep">·</span>
     <span>{{ card.latency_ms or 0 }} ms</span>
-    {% if card.cached %}{{ badge("cached", "muted") }}{% endif %}
-  </div>
+    {% if card.cached %}<span class="meta-sep">·</span>{{ badge("cached", "muted") }}{% endif %}
+  </p>
 
   {% if optionless %}
   {# Generative decisions (romanize, name_entity) have no fixed options: there is

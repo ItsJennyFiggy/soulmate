@@ -278,7 +278,7 @@ def test_legacy_release_labels_rebuilt_from_payload(tmp_path):
 
 
 async def test_review_release_options_are_disambiguated(client: AsyncClient, dbp):
-    """R-2: two editions with the same title and destination stay distinguishable."""
+    """R-2: duplicate editions differ by a real attribute, never by an MBID."""
     job_id = db.insert_job(dbp, "fly away / way out", str(dbp.parent / "vaundy"), {})
     db.update_job(dbp, job_id, plan_json=json.dumps({
         "rule": "artist_album",
@@ -290,24 +290,59 @@ async def test_review_release_options_are_disambiguated(client: AsyncClient, dbp
         "cache_key": "release-dupes-1", "task_type": "pick_release", "item_id": job_id,
         "choices": [
             {"id": "aaaaaaaa-0000-0000-0000-000000000000", "label": same_title["title"],
-             "payload": {"id": "aaaaaaaa-0000-0000-0000-000000000000", **same_title}},
+             "payload": {"id": "aaaaaaaa-0000-0000-0000-000000000000", **same_title,
+                         "track_count": 12}},
             {"id": "bbbbbbbb-0000-0000-0000-000000000000", "label": same_title["title"],
-             "payload": {"id": "bbbbbbbb-0000-0000-0000-000000000000", **same_title}},
+             "payload": {"id": "bbbbbbbb-0000-0000-0000-000000000000", **same_title,
+                         "track_count": 14}},
         ],
-        "context": {"artist": "Vaundy"}, "result": {"choice": "ABSTAIN", "status": "review", "samples": []},
+        "context": {"artist": "Vaundy"},
+        "result": {"choice": "aaaaaaaa-0000-0000-0000-000000000000", "status": "review", "samples": []},
         "distribution": {"aaaaaaaa-0000-0000-0000-000000000000": 0.4,
                          "bbbbbbbb-0000-0000-0000-000000000000": 0.2, "ABSTAIN": 0.4},
-        "provider": "chat", "model": "m", "choice": "ABSTAIN", "confidence": 1.0,
+        "provider": "chat", "model": "m", "choice": "aaaaaaaa-0000-0000-0000-000000000000",
+        "confidence": 0.4,
         "status": "review", "cached": False, "cost_usd": 0.0, "latency_ms": 5,
     })
 
     card = (await client.get("/api/review")).json()["pending"][0]
     hints = {c["id"]: c["hint"] for c in card["choices"]}
-    assert hints["aaaaaaaa-0000-0000-0000-000000000000"] == "MBID aaaaaaaa"
-    assert hints["bbbbbbbb-0000-0000-0000-000000000000"] == "MBID bbbbbbbb"
+    assert hints["aaaaaaaa-0000-0000-0000-000000000000"] == "12 tracks"
+    assert hints["bbbbbbbb-0000-0000-0000-000000000000"] == "14 tracks"
     assert {c["label"] for c in card["choices"]} == {"fly away / way out"}
     page = (await client.get("/review")).text
-    assert "MBID aaaaaaaa" in page and "MBID bbbbbbbb" in page
+    assert "12 tracks" in page and "14 tracks" in page
+    # ids stay inside the JSON drawer (spec §3): no MBID fragment in the label
+    assert "MBID" not in page
+
+    # the job-detail choice text uses the same label, so no fragment leaks there
+    detail = (await client.get(f"/jobs/{job_id}")).text
+    choice_text = detail.split('class="decision-choice">', 1)[1].split("</span>", 1)[0]
+    assert choice_text == "fly away / way out · 12 tracks"
+
+
+async def test_review_release_options_fall_back_to_edition_numbers(client: AsyncClient, dbp):
+    """R-2 fallback: releases that differ in nothing human get edition numbers."""
+    same = {"title": "Untitled", "date": None, "country": None}
+    db.insert_decision(dbp, {
+        "cache_key": "release-dupes-2", "task_type": "pick_release", "item_id": None,
+        "choices": [
+            {"id": "cccccccc-0000-0000-0000-000000000000", "label": "Untitled",
+             "payload": {"id": "cccccccc-0000-0000-0000-000000000000", **same}},
+            {"id": "dddddddd-0000-0000-0000-000000000000", "label": "Untitled",
+             "payload": {"id": "dddddddd-0000-0000-0000-000000000000", **same}},
+        ],
+        "context": {}, "result": {"choice": "ABSTAIN", "status": "review", "samples": []},
+        "distribution": {"cccccccc-0000-0000-0000-000000000000": 0.5,
+                         "dddddddd-0000-0000-0000-000000000000": 0.5},
+        "provider": "chat", "model": "m", "choice": "ABSTAIN", "confidence": 1.0,
+        "status": "review", "cached": False, "cost_usd": 0.0, "latency_ms": 5,
+    })
+
+    card = (await client.get("/api/review")).json()["pending"][0]
+    hints = sorted(c["hint"] for c in card["choices"])
+    assert hints == ["edition 1", "edition 2"]
+    assert "MBID" not in (await client.get("/review")).text
 
 
 async def test_job_detail_decisions_use_human_labels_and_rationale(client: AsyncClient, dbp):

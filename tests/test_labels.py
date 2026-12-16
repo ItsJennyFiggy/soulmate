@@ -54,3 +54,41 @@ def test_pipeline_status_uses_full_words_in_job_detail():
     assert labels.PIPELINE_WORDS["done"] == "Complete"
     assert labels.PIPELINE_WORDS["ready"] == "Ready to import"
 
+
+
+def test_release_choice_labels_use_a_differing_attribute():
+    """R-2: duplicate editions differ by track count, not by an MBID fragment."""
+    same = {"title": "fly away / way out", "date": None, "country": None}
+    labels_out = labels.release_choice_labels([
+        {**same, "id": "aaaaaaaa-0000", "track_count": 12},
+        {**same, "id": "bbbbbbbb-0000", "track_count": 14},
+    ])
+    assert labels_out == ["fly away / way out · 12 tracks", "fly away / way out · 14 tracks"]
+
+
+def test_release_choice_labels_fall_back_to_edition_numbers():
+    same = {"title": "Untitled", "date": None, "country": None}
+    labels_out = labels.release_choice_labels([
+        {**same, "id": "aaaaaaaa-0000"},
+        {**same, "id": "bbbbbbbb-0000"},
+    ])
+    assert labels_out == ["Untitled · edition 1", "Untitled · edition 2"]
+    assert not any("MBID" in label for label in labels_out)
+
+
+def test_release_choice_labels_leave_distinct_labels_alone():
+    assert labels.release_choice_labels([
+        {"title": "Vida", "date": "2007-04-25"},
+        {"title": "Vida", "date": "2011-11-02"},
+    ]) == ["Vida (2007-04-25)", "Vida (2011-11-02)"]
+
+
+def test_musicbrainz_flatten_carries_track_count():
+    from app.musicbrainz import MusicBrainzClient
+
+    flat = MusicBrainzClient._flatten({
+        "id": "mbid", "title": "Vida",
+        "media": [{"track-count": 6}, {"track-count": 4}],
+    })
+    assert flat["track_count"] == 10
+    assert MusicBrainzClient._flatten({"id": "x", "title": "t"})["track_count"] is None

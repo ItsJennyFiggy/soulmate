@@ -15,6 +15,20 @@ MB_BASE = "https://musicbrainz.org/ws/2"
 UA = "soulmate/0.1.0 (self-hosted music organizer; contact: root@localhost)"
 
 
+def _track_count(release: dict) -> int | None:
+    """Total tracks, so two editions with the same title can be told apart.
+
+    MusicBrainz exposes `track-count` on the release and per medium; either is
+    enough, and a release without media data simply returns None.
+    """
+    total = release.get("track-count")
+    if total:
+        return int(total)
+    media = release.get("media") or []
+    counts = [int(m.get("track-count") or len(m.get("tracks") or [])) for m in media]
+    return sum(counts) if counts and all(counts) else None
+
+
 class MusicBrainzClient:
     def __init__(self, db_path: Path, client: httpx.AsyncClient | None = None):
         self.db_path = db_path
@@ -85,4 +99,5 @@ class MusicBrainzClient:
             "label": (r.get("label-info") or [{}])[0].get("label", {}).get("name"),
             "release_group_type": (r.get("release-group") or {}).get("type"),
             "release_group_title": (r.get("release-group") or {}).get("title"),
+            "track_count": _track_count(r),
         }
