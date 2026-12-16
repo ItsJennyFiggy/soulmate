@@ -993,7 +993,6 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .inline-value { color: var(--text); font-size: 11.5px; }
 
 .variant-list { display: flex; flex-wrap: wrap; gap: 6px; }
-/* query pills: a hairline chip, no fill, so they stay chips and not boxes */
 .variant {
   display: inline-flex;
   align-items: center;
@@ -1002,6 +1001,7 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
   padding: 0 9px;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-sm);
+  background: var(--recessed);
   font-size: 11px;
 }
 .variant-query { color: var(--text); }
@@ -1138,30 +1138,18 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 /* ==========================================================================
    Job detail is one panel deep (Stitch job detail 42)
 
-   Inside a section body — and in the page header — the section panel is the only
-   painted box: everything nested is a hairline row. Controls keep their shape
-   (radius, tint, icon) but drop the painted border or the painted fill, so no
-   descendant of .section-body reads as a card inside a card.
+   The layout containers inside a section body — and in the page header — stop
+   being boxes: no div, section or table under .section-body carries a border,
+   a radius and a fill at the same time, so nothing reads as a card inside a
+   card. Controls and content (buttons, badges, inputs, play buttons, the JSON
+   drawers) are not layout: they keep their own styling.
    ========================================================================== */
 
-body[data-page="job"] .badge { border: 0; }
-body[data-page="job"] .btn-primary { border: 0; }
-body[data-page="job"] .btn-danger { border: 0; }
+/* the delete confirm is a floating menu, not an in-flow row */
 body[data-page="job"] .detail-delete-body { border: 0; }
-body[data-page="job"] .play-btn,
-body[data-page="job"] .play-btn.is-playing { background: transparent; }
-body[data-page="job"] .override-bar .input,
-body[data-page="job"] .override-bar .select { background-color: transparent; }
-body[data-page="job"] .json {
-  padding: 8px 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-body[data-page="job"] .json-copy { border: 0; background: transparent; }
 /* the event log reads as a plain table inside the section, not a panel in it */
 body[data-page="job"] .job-events { border: 0; border-radius: 0; background: transparent; }
-/* …including the modal-mode card treatment the log gets at 390px */
+/* …including the card treatment the log's rows get at 390px */
 body[data-page="job"] .job-events .log-item {
   margin-bottom: 0;
   border: 0;
@@ -1170,12 +1158,6 @@ body[data-page="job"] .job-events .log-item {
   background: transparent;
 }
 body[data-page="job"] .job-events .log-item:last-child { border-bottom: 0; }
-body[data-page="job"] .job-events .log-json {
-  border: 0;
-  border-left: 2px solid var(--hairline);
-  border-radius: 0;
-  background: transparent;
-}
 
 .decision { border-bottom: 1px solid rgba(38, 42, 52, .6); }
 .decision:last-child { border-bottom: 0; }
