@@ -212,6 +212,24 @@
     sync();
   });
 
+  // Each drawer opens in place from its row's path cell; ACTION carries the
+  // Collapse control while one is open (spec §4D).
+  document.querySelectorAll("[data-search-item]").forEach((item) => {
+    const body = item.querySelector("[data-file-drawer]");
+    if (!body) return;
+    const openers = [...item.querySelectorAll("[data-drawer-toggle]")];
+    const closers = [...item.querySelectorAll("[data-drawer-collapse]")];
+    function setOpen(open) {
+      body.hidden = !open;
+      item.classList.toggle("is-open", open);
+      openers.forEach((button) => button.setAttribute("aria-expanded", String(open)));
+      closers.forEach((button) => { button.hidden = !open; });
+    }
+    openers.forEach((button) => button.addEventListener("click", () => setOpen(body.hidden)));
+    closers.forEach((button) => button.addEventListener("click", () => setOpen(false)));
+    setOpen(false);
+  });
+
   // Client-side FLAC-only filter over already-ranked results.
   const flacOnly = document.querySelector("[data-search-flac-only]");
   if (flacOnly) {
@@ -382,14 +400,26 @@
   document.querySelectorAll("pre[data-json]").forEach((pre) => {
     pre.innerHTML = highlightJson(pre.textContent || "");
   });
-  document.querySelectorAll("[data-json-toggle]").forEach((button) => {
-    const item = button.closest("[data-log-item]");
-    const pre = item && item.querySelector("pre[data-json]");
-    if (!pre) return;
-    button.addEventListener("click", () => {
-      pre.hidden = !pre.hidden;
-      button.textContent = pre.hidden ? "Show" : "Hide";
-      button.setAttribute("aria-expanded", pre.hidden ? "false" : "true");
+  // The payload is nested inside each row and collapsed by default: clicking the
+  // row — or Enter/Space on it — reveals it. Copy is the only inner control, so a
+  // click there must not toggle.
+  document.querySelectorAll("[data-log-row]").forEach((row) => {
+    const wrap = row.querySelector(".log-json-wrap");
+    if (!wrap) return;
+    function setOpen(open) {
+      row.setAttribute("aria-expanded", open ? "true" : "false");
+      wrap.hidden = !open;
+    }
+    row.addEventListener("click", (event) => {
+      if (event.target.closest("[data-copy]")) return;
+      setOpen(row.getAttribute("aria-expanded") !== "true");
     });
+    row.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      if (event.target !== row) return;
+      event.preventDefault();
+      setOpen(row.getAttribute("aria-expanded") !== "true");
+    });
+    setOpen(false);
   });
 })();

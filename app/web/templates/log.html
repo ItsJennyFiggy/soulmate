@@ -2,14 +2,17 @@
 {% block title %}Event Log{% endblock %}
 
 {% block content %}
-{% set stage_options = events | map(attribute="stage") | unique | sort | list %}
 {% set max_id = (events | map(attribute="id") | max) if events else 0 %}
+{% set shown = events | length %}
+{% set more = total > shown %}
 <div class="page-head">
   <div>
     <h1 class="page-title">Event Log</h1>
     <p class="page-sub">Audit trail · every stage writes here</p>
   </div>
-  <div class="page-meta mono">{{ events | length }} event{{ "" if events | length == 1 else "s" }}</div>
+  <div class="page-meta mono">
+    {% if more %}showing {{ shown }} of {{ total }}{% else %}{{ total }} event{{ "" if total == 1 else "s" }}{% endif %}
+  </div>
 </div>
 
 <div class="subtabs" role="navigation" aria-label="System sections">
@@ -17,15 +20,17 @@
   <a class="subtab is-active" href="/system/log" aria-current="page">Event Log</a>
 </div>
 
+{# Counts come from the whole filtered set, so a level chip keeps its total while
+   another level is selected. #}
 <div class="level-chips" role="group" aria-label="Filter by level">
   {% set all_qs = request.url.remove_query_params("level").query %}
   <a class="filter{{ ' is-active' if not f_level }}" href="{{ request.url.path }}{{ '?' ~ all_qs if all_qs else '' }}">
-    All<span class="filter-count">{{ events | length }}</span>
+    All<span class="filter-count">{{ level_counts.get("ALL", 0) }}</span>
   </a>
-  {% for value, label in [("INFO", "Info"), ("WARNING", "Warn"), ("ERROR", "Error")] %}
+  {% for value, label, tone in [("INFO", "Info", "info"), ("WARNING", "Warn", "warn"), ("ERROR", "Error", "bad")] %}
   {% set qs = request.url.include_query_params(level=value).query %}
-  <a class="filter{{ ' is-active' if f_level == value }}" href="{{ request.url.path }}?{{ qs }}">
-    {{ label }}<span class="filter-count">{{ events | selectattr("level", "equalto", value) | list | length }}</span>
+  <a class="filter{{ ' is-active' if f_level == value }}" data-tone="{{ tone }}" href="{{ request.url.path }}?{{ qs }}">
+    {{ label }}<span class="filter-count">{{ level_counts.get(value, 0) }}</span>
   </a>
   {% endfor %}
 </div>
@@ -42,7 +47,7 @@
   </label>
   <label class="field field-narrow">
     <span class="field-label">Job #</span>
-    <input class="input mono" name="item_id" type="number" min="1" inputmode="numeric"
+    <input class="input mono" name="item_id" type="text" inputmode="numeric" pattern="[0-9]*"
            placeholder="any" value="{{ f_item }}">
   </label>
   <label class="field field-grow">
@@ -68,8 +73,8 @@
     <span role="columnheader">Level</span>
     <span role="columnheader">Stage</span>
     <span role="columnheader">Job</span>
-    <span role="columnheader">Event</span>
-    <span role="columnheader" class="align-right">JSON</span>
+    <span role="columnheader">Event summary</span>
+    <span role="columnheader" class="sr-only">Expand</span>
   </div>
   {% for e in events %}
     {% include "_v2_log_item.html" %}
@@ -80,4 +85,15 @@
   </div>
   {% endfor %}
 </div>
+
+{% if more %}
+{% set next_limit = (shown + page_size) if (shown + page_size) < max_rows else max_rows %}
+<div class="log-more">
+  {% set more_qs = request.url.include_query_params(limit=next_limit).query %}
+  <a class="btn btn-outline" href="{{ request.url.path }}?{{ more_qs }}">
+    Load {{ next_limit - shown }} more · {{ total - shown }} older
+  </a>
+  <span class="mono muted">newest first · showing {{ shown }} of {{ total }}</span>
+</div>
+{% endif %}
 {% endblock %}

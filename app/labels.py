@@ -92,5 +92,76 @@ def task_label(task_type: str | None) -> str:
     return TASK_LABELS.get(task_type, task_type.replace("_", " ").capitalize())
 
 
+# --- MusicBrainz release labels ----------------------------------------------
+# Fields rendered after the release title, in this order, and only when set.
+RELEASE_LABEL_FIELDS = ("date", "country", "label", "barcode")
+
+
+def release_label(candidate: dict) -> str:
+    """Human label for one MusicBrainz release candidate.
+
+    Only fields that actually exist are rendered, so a sparse release reads
+    "Vida (2007-04-25)" or just "Vida" — never "(None, None, None, None)".
+    """
+    title = str(candidate.get("title") or "Unknown release").strip()
+    extra = [str(candidate[f]).strip() for f in RELEASE_LABEL_FIELDS if candidate.get(f)]
+    return f"{title} ({' · '.join(extra)})" if extra else title
+
+
+def release_choice_labels(candidates: list[dict]) -> list[str]:
+    """One label per candidate; identical labels get a disambiguating hint."""
+    out = [release_label(c) for c in candidates]
+    duplicates = {label for label in out if out.count(label) > 1}
+    for i, candidate in enumerate(candidates):
+        if out[i] not in duplicates:
+            continue
+        hint = str(candidate.get("id") or "").strip()[:8] or f"edition {i + 1}"
+        out[i] = f"{out[i]} · {hint}"
+    return out
+
+
+def routing_description(rules, rule_id: str | None) -> str | None:
+    """Human description of a routing rule id (`artist_album` → "Artist / Album")."""
+    if not rule_id:
+        return None
+    for rule in getattr(rules, "routing", None) or []:
+        if getattr(rule, "id", None) == rule_id:
+            return getattr(rule, "description", None) or rule_id
+    return None
+
+
+def decision_choice_label(task_type: str | None, choice: str | None, choices=None,
+                          rules=None) -> str:
+    """Human label for one stored decision choice (spec §3: raw ids stay in JSON).
+
+    `choices` is the decision's own `choices_json` list, so the label the engine
+    recorded is reused; ids that are not human on their own (routing rule ids,
+    lyrics `match_N`, MusicBrainz release ids) are translated here.
+    """
+    value = str(choice or "")
+    if not value:
+        return ""
+    if value.upper() == "ABSTAIN":
+        return "Unsure"
+    records = [c for c in (choices or []) if isinstance(c, dict)]
+    record = next((c for c in records if str(c.get("id")) == value), None)
+    payload = (record or {}).get("payload") or {}
+    label = str((record or {}).get("label") or "").strip()
+
+    if task_type == "classify":
+        return routing_description(rules, value) or label or value.replace("_", " ").title()
+    if task_type == "pick_release" and payload.get("title"):
+        # same order as the review card, so both surfaces match
+        payloads = [c.get("payload") or {} for c in records]
+        for candidate, text in zip(records, release_choice_labels(payloads)):
+            if str(candidate.get("id")) == value:
+                return text
+    if task_type == "lyrics_match":
+        tail = value.split("_")[-1]
+        if tail.isdigit() and (not label or label.startswith("match_")):
+            return f"Lyrics candidate {int(tail) + 1}"
+    return label or value
+
+
 def job_bucket(state: str | None) -> str:
     return STATE_BUCKETS.get(state or "", "acquiring")

@@ -27,6 +27,9 @@ def _norm_file(f: dict) -> dict:
         "bitrate": bitrate,
         "extension": ext,
         "locked": bool(f.get("isLocked")),
+        # lossless detail, when slskd reports it: "FLAC 16/44" in the quality cell
+        "bit_depth": f.get("bitDepth") or 0,
+        "sample_rate": f.get("sampleRate") or 0,
     }
 
 

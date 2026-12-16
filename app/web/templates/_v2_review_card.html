@@ -2,10 +2,19 @@
 {% set job = card.job %}
 {% set hints = job.hints if job else {} %}
 {% set policy = rules.task_policy(card.task_type, settings.samples) %}
+{% set threshold_pct = (policy.threshold * 100) | round | int %}
+{% set conf_pct = (card.confidence * 100) | round | int %}
+{% set abstain_pct = (card.abstain_probability * 100) | round | int %}
 {% set reason_tone = "bad" if card.reason == "budget_cap" else ("muted" if card.reason == "no_provider" else "warn") %}
-{% set reason_label = "Model unsure" if card.reason == "model_abstain" else
-   ("Below threshold" if card.reason == "below_threshold" else
-   ("Budget cap" if card.reason == "budget_cap" else "No provider")) %}
+{% if card.reason == "below_threshold" %}
+  {% set reason_detail = "Below threshold: " ~ conf_pct ~ "% < " ~ threshold_pct ~ "%" %}
+{% elif card.reason == "model_abstain" %}
+  {% set reason_detail = "Model ABSTAIN " ~ abstain_pct ~ "%" %}
+{% elif card.reason == "budget_cap" %}
+  {% set reason_detail = "Budget cap reached" %}
+{% else %}
+  {% set reason_detail = "No provider configured" %}
+{% endif %}
 {% set is_lyrics = card.task_type == "lyrics_match" %}
 {% set lyrics_file = card.lyrics_file %}
 {% set optionless = not card.choices %}
@@ -13,54 +22,49 @@
 {% for value in [hints.get("catalog"), hints.get("year"), hints.get("format")] %}
   {% if value %}{% set _ = facts.append(value) %}{% endif %}
 {% endfor %}
+{# One card per pending decision (spec §4C): reason + type + subject on one line,
+   the source context on the next, the options, then a single footer with the
+   rationale and telemetry — so a card scans in one or two thumb heights. #}
 <article class="decision-card" data-decision-card data-decision-id="{{ card.decision_id }}"
-         data-task="{{ card.task_type }}">
+         data-task="{{ card.task_type }}" data-reason="{{ card.reason }}">
   <header class="decision-head">
-    <span class="badge" data-tone="{{ reason_tone }}">{{ reason_label }}</span>
-    <span class="decision-title">{{ card.task_label }}</span>
-    <span class="decision-threshold mono" title="Auto-accept threshold">≥ {{ (policy.threshold * 100) | round | int }}% auto</span>
+    <span class="badge" data-tone="{{ reason_tone }}">{{ card.task_label }}</span>
     {% if job %}
+    <a class="decision-name" href="/jobs/{{ job.id }}" title="{{ job.name }}">{{ job.name }}</a>
     <a class="decision-job mono" href="/jobs/{{ job.id }}">Job #{{ job.id }} ›</a>
-    {% else %}
-    <span class="decision-job mono">Unlinked decision</span>
-    {% endif %}
-  </header>
-
-  {# Full job name: wraps instead of truncating, so two cards for the same
-     artist/album run stay distinguishable. #}
-  <div class="decision-subject">
-    {% if job %}
-    <a class="decision-name" href="/jobs/{{ job.id }}">{{ job.name }}</a>
-    <span class="decision-context mono">
-      <span title="{{ job.source_path }}">Source: {{ job.source_path }}</span>
-      {% if job.track_count %}<span class="meta-sep">·</span><span>{{ job.track_count }} track{{ "" if job.track_count == 1 else "s" }}</span>{% endif %}
-      {% for fact in facts %}<span class="meta-sep">·</span><span>{{ fact }}</span>{% endfor %}
-    </span>
     {% else %}
     <span class="decision-name">Unlinked decision</span>
     {% endif %}
+    <span class="decision-reason mono">{{ reason_detail }}</span>
+  </header>
 
-    {% if is_lyrics and lyrics_file %}
-    <span class="decision-file mono">
-      <span class="decision-file-name" title="{{ lyrics_file.path or lyrics_file.name }}">{{ lyrics_file.name }}</span>
-      {% if lyrics_file.duration_s %}<span class="file-dur">{{ lyrics_file.duration_s | mmss }}</span>{% endif %}
-      {{ play_button(lyrics_file.preview, "Play " ~ lyrics_file.name) }}
-    </span>
-    {% endif %}
+  {% if job %}
+  <div class="decision-context mono">
+    <span class="decision-source" title="{{ job.source_path }}">Source: {{ job.source_path }}</span>
+    {% if job.track_count %}<span class="meta-sep">·</span><span>{{ job.track_count }} track{{ "" if job.track_count == 1 else "s" }}</span>{% endif %}
+    {% for fact in facts %}<span class="meta-sep">·</span><span>{{ fact }}</span>{% endfor %}
   </div>
+  {% endif %}
+
+  {% if is_lyrics and lyrics_file %}
+  <div class="decision-file mono">
+    <span class="decision-file-name" title="{{ lyrics_file.path or lyrics_file.name }}">{{ lyrics_file.name }}</span>
+    {% if lyrics_file.duration_s %}<span class="file-dur">{{ lyrics_file.duration_s | mmss }}</span>{% endif %}
+    {{ play_button(lyrics_file.preview, "Play " ~ lyrics_file.name) }}
+  </div>
+  {% endif %}
+
+  {% if card.rationale %}
+  <p class="rationale" title="{{ card.rationale }}">{{ card.rationale }}</p>
+  {% endif %}
 
   <div class="decision-meta mono">
-    <span>{{ (card.confidence * 100) | round | int }}% confidence</span>
-    <span class="meta-sep">·</span>
+    <span>{{ conf_pct }}% confidence</span>
     <span>{{ card.provider }}/{{ card.model }}</span>
-    <span class="meta-sep">·</span>
     <span>${{ "%.4f" | format(card.cost_usd or 0) }}</span>
-    <span class="meta-sep">·</span>
     <span>{{ card.latency_ms or 0 }} ms</span>
     {% if card.cached %}{{ badge("cached", "muted") }}{% endif %}
   </div>
-
-  {% if card.rationale %}<p class="rationale">{{ card.rationale }}</p>{% endif %}
 
   {% if optionless %}
   {# Generative decisions (romanize, name_entity) have no fixed options: there is
@@ -96,6 +100,7 @@
         </span>
         {% endif %}
         {% if choice.destination %}<span class="option-path mono">{{ choice.destination }}</span>{% endif %}
+        {% if choice.hint %}<span class="option-hint mono">{{ choice.hint }}</span>{% endif %}
       </span>
       <span class="option-votes">
         <span class="vote-label mono">{{ pct }}% <span class="vote-frac">({{ votes }}/{{ settings.samples }})</span></span>
@@ -117,7 +122,6 @@
     </label>
     {% endif %}
 
-    {% set abstain_pct = (card.abstain_probability * 100) | round | int %}
     {% if abstain_pct > 0 %}
     <div class="abstain-row" data-tone="warn">
       <span class="abstain-dot" aria-hidden="true"></span>

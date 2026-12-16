@@ -99,24 +99,24 @@
     {% set configured = name in info.providers_configured %}
     <div class="tr" role="row">
       <span class="cell mono" role="cell">{{ name }}</span>
-      <span class="cell" role="cell">
+      <span class="cell" role="cell" data-label="Role">
         {% if name == "chat" %}Primary chat
         {% elif name == "systemone" %}Local slot
         {% elif name == "jev" %}Hosted judge
         {% else %}Custom{% endif %}
       </span>
-      <span class="cell mono" role="cell">
+      <span class="cell mono" role="cell" data-label="Model">
         {% if name == "chat" %}{{ settings.chat_model or "unset" }}
         {% elif name == "systemone" %}{{ settings.systemone_model or "unset" }}
         {% elif name == "jev" %}{{ settings.jev_model or "unset" }}
         {% else %}—{% endif %}
       </span>
-      <span class="cell mono muted endpoint" role="cell" title="{% if name == 'chat' %}{{ settings.chat_base_url }}{% elif name == 'systemone' %}{{ settings.systemone_base_url or 'local /v1/systemone' }}{% else %}{{ settings.jev_base_url }}{% endif %}">
+      <span class="cell mono muted endpoint" role="cell" data-label="Endpoint" title="{% if name == 'chat' %}{{ settings.chat_base_url }}{% elif name == 'systemone' %}{{ settings.systemone_base_url or 'local /v1/systemone' }}{% else %}{{ settings.jev_base_url }}{% endif %}">
         {% if name == "chat" %}{{ settings.chat_base_url }}
         {% elif name == "systemone" %}{{ settings.systemone_base_url or "local /v1/systemone" }}
         {% else %}{{ settings.jev_base_url }}{% endif %}
       </span>
-      <span class="cell align-right" role="cell">
+      <span class="cell align-right" role="cell" data-label="State">
         {% if name == info.active_provider %}
         {{ badge("active", "ok" if configured else "warn") }}
         {% elif configured %}
@@ -165,7 +165,7 @@
   <section class="panel">
     <div class="panel-head">
       <h2 class="panel-title">Routing rules</h2>
-      <span class="mono muted">read-only · {{ rules.routing | length }} rules</span>
+      <span class="mono muted">read-only · {{ rules.routing | length }} rules · auto-apply ≥ {{ (info.classify_threshold * 100) | round | int }}%</span>
     </div>
     <div class="table routing-table" role="table" aria-label="Routing rules">
       <div class="table-head" role="row">
@@ -183,8 +183,8 @@
       {% endfor %}
     </div>
     <details class="raw-yaml">
-      <summary>View Raw Config (JSON)</summary>
-      <pre class="json mono">{{ rules.raw | tojson(indent=2) }}</pre>
+      <summary>View Raw YAML · {{ info.rules_file }}</summary>
+      <pre class="json mono">{{ info.rules_text }}</pre>
     </details>
   </section>
 </div>

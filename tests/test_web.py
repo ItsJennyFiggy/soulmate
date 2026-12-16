@@ -275,3 +275,55 @@ def test_legacy_release_labels_rebuilt_from_payload(tmp_path):
     })
     rows = pending_decisions(rules, dbp)
     assert rows and "None" not in rows[0]["choices"][0]["label"]
+
+
+async def test_review_release_options_are_disambiguated(client: AsyncClient, dbp):
+    """R-2: two editions with the same title and destination stay distinguishable."""
+    job_id = db.insert_job(dbp, "fly away / way out", str(dbp.parent / "vaundy"), {})
+    db.update_job(dbp, job_id, plan_json=json.dumps({
+        "rule": "artist_album",
+        "destination_dir": "/data/media/music/Vaundy/fly away - way out",
+        "files": [{"src": "/x/01.flac", "dst_rel": "a/01.flac", "tags": {"artist": "Vaundy"}}],
+    }))
+    same_title = {"title": "fly away / way out", "date": None, "country": None}
+    db.insert_decision(dbp, {
+        "cache_key": "release-dupes-1", "task_type": "pick_release", "item_id": job_id,
+        "choices": [
+            {"id": "aaaaaaaa-0000-0000-0000-000000000000", "label": same_title["title"],
+             "payload": {"id": "aaaaaaaa-0000-0000-0000-000000000000", **same_title}},
+            {"id": "bbbbbbbb-0000-0000-0000-000000000000", "label": same_title["title"],
+             "payload": {"id": "bbbbbbbb-0000-0000-0000-000000000000", **same_title}},
+        ],
+        "context": {"artist": "Vaundy"}, "result": {"choice": "ABSTAIN", "status": "review", "samples": []},
+        "distribution": {"aaaaaaaa-0000-0000-0000-000000000000": 0.4,
+                         "bbbbbbbb-0000-0000-0000-000000000000": 0.2, "ABSTAIN": 0.4},
+        "provider": "chat", "model": "m", "choice": "ABSTAIN", "confidence": 1.0,
+        "status": "review", "cached": False, "cost_usd": 0.0, "latency_ms": 5,
+    })
+
+    card = (await client.get("/api/review")).json()["pending"][0]
+    hints = {c["id"]: c["hint"] for c in card["choices"]}
+    assert hints["aaaaaaaa-0000-0000-0000-000000000000"] == "MBID aaaaaaaa"
+    assert hints["bbbbbbbb-0000-0000-0000-000000000000"] == "MBID bbbbbbbb"
+    assert {c["label"] for c in card["choices"]} == {"fly away / way out"}
+    page = (await client.get("/review")).text
+    assert "MBID aaaaaaaa" in page and "MBID bbbbbbbb" in page
+
+
+async def test_job_detail_decisions_use_human_labels_and_rationale(client: AsyncClient, dbp):
+    """D-2/D-3: no raw routing id in the choice cell, rationale rendered in the panel."""
+    job_id = db.insert_job(dbp, "Some Album", str(dbp.parent / "some-album"), {})
+    db.insert_decision(dbp, {
+        "cache_key": "classify-labels-1", "task_type": "classify", "item_id": job_id,
+        "choices": [{"id": "game_nintendo", "label": "game_nintendo -> Nintendo OSTs/{entity}"}],
+        "context": {}, "result": {"choice": "game_nintendo", "status": "auto",
+                                  "rationale": "Nintendo catalogue number matched", "samples": []},
+        "distribution": {"game_nintendo": 1.0, "ABSTAIN": 0.0},
+        "provider": "chat", "model": "m", "choice": "game_nintendo", "confidence": 0.9,
+        "status": "auto", "cached": False, "cost_usd": 0.0, "latency_ms": 5,
+    })
+
+    html = (await client.get(f"/jobs/{job_id}")).text
+    assert "Game soundtrack published by Nintendo" in html
+    assert '<span class="decision-choice">game_nintendo</span>' not in html
+    assert "Nintendo catalogue number matched" in html

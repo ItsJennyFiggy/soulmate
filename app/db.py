@@ -345,15 +345,8 @@ def insert_event(db_path: Path, item_id: int | None, stage: str, level: str, eve
         return cur.lastrowid
 
 
-def list_events(
-    db_path: Path,
-    level: str | None = None,
-    stage: str | None = None,
-    item_id: int | None = None,
-    q: str | None = None,
-    limit: int = 500,
-) -> list[dict]:
-    sql = "SELECT * FROM events"
+def _event_filters(level: str | None, stage: str | None, item_id: int | None,
+                   q: str | None) -> tuple[str, list]:
     where, args = [], []
     if level:
         where.append("level=?")
@@ -367,12 +360,48 @@ def list_events(
     if q:
         where.append("(event LIKE ? OR data_json LIKE ?)")
         args.extend([f"%{q}%", f"%{q}%"])
-    if where:
-        sql += " WHERE " + " AND ".join(where)
-    sql += " ORDER BY id DESC LIMIT ?"
-    args.append(limit)
+    return (" WHERE " + " AND ".join(where)) if where else "", args
+
+
+def list_events(
+    db_path: Path,
+    level: str | None = None,
+    stage: str | None = None,
+    item_id: int | None = None,
+    q: str | None = None,
+    limit: int = 500,
+) -> list[dict]:
+    clause, args = _event_filters(level, stage, item_id, q)
+    sql = "SELECT * FROM events" + clause + " ORDER BY id DESC LIMIT ?"
     with connect(db_path) as conn:
-        return [dict(r) for r in conn.execute(sql, args)]
+        return [dict(r) for r in conn.execute(sql, [*args, limit])]
+
+
+def count_events(db_path: Path, level: str | None = None, stage: str | None = None,
+                 item_id: int | None = None, q: str | None = None) -> int:
+    """Total rows matching the filters, so the log can page a bounded slice."""
+    clause, args = _event_filters(level, stage, item_id, q)
+    with connect(db_path) as conn:
+        row = conn.execute("SELECT COUNT(*) AS n FROM events" + clause, args).fetchone()
+        return int(row["n"] if row else 0)
+
+
+def event_level_counts(db_path: Path, stage: str | None = None, item_id: int | None = None,
+                       q: str | None = None) -> dict[str, int]:
+    """Per-level totals for the whole filtered set — stable as the level chip changes."""
+    clause, args = _event_filters(None, stage, item_id, q)
+    with connect(db_path) as conn:
+        rows = conn.execute("SELECT level, COUNT(*) AS n FROM events" + clause
+                            + " GROUP BY level", args).fetchall()
+    return {str(r["level"] or "").upper(): int(r["n"]) for r in rows}
+
+
+def event_stages(db_path: Path) -> list[str]:
+    """Every stage the table has ever recorded, for the log's stage dropdown."""
+    with connect(db_path) as conn:
+        rows = conn.execute("SELECT DISTINCT stage FROM events WHERE stage IS NOT NULL"
+                            " ORDER BY stage").fetchall()
+    return [str(r["stage"]) for r in rows]
 
 
 def list_events_after(db_path: Path, after_id: int = 0, limit: int = 200) -> list[dict]:

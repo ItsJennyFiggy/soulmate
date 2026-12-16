@@ -25,6 +25,15 @@ from app.trust import user_trust
 TEMPLATES = Path(__file__).parent / "templates"
 STATIC = Path(__file__).parent / "static"
 
+# /system/log renders one page of events at a time; the longest table the page
+# will ever render is LOG_MAX_ROWS (the job-detail Event Log tab caps at 200).
+LOG_PAGE_SIZE = 100
+LOG_MAX_ROWS = 1000
+
+# /search renders the ranked working set: the AI pick is always inside it (top_n
+# is 8), and the rest of a 250-peer response is not a table anyone reads.
+SEARCH_MAX_ROWS = 50
+
 
 def create_app() -> FastAPI:
     settings = get_settings()
@@ -129,6 +138,14 @@ def create_app() -> FastAPI:
         decision["task_label"] = labels.task_label(decision["task_type"])
         decision["choices"] = json.loads(decision.get("choices_json") or "[]")
         decision["distribution"] = json.loads(decision.get("distribution_json") or "{}")
+        try:
+            result = json.loads(decision.get("result_json") or "{}")
+        except json.JSONDecodeError:
+            result = {}
+        decision["rationale"] = result.get("rationale") or ""
+        # human label for the stored choice; the raw id stays in the JSON drawer
+        decision["choice_label"] = labels.decision_choice_label(
+            decision["task_type"], decision.get("choice"), decision["choices"], rules)
         return decision
 
     async def request_payload(request: Request) -> dict:
@@ -369,7 +386,11 @@ def create_app() -> FastAPI:
             "connected": False, "error": "not configured", "latency_ms": None}
         provider, model = engine.active_provider()
         info = {
-            "rules_path": str(settings.rules_path),
+            "rules_path": str(rules_path),
+            # the routing panel offers "View Raw YAML" (spec §4E): the file as written
+            "rules_file": rules_path.name,
+            "rules_text": rules_path.read_text() if rules_path.exists() else '',
+            "classify_threshold": rules.task_policy("classify", settings.samples).threshold,
             "rules_version": rules.version,
             "version": __version__,
             "dry_run": settings.dry_run,
@@ -404,17 +425,27 @@ def create_app() -> FastAPI:
         stage: str | None = Query(None),
         item_id: int | None = Query(None),
         q: str | None = Query(None),
+        limit: int = Query(LOG_PAGE_SIZE, ge=LOG_PAGE_SIZE, le=LOG_MAX_ROWS),
     ):
-        events = db.list_events(settings.db_path, level=level, stage=stage, item_id=item_id, q=q)
+        # the query is bounded like the job-detail Event Log tab: one page of the
+        # newest rows, "Load more" grows the window instead of rendering the table
+        events = db.list_events(settings.db_path, level=level, stage=stage, item_id=item_id,
+                                q=q, limit=limit)
+        total = db.count_events(settings.db_path, level=level, stage=stage, item_id=item_id, q=q)
+        level_counts = db.event_level_counts(settings.db_path, stage=stage, item_id=item_id, q=q)
+        level_counts["ALL"] = sum(level_counts.values())
         return await render(request, "log", ("log.html",),
                             events=events, f_level=level or "", f_stage=stage or "", f_q=q or "",
-                            f_item=item_id or "")
+                            f_item=item_id or "", total=total, level_counts=level_counts,
+                            stage_options=db.event_stages(settings.db_path),
+                            limit=limit, page_size=LOG_PAGE_SIZE, max_rows=LOG_MAX_ROWS)
 
     # --- search (slskd search + download) -----------------------------------
     @app.get("/search", response_class=HTMLResponse)
     async def search_page(request: Request, q: str | None = Query(None)):
         results = None
         if q and slskd.configured():
+            started = time.monotonic()
             try:
                 raw = await slskd.search(q)
                 flat = []
@@ -496,7 +527,13 @@ def create_app() -> FastAPI:
                     dec = {"choice": res.choice, "confidence": round(res.confidence, 3),
                            "status": res.status, "provider": res.provider, "model": res.model,
                            "task_type": res.task_type, "task_label": labels.task_label(res.task_type)}
-                results = {"q": q, "responses": ranked, "chosen": chosen, "decision": dec,
+                # render the working set only: 250 peers x a 50px row is not a
+                # table anyone scans, and every row carried a CTA (spec §4D)
+                shown = ranked[:SEARCH_MAX_ROWS]
+                results = {"q": q, "responses": shown, "chosen": chosen, "decision": dec,
+                           "total": len(ranked), "limit": SEARCH_MAX_ROWS,
+                           "elapsed_s": round(time.monotonic() - started, 1),
+                           "picked": (ranked[chosen]["username"] if ranked else None),
                            "trust": {u: t["score"] for u, t in trust.items()}}
             except Exception as exc:
                 results = {"q": q, "error": repr(exc)}

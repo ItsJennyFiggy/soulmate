@@ -20,14 +20,14 @@
   </div>
   <div class="cell actions" role="cell">
     {% if job.state == "needs_review" %}
-    <a class="btn btn-sm btn-outline" href="/review">Review</a>
+    <a class="btn btn-sm btn-outline" data-tone="warn" href="/review">Review</a>
     {% elif job.state in ("planned", "approved") %}
     <form method="post" action="/jobs/{{ job.id }}/import">
-      <button class="btn btn-sm btn-outline" type="submit">{{ "Preview Import" if settings.dry_run else "Import" }}</button>
+      <button class="btn btn-sm btn-outline" data-tone="info" type="submit">{{ "Preview Import" if settings.dry_run else "Import" }}</button>
     </form>
     {% elif job.state in ("failed", "quarantined") %}
     <form method="post" action="/jobs/{{ job.id }}/run">
-      <button class="btn btn-sm btn-outline" type="submit">Retry</button>
+      <button class="btn btn-sm btn-outline" data-tone="bad" type="submit">Retry</button>
     </form>
     {% endif %}
   </div>
