@@ -50,6 +50,7 @@ def create_app() -> FastAPI:
     templates = Jinja2Templates(directory=TEMPLATES)
     templates.env.globals.update(task_label=labels.task_label, task_labels=labels.TASK_LABELS,
                                  job_bucket=labels.job_bucket, buckets=labels.BUCKETS,
+                                 decision_status_label=labels.decision_status_label,
                                  # job detail pipeline strip (Acquire / Enrich / Import)
                                  pipeline_status=labels.pipeline_status,
                                  pipeline_words=labels.PIPELINE_WORDS,

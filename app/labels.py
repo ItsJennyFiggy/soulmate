@@ -92,6 +92,21 @@ def task_label(task_type: str | None) -> str:
     return TASK_LABELS.get(task_type, task_type.replace("_", " ").capitalize())
 
 
+# Decision status: the stored word is a machine value (auto | review |
+# overridden); the UI shows a human label (spec §3).
+DECISION_STATUS_LABELS = {
+    "auto": "Auto-applied",
+    "review": "Needs review",
+    "overridden": "Overridden",
+}
+
+
+def decision_status_label(status: str | None) -> str:
+    if not status:
+        return ""
+    return DECISION_STATUS_LABELS.get(status, status.replace("_", " ").capitalize())
+
+
 # --- MusicBrainz release labels ----------------------------------------------
 # Fields rendered after the release title, in this order, and only when set.
 RELEASE_LABEL_FIELDS = ("date", "country", "label", "barcode")

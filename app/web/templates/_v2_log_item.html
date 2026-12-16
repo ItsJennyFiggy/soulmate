@@ -1,20 +1,26 @@
+{% from "_v2_macros.html" import icon %}
 {% set level = (e.level or "INFO") | upper %}
 {% set tone = "bad" if level == "ERROR" else ("warn" if level in ("WARNING", "WARN") else ("muted" if level == "DEBUG" else "info")) %}
 {% set json_id = "log-json-" ~ (e.id or loop.index) %}
 {# One row per event. The payload is nested inside the row (spec §4E), hidden by
    default and revealed by clicking anywhere on the row — or the chevron. v2.js
    does the toggling and the JSON colouring; without JS the row is inert and the
-   payload stays hidden, so the table is still scannable. #}
+   payload stays hidden, so the table is still scannable. Copy is icon-only and
+   revealed on hover/focus (L-4b): the last column reads as a bare chevron. #}
 <div class="log-item" data-log-item data-tone="{{ tone }}">
   <div class="log-row" role="row" tabindex="0" data-log-row
        aria-expanded="false" aria-controls="{{ json_id }}">
     <span class="cell log-time mono" title="{{ e.ts }}">{{ e.ts[5:19] | replace("T", " ") }}</span>
     <span class="cell"><span class="badge" data-tone="{{ tone }}">{{ level }}</span></span>
     <span class="cell log-stage mono">{{ e.stage }}</span>
+    {% if show_job | default(true) %}
     <span class="cell log-job mono">{% if e.item_id %}#{{ e.item_id }}{% else %}—{% endif %}</span>
+    {% endif %}
     <span class="cell log-event">{{ e.event }}</span>
-    <span class="cell log-json-actions mono">
-      <button type="button" class="log-copy" data-copy title="Copy this JSON">Copy</button>
+    <span class="cell log-json-actions">
+      <button type="button" class="log-copy" data-copy title="Copy this JSON" aria-label="Copy this JSON">
+        {{ icon("copy", "icon-12") }}
+      </button>
       <span class="chev log-chev" aria-hidden="true">›</span>
     </span>
     <div class="log-json-wrap" id="{{ json_id }}" hidden>

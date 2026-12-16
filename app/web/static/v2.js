@@ -300,6 +300,18 @@
       selection.removeAllRanges();
       selection.addRange(range);
     }
+    // the event-log copy affordance is icon-only: flip its colour instead of
+    // swapping a text label (L-4b)
+    if (button.classList.contains("log-copy")) {
+      const label = button.getAttribute("title");
+      button.classList.add("is-copied");
+      button.title = "Copied";
+      setTimeout(() => {
+        button.classList.remove("is-copied");
+        if (label) button.title = label;
+      }, 1400);
+      return;
+    }
     const previous = button.textContent;
     button.textContent = "Copied";
     setTimeout(() => { button.textContent = previous; }, 1400);

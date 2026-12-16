@@ -761,10 +761,22 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .detail-meta {
   flex-basis: 100%;
   order: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
   color: var(--muted);
   font-size: 11px;
   overflow-wrap: anywhere;
 }
+/* labelled header facts (spec §4B): Catalog / Year / Format / Origin · Want */
+.meta-pair { display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; }
+.meta-key {
+  color: var(--disabled);
+  font-size: 9.5px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.meta-val { min-width: 0; overflow-wrap: anywhere; }
 .detail-actions { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
 
 .pipeline-strip {
@@ -854,6 +866,35 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .kv-row:last-child { border-bottom: 0; }
 .kv-key { color: var(--muted); }
 .kv-val { min-width: 0; overflow-wrap: anywhere; }
+
+/* labelled summary cells (Metadata match / Romanization / Lyrics / Destination):
+   a 4-column divided grid, as the Stitch job-detail summary bar (D-7) */
+.kv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--recessed);
+}
+.kv-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 12px;
+  min-width: 0;
+  border-right: 1px solid var(--hairline);
+}
+.kv-cell:last-child { border-right: 0; }
+.kv-cell-key {
+  color: var(--disabled);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.kv-cell-val { color: var(--text); font-size: 12px; overflow-wrap: anywhere; }
+.kv-cell-sub { color: var(--muted); font-size: 10px; overflow-wrap: anywhere; }
 
 .prompt-quote { color: var(--text); font-style: normal; }
 .empty-inline { padding: 6px 0; color: var(--disabled); font-size: 11.5px; }
@@ -1380,7 +1421,9 @@ a.decision-name:hover { color: var(--cyan); }
 .log-filter .toggle { height: 32px; }
 .tail-status { margin-bottom: 8px; }
 
-.log-table { --cols: 118px 60px 88px 52px minmax(0, 1fr) 104px; }
+.log-table { --cols: 118px 60px 88px 52px minmax(0, 1fr) 64px; }
+/* job-scoped log drops the JOB column (every row is this job) */
+.job-events { --cols: 118px 60px 88px minmax(0, 1fr) 64px; }
 .log-item { border-bottom: 1px solid rgba(38, 42, 52, .7); }
 .log-item:last-child { border-bottom: 0; }
 .log-row {
@@ -1397,19 +1440,28 @@ a.decision-name:hover { color: var(--cyan); }
 .log-stage { color: var(--muted); font-size: 10.5px; }
 .log-job { color: var(--disabled); font-size: 10.5px; }
 .log-event { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.log-json-actions { display: flex; gap: 6px; justify-content: flex-end; align-items: center; }
+.log-json-actions { display: flex; gap: 4px; justify-content: flex-end; align-items: center; }
+/* Copy is an icon-only affordance revealed on hover/focus so the last column
+   reads as a bare chevron (L-4b); touch layouts always show it. */
 .log-copy {
-  height: 18px;
-  padding: 0 5px;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
   border: 1px solid transparent;
   border-radius: 3px;
   background: transparent;
   color: var(--disabled);
-  font: 500 9.5px/1 var(--font-mono);
+  opacity: 0;
   cursor: pointer;
+  transition: opacity .12s ease, color .12s ease, border-color .12s ease;
 }
-.log-row:hover .log-copy { border-color: var(--hairline); }
+.icon-12 { width: 12px; height: 12px; display: block; }
+.log-row:hover .log-copy,
+.log-row:focus-within .log-copy { opacity: 1; border-color: var(--hairline); }
 .log-copy:hover { color: var(--text); border-color: var(--muted); }
+.log-copy.is-copied { color: var(--emerald); border-color: rgba(16, 185, 129, .4); opacity: 1; }
 .log-chev { transform: none; }
 .log-row[aria-expanded="true"] .log-chev { transform: rotate(90deg); }
 /* payload: pretty-printed server-side, nested inside the row and collapsed until
@@ -1647,6 +1699,10 @@ a.decision-name:hover { color: var(--cyan); }
   .section-hint { display: none; }
   .section-body { padding: 10px; }
   .kv-row { grid-template-columns: 108px minmax(0, 1fr); gap: 8px; font-size: 11.5px; }
+  /* summary cells stack: one labelled row per fact (D-7) */
+  .kv-grid { grid-template-columns: minmax(0, 1fr); }
+  .kv-cell { border-right: 0; border-bottom: 1px solid var(--hairline); }
+  .kv-cell:last-child { border-bottom: 0; }
   .dist-row { grid-template-columns: minmax(0, 1fr) 96px 68px; gap: 6px; }
   .dist-pct { font-size: 9px; }
   .file-plan-head,
@@ -1798,6 +1854,7 @@ a.decision-name:hover { color: var(--cyan); }
   .log-job { display: none; }
   .log-event { grid-area: event; white-space: normal; font-size: 11.5px; }
   .log-json-actions { grid-area: actions; }
+  .log-copy { opacity: 1; width: 28px; height: 28px; border-color: transparent; }
   .log-json { margin: 2px 10px 8px; font-size: 10px; max-height: 220px; }
 
   .toast { bottom: calc(var(--bottombar-h) + 10px); }

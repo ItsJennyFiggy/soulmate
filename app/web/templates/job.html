@@ -15,10 +15,18 @@
 {% set lyric_count = files | selectattr("has_lyrics") | list | length %}
 {# §1 only exists for want jobs, so the remaining sections renumber themselves #}
 {% set section_base = 1 if job.prompt else 0 %}
+{# header meta: labelled facts (spec §4B); a want job shows its prompt, never the
+   slug + hash placeholder path (D-10) #}
 {% set facts = [] %}
-{% for value in [hints.get("catalog"), hints.get("year"), hints.get("format"), job.source_path.rsplit("/", 1)[-1]] %}
-  {% if value %}{% set _ = facts.append(value) %}{% endif %}
-{% endfor %}
+{% if hints.get("catalog") %}{% set _ = facts.append(("Catalog", hints.get("catalog"))) %}{% endif %}
+{% if hints.get("year") %}{% set _ = facts.append(("Year", hints.get("year"))) %}{% endif %}
+{% if hints.get("format") %}{% set _ = facts.append(("Format", hints.get("format"))) %}{% endif %}
+{% if job.prompt %}
+  {% set _ = facts.append(("Want", job.prompt | truncate(72))) %}
+{% else %}
+  {% set _ = facts.append(("Origin", job.source_path.rsplit("/", 1)[-1])) %}
+{% endif %}
+{% set status_tones = {"auto": "info", "review": "warn", "overridden": "muted"} %}
 
 {% block content %}
 <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -30,7 +38,9 @@
     <h1 class="page-title">{{ title }}</h1>
     <span class="badge" data-tone="{{ state_tone(job.state) }}">{{ state_label(job.state) }}</span>
   </div>
-  <p class="detail-meta mono">{{ facts | join(" · ") }}</p>
+  <p class="detail-meta mono">
+    {% for label, value in facts %}<span class="meta-pair"><span class="meta-key">{{ label }}</span><span class="meta-val">{{ value }}</span></span>{% endfor %}
+  </p>
   <div class="detail-actions">
     <form method="post" action="/jobs/{{ job.id }}/run">
       <button class="btn btn-outline" type="submit">Re-plan</button>
@@ -74,11 +84,14 @@
       <span class="subhead">Planned queries</span>
       {% if query_plan %}<span class="mono muted">{{ query_plan.candidate_count or 0 }} candidates</span>{% endif %}
     </div>
-    {% if job.query_plan_json %}
+    {% if job.query_plan_json and query_plan_slim.queries %}
     <div class="variant-list" data-query-variants data-query-plan="{{ query_plan_slim | tojson | e }}">
       <noscript><p class="empty-inline">Query plan recorded; enable JavaScript to expand the variant pills.</p></noscript>
     </div>
     {{ json_drawer(job.query_plan_json, "Query plan JSON") }}
+    {% elif job.query_plan_json %}
+    {# planning found nothing: no pills and no empty JSON drawer (NEW-5) #}
+    <p class="empty-inline">Planning found no query variants — Re-plan retries the request.</p>
     {% else %}
     <p class="empty-inline">No query plan recorded for this job.</p>
     {% endif %}
@@ -119,37 +132,44 @@
       <span class="muted">{{ "Preview only — no files are written." if settings.dry_run else "Live write mode — conflicts quarantine, never overwrite." }}</span>
     </div>
 
-    <div class="kv">
-      <div class="kv-row">
-        <span class="kv-key">Metadata match</span>
-        <span class="kv-val">
-          {% if release %}
-          <span>{{ release.get("title") or "—" }}</span>
-          <span class="mono muted">· {{ release.get("id") or "—" }} · {{ release.get("date") or "—" }}</span>
-          {% elif entity %}
-          <span>{{ entity }}</span>
-          {% else %}
-          <span class="muted">No release match</span>
-          {% endif %}
+    {# labelled summary cells, as the Stitch 4-column bar (D-7) #}
+    {% set roman = plan.get("romanized") if plan.get("romanized") else None %}
+    <div class="kv-grid">
+      <div class="kv-cell">
+        <span class="kv-cell-key">Metadata match</span>
+        {% if release %}
+        <span class="kv-cell-val">{{ release.get("title") or "—" }}</span>
+        <span class="kv-cell-sub mono">
+          MusicBrainz · {{ release.get("date") or "no date" }}{% if release.get("country") %} · {{ release.get("country") }}{% endif %}
+        </span>
+        {% elif entity %}
+        <span class="kv-cell-val">{{ entity }}</span>
+        <span class="kv-cell-sub mono">Entity match</span>
+        {% else %}
+        <span class="kv-cell-val muted">No release match</span>
+        <span class="kv-cell-sub mono">Re-plan retries the lookup</span>
+        {% endif %}
+      </div>
+      <div class="kv-cell">
+        <span class="kv-cell-key">Romanization</span>
+        {% if roman %}
+        <span class="kv-cell-val">{{ roman.get("romanized_title") or roman.get("romanized_album") or "—" }}</span>
+        <span class="kv-cell-sub mono">→ {{ roman.get("romanized_artist") or "—" }}</span>
+        {% else %}
+        <span class="kv-cell-val muted">Not triggered</span>
+        <span class="kv-cell-sub mono">Latin script or not musical</span>
+        {% endif %}
+      </div>
+      <div class="kv-cell">
+        <span class="kv-cell-key">Lyrics match</span>
+        <span class="kv-cell-val mono">{{ lyric_count }} of {{ files | length }} tracks</span>
+        <span class="kv-cell-sub mono">
+          {% if files %}{{ (files | length) - lyric_count }} without lyrics{% else %}no plan files yet{% endif %}
         </span>
       </div>
-      {% if plan.get("romanized") %}
-      {% set roman = plan.get("romanized") %}
-      <div class="kv-row">
-        <span class="kv-key">Romanization</span>
-        <span class="kv-val">
-          <span>{{ roman.get("romanized_title") or roman.get("romanized_album") or "—" }}</span>
-          <span class="mono muted">→ {{ roman.get("romanized_artist") or "—" }}</span>
-        </span>
-      </div>
-      {% endif %}
-      <div class="kv-row">
-        <span class="kv-key">Lyrics match</span>
-        <span class="kv-val mono">{% if files %}{{ lyric_count }} of {{ files | length }} tracks{% else %}—{% endif %}</span>
-      </div>
-      <div class="kv-row">
-        <span class="kv-key">Destination</span>
-        <span class="kv-val mono">{{ plan.get("destination_dir") or dest_rel or "—" }}</span>
+      <div class="kv-cell">
+        <span class="kv-cell-key">Destination</span>
+        <span class="kv-cell-val mono">{{ plan.get("destination_dir") or dest_rel or "—" }}</span>
       </div>
     </div>
 
@@ -229,7 +249,7 @@
         {% set dist = d.distribution or {} %}
         <details class="decision">
           <summary class="decision-summary">
-            <span class="badge" data-tone="{{ 'warn' if d.status == 'review' else 'info' }}">{{ d.status }}</span>
+            <span class="badge" data-tone="{{ status_tones.get(d.status, 'muted') }}">{{ decision_status_label(d.status) }}</span>
             <span class="decision-task">{{ d.task_label }}</span>
             <span class="decision-choice">{{ d.choice_label or ("Unsure" if (d.choice or "") | upper == "ABSTAIN" else d.choice) }}</span>
             <span class="decision-conf mono">{{ (d.confidence * 100) | round | int }}%</span>
@@ -274,14 +294,16 @@
 
       <div class="tabpanel" id="panel-events" role="tabpanel" aria-labelledby="tab-events" data-panel="events" hidden>
         {% if events %}
+        {# job-scoped log: no JOB column (every row is this job) and the same
+           Expand/Copy treatment as /system/log (D-9, NEW-4) #}
+        {% set show_job = false %}
         <div class="table log-table job-events">
           <div class="table-head" role="row">
             <span role="columnheader">Time</span>
             <span role="columnheader">Level</span>
             <span role="columnheader">Stage</span>
-            <span role="columnheader">Job</span>
             <span role="columnheader">Event</span>
-            <span role="columnheader" class="align-right">JSON</span>
+            <span role="columnheader" class="sr-only">Expand</span>
           </div>
           {% for e in events %}{% include "_v2_log_item.html" %}{% endfor %}
         </div>
