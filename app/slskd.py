@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import time
 
 import httpx
 import structlog
@@ -55,13 +56,40 @@ class SlskdClient:
         self.settings = settings
 
     def configured(self) -> bool:
-        return bool(self.settings.slskd_api_key)
+        from app import mock as mockmod
+
+        return bool(self.settings.slskd_api_key) or mockmod.enabled()
+
+    async def ping(self) -> dict:
+        """Connectivity check for the status bar: GET /api/v0/application."""
+        from app import mock as mockmod
+
+        start = time.perf_counter()
+        if mockmod.enabled():
+            return {"connected": True, "version": "mock", "latency_ms": 0}
+        try:
+            resp = await self.client.get("/application")
+            resp.raise_for_status()
+            data = resp.json() if resp.content else {}
+            return {
+                "connected": True,
+                "version": data.get("version"),
+                "latency_ms": int((time.perf_counter() - start) * 1000),
+            }
+        except Exception as exc:
+            return {
+                "connected": False,
+                "error": repr(exc),
+                "latency_ms": int((time.perf_counter() - start) * 1000),
+            }
 
     async def search(self, text: str, poll_timeout_s: float = 45.0) -> dict:
         from app import mock as mockmod
 
         if mockmod.enabled():
-            return mockmod.slskd_search(text)
+            canned = mockmod.slskd_search(text)
+            # same shape as the live path, so the UI never sees two schemas
+            return {**canned, "responses": [_norm_response(r) for r in canned.get("responses", [])]}
         resp = await self.client.post("/searches", json={"searchText": text})
         resp.raise_for_status()
         search_id = resp.json()["id"]

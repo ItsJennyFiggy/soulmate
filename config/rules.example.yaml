@@ -6,6 +6,13 @@ version: 1
 
 library_root: /data/media/music
 
+# How an approved import reaches the library:
+#   move     - move out of the slskd complete dir (default; slskd shares the
+#              library dir, so moving keeps it browsable for peers)
+#   hardlink - instant, no extra space (same filesystem only; falls back to copy)
+#   copy     - duplicate the files, leaving the complete dir untouched
+import_mode: move
+
 # Routing rules. The classifier decision picks exactly one rule id.
 # Directory templates support: {artist} {album} {title} {game_title}
 # {series} {year} {catalog} {format} — filled from item hints and metadata.
@@ -92,7 +99,7 @@ decisions:
 
 # Provider fallback order; first configured provider that answers wins.
 providers:
-  fallback_order: [mistral_chat, systemone, jev]
+  fallback_order: [chat, systemone, jev]
 
 budget_usd_monthly: 25
 

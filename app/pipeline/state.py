@@ -4,8 +4,12 @@ import os
 import re
 from pathlib import Path
 
+# acquisition stages come first, then the existing enrich/import pipeline.
+# `manual` = a manual slskd grab that skipped acquisition planning.
 STATES = [
-    "discovered", "staged", "planned", "needs_review", "approved", "imported", "quarantined", "failed",
+    "planning", "searching", "decided", "downloading",
+    "discovered", "staged", "planned", "needs_review", "approved", "imported",
+    "quarantined", "failed", "manual",
 ]
 
 AUDIO_EXTS = {".flac", ".mp3", ".ogg", ".opus", ".m4a", ".wav", ".wma", ".aac"}

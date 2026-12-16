@@ -33,6 +33,7 @@ class Rules:
     search: dict
     budget_usd_monthly: float
     path_allowlist: list[str]
+    import_mode: str = "move"          # move | hardlink | copy
     raw: dict = field(default_factory=dict)
 
     def search_cfg(self) -> dict:
@@ -51,11 +52,17 @@ class Rules:
         )
 
     def provider_order(self) -> list[str]:
-        return list((self.providers.get("fallback_order") or ["mistral_chat"]))
+        return list(self.providers.get("fallback_order") or ["chat"])
+
+
+IMPORT_MODES = {"move", "hardlink", "copy"}
 
 
 def load_rules(path: Path) -> Rules:
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+    import_mode = str(data.get("import_mode", "move")).lower()
+    if import_mode not in IMPORT_MODES:
+        raise ValueError(f"import_mode must be one of {sorted(IMPORT_MODES)}, got {import_mode!r}")
     routing = [RoutingRule(id=r["id"], dir=r["dir"], description=r.get("description", ""))
                for r in data.get("routing", [])]
     return Rules(
@@ -70,5 +77,6 @@ def load_rules(path: Path) -> Rules:
         search=dict(data.get("search", {})),
         budget_usd_monthly=float(data.get("budget_usd_monthly", 25.0)),
         path_allowlist=[str(p) for p in data.get("path_allowlist", [])],
+        import_mode=import_mode,
         raw=data,
     )

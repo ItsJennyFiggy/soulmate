@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 
 import httpx
 import structlog
@@ -14,33 +13,37 @@ from app.decisions.providers.base import (
 )
 from app.decisions.schemas import DecisionRequest, RawSample
 
-log = structlog.get_logger("soulmate.provider.mistral_chat")
+log = structlog.get_logger("soulmate.provider.chat")
 
 
-class MistralChatProvider(HttpProvider):
-    """Chat-model provider via the Mistral API (hosts DeepSeek and others).
+class OpenAICompatProvider(HttpProvider):
+    """Chat model behind any OpenAI-compatible `/chat/completions` endpoint.
 
+    Base URL, key, model and token prices are configuration only, so Mistral
+    (DeepSeek), Google AI Studio, or a local endpoint all plug in unchanged.
     Confidence is elicited, not native: we sample N times and build the
     empirical distribution over choices in the engine.
     """
 
-    name = "mistral_chat"
+    name = "chat"
 
-    def __init__(self, settings):
+    def __init__(self, settings, *, client: httpx.AsyncClient | None = None, name: str | None = None):
+        if name:
+            self.name = name
         headers = {"Content-Type": "application/json"}
-        if settings.mistral_api_key:
-            headers["Authorization"] = f"Bearer {settings.mistral_api_key}"
+        if settings.chat_api_key:
+            headers["Authorization"] = f"Bearer {settings.chat_api_key}"
         super().__init__(
             settings,
-            httpx.AsyncClient(
-                base_url=settings.mistral_base_url.rstrip("/"),
+            client or httpx.AsyncClient(
+                base_url=(settings.chat_base_url or "").rstrip("/"),
                 headers=headers,
                 timeout=settings.request_timeout_s,
             ),
         )
 
     def configured(self) -> bool:
-        return bool(self.settings.mistral_api_key)
+        return bool(self.settings.chat_api_key)
 
     async def decide(
         self,
@@ -50,7 +53,7 @@ class MistralChatProvider(HttpProvider):
         reasoning: bool = False,
         samples: int = 1,
     ) -> tuple[list[RawSample], float, dict]:
-        model = model or self.settings.mistral_model
+        model = model or self.settings.chat_model
         prompt = build_prompt(req)
         messages = [{"role": "system", "content": prompt["system"]}]
         if reasoning:
@@ -78,8 +81,8 @@ class MistralChatProvider(HttpProvider):
             content = data["choices"][0]["message"]["content"]
             usage = data.get("usage", {})
             cost = (
-                usage.get("prompt_tokens", 0) * self.settings.mistral_input_price_per_mtok
-                + usage.get("completion_tokens", 0) * self.settings.mistral_output_price_per_mtok
+                usage.get("prompt_tokens", 0) * self.settings.chat_input_price_per_mtok
+                + usage.get("completion_tokens", 0) * self.settings.chat_output_price_per_mtok
             ) / 1_000_000
             if req.choices is not None:
                 sample = parse_choice_answer(content, valid_ids)

@@ -22,10 +22,14 @@ from app.settings import get_settings
 def seed(db_path: Path) -> None:
     db.init_db(db_path)
 
-    def job(name, source, state, hints, plan=None, error=None):
-        iid = db.insert_item(db_path, name, source, hints)
-        db.update_item(db_path, iid, state=state, plan_json=json.dumps(plan) if plan else None, error=error)
-        return iid
+    def job(name, source, state, hints, plan=None, error=None, prompt=None,
+            query_plan=None, pick_decision_id=None):
+        jid = db.insert_job(db_path, name, source, hints, prompt=prompt)
+        db.update_job(db_path, jid, state=state,
+                      plan_json=json.dumps(plan) if plan else None, error=error,
+                      query_plan_json=json.dumps(query_plan) if query_plan else None,
+                      pick_decision_id=pick_decision_id)
+        return jid
 
     plan_akiko = {
         "item_id": 1, "dry_run": True, "rule": "artist_album", "destination_rel": "Akiko/Vida",
@@ -74,11 +78,26 @@ def seed(db_path: Path) -> None:
     j4 = job("Sherbert Island.mp3", "/data/slskd/complete/Sherbert Island.mp3", "failed",
              {"format": "MP3"}, error="HTTPStatusError: musicbrainz 503 after retries")
     j5 = job("[2026.04.12] fly away   way out", "/data/slskd/complete/vaundy", "discovered",
-             {"year": "2026"})
+             {"year": "2026"}, prompt="Vaundy - fly away / way out, the 2026 single")
+
+    # acquisition stages (natural-language request -> plan -> pick -> download)
+    query_plan = {
+        "prompt": "the new Vaundy album, lossless if possible",
+        "queries": ["Vaundy fly away way out", "Vaundy way out FLAC", "Vaundy 2026"],
+        "hits": {"Vaundy fly away way out": 42, "Vaundy way out FLAC": 17, "Vaundy 2026": 9},
+    }
+    j6 = job("Vaundy - way out", "/data/slskd/complete/incoming/vaundy-way-out", "downloading",
+             {"year": "2026", "format": "FLAC"}, prompt=query_plan["prompt"], query_plan=query_plan)
+    j7 = job("Utada Hikaru - First Love", "/data/slskd/complete/incoming/utada", "planning",
+             {"year": "1999"}, prompt="Utada Hikaru First Love remaster")
+    j8 = job("Yasushi Ishii - Hellsing OST", "/data/slskd/complete/incoming/hellsing", "searching",
+             {"format": "FLAC"}, prompt="Hellsing soundtrack by Yasushi Ishii")
+    j9 = job("Boards of Canada - Music Has the Right to Children",
+             "/data/slskd/complete/boc", "manual", {"year": "1998", "format": "FLAC"})
 
     # decisions with distributions
     def dec(task, item, choice, conf, status, dist, cost=0.003):
-        db.insert_decision(db_path, {
+        return db.insert_decision(db_path, {
             "cache_key": f"mock-{task}-{item}-{choice}", "task_type": task, "item_id": item,
             "choices": [{"id": c, "label": c} for c in dist], "context": {"mock": True},
             "result": {"choice": choice, "status": status, "rationale": "mock rationale",
@@ -98,6 +117,8 @@ def seed(db_path: Path) -> None:
         {"match_0": 0.0, "match_1": 0.2, "ABSTAIN": 0.8})
     dec("classify", j4, "ABSTAIN", 0.6, "review",
         {"artist_album": 0.4, "ABSTAIN": 0.6}, cost=0.0033)
+    pick = dec("pick_download", j6, "r0", 0.9, "auto", {"r0": 0.9, "r1": 0.1, "ABSTAIN": 0.0})
+    db.update_job(db_path, j6, pick_decision_id=pick)
     dec("rank_search", None, "r0", 1.0, "auto", {"r0": 1.0, "r1": 0.0, "ABSTAIN": 0.0})
 
     # events
@@ -110,13 +131,21 @@ def seed(db_path: Path) -> None:
         (j3, "lyrics", "lyrics_skipped", "info"),
         (j4, "pipeline", "run_failed", "error"),
         (j5, "intake", "item_discovered", "info"),
+        (j6, "intake", "job_discovered", "info"),
+        (j7, "intake", "job_discovered", "info"),
+        (j8, "intake", "job_discovered", "info"),
+        (j9, "intake", "job_discovered", "info"),
     ]:
         db.insert_event(db_path, iid, stage, level.upper(), event, {"mock": True})
 
     db.insert_enqueue(db_path, "vaundy way out", "lossless_jp",
-                        [{"filename": "music\\Vaundy\\fly away - way out\\01 - Vaundy - fly away.flac"}])
+                      [{"filename": "music\\Vaundy\\fly away - way out\\01 - Vaundy - fly away.flac"}],
+                      job_id=j6)
 
-    print(f"seeded mock db at {db_path}: 5 jobs, 7 decisions, 8 events, 1 enqueue")
+    jobs = db.list_jobs(db_path)
+    print(f"seeded mock db at {db_path}: {len(jobs)} jobs, "
+          f"{len(db.list_decisions(db_path))} decisions, "
+          f"{len(db.list_events(db_path, limit=1000))} events, 1 enqueue")
 
 
 if __name__ == "__main__":

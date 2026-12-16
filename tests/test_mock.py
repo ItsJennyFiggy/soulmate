@@ -14,10 +14,12 @@ def mock_on(monkeypatch, tmp_path):
     mockmod.set_enabled(False)
 
 
-async def test_mock_slskd_search_normalized(mock_on):
+async def test_mock_slskd_ping_and_search(mock_on):
     from app.slskd import SlskdClient, rank_results
 
     c = SlskdClient(mock_on)
+    assert c.configured() is True  # mock mode pretends slskd is reachable
+    assert (await c.ping())["connected"] is True
     out = await c.search("anything")
     ranked = rank_results(out["responses"])
     assert ranked[0]["username"] == "lossless_jp"  # free slot + flac wins
@@ -37,7 +39,7 @@ async def test_mock_engine_decides_offline(mock_on, rules, dbp):
     from app.decisions.schemas import Choice
 
     engine = DecisionEngine(mock_on, rules, dbp)
-    assert engine.configured_providers() == ["mistral_chat"]
+    assert engine.configured_providers() == ["chat"]
     res = await engine.decide("classify", [Choice("artist_album"), Choice("anime")], {"x": 1})
     assert res.status == "auto"
     assert res.choice == "artist_album"
@@ -53,6 +55,9 @@ def test_seed_mock_populates(tmp_path):
     from app import db
 
     seed(tmp_path / "soulmate.db")
-    items = db.list_items(tmp_path / "soulmate.db")
-    assert len(items) >= 5
-    assert {i["state"] for i in items} >= {"imported", "planned", "needs_review", "failed", "discovered"}
+    jobs = db.list_jobs(tmp_path / "soulmate.db")
+    assert len(jobs) >= 5
+    assert {j["state"] for j in jobs} >= {
+        "imported", "planned", "needs_review", "failed", "discovered",
+        "planning", "searching", "downloading", "manual",
+    }

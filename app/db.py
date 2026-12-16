@@ -8,12 +8,15 @@ from pathlib import Path
 from typing import Any
 
 SCHEMA = """
-CREATE TABLE IF NOT EXISTS items (
+CREATE TABLE IF NOT EXISTS jobs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     source_path TEXT NOT NULL UNIQUE,
     staging_path TEXT,
     state TEXT NOT NULL DEFAULT 'discovered',
+    prompt TEXT,                        -- natural-language request; null = manual slskd grab
+    query_plan_json TEXT,               -- plan_queries output for acquisition stages
+    pick_decision_id INTEGER,           -- decision that picked the download source
     hints_json TEXT NOT NULL DEFAULT '{}',
     overrides_json TEXT NOT NULL DEFAULT '{}',
     plan_json TEXT,
@@ -21,13 +24,13 @@ CREATE TABLE IF NOT EXISTS items (
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
-CREATE INDEX IF NOT EXISTS idx_items_state ON items(state);
+CREATE INDEX IF NOT EXISTS idx_jobs_state ON jobs(state);
 
 CREATE TABLE IF NOT EXISTS decisions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     cache_key TEXT NOT NULL UNIQUE,
     task_type TEXT NOT NULL,
-    item_id INTEGER REFERENCES items(id),
+    item_id INTEGER REFERENCES jobs(id),
     choices_json TEXT NOT NULL,
     context_json TEXT NOT NULL,
     result_json TEXT NOT NULL,
@@ -36,7 +39,7 @@ CREATE TABLE IF NOT EXISTS decisions (
     model TEXT NOT NULL,
     choice TEXT NOT NULL,
     confidence REAL NOT NULL,
-    status TEXT NOT NULL,               -- auto | review
+    status TEXT NOT NULL,               -- auto | review | overridden
     cached INTEGER NOT NULL DEFAULT 0,
     cost_usd REAL NOT NULL DEFAULT 0,
     latency_ms INTEGER NOT NULL DEFAULT 0,
@@ -47,10 +50,22 @@ CREATE TABLE IF NOT EXISTS decisions (
 CREATE INDEX IF NOT EXISTS idx_decisions_item ON decisions(item_id);
 CREATE INDEX IF NOT EXISTS idx_decisions_task ON decisions(task_type);
 
+CREATE TABLE IF NOT EXISTS decision_overrides (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    decision_id INTEGER REFERENCES decisions(id),
+    job_id INTEGER REFERENCES jobs(id),
+    task_type TEXT NOT NULL,
+    original_choice TEXT,
+    override TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_overrides_job ON decision_overrides(job_id);
+CREATE INDEX IF NOT EXISTS idx_overrides_task ON decision_overrides(task_type);
+
 CREATE TABLE IF NOT EXISTS events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ts TEXT NOT NULL,
-    item_id INTEGER REFERENCES items(id),
+    item_id INTEGER REFERENCES jobs(id),
     stage TEXT NOT NULL,
     level TEXT NOT NULL,
     event TEXT NOT NULL,
@@ -68,6 +83,7 @@ CREATE TABLE IF NOT EXISTS mb_cache (
 CREATE TABLE IF NOT EXISTS enqueues (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     ts TEXT NOT NULL,
+    job_id INTEGER REFERENCES jobs(id),
     query TEXT,
     username TEXT NOT NULL,
     files_json TEXT NOT NULL DEFAULT '[]',
@@ -102,27 +118,68 @@ def connect(db_path: Path) -> sqlite3.Connection:
 def init_db(db_path: Path) -> None:
     db_path.parent.mkdir(parents=True, exist_ok=True)
     with connect(db_path) as conn:
+        _rename_legacy_items_table(conn)
         conn.executescript(SCHEMA)
+        _add_missing_columns(conn)
+
+
+def _rename_legacy_items_table(conn: sqlite3.Connection) -> None:
+    """Pre-jobs databases kept everything in `items`. Rename it in place so
+    existing DBs keep working (no data copy, ids preserved)."""
+    tables = {row["name"] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    if "jobs" in tables or "items" not in tables:
+        return
+    try:
+        conn.execute("ALTER TABLE items RENAME TO jobs")
+        conn.execute("DROP INDEX IF EXISTS idx_items_state")
+    except sqlite3.OperationalError:
+        return
+
+
+def _add_missing_columns(conn: sqlite3.Connection) -> None:
+    """Tiny migration shim: add columns introduced after a DB was created."""
+    wanted = {
+        "jobs": {"prompt": "TEXT", "query_plan_json": "TEXT", "pick_decision_id": "INTEGER"},
+        "enqueues": {"job_id": "INTEGER"},
+    }
+    for table, columns in wanted.items():
+        existing = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})")}
+        for name, decl in columns.items():
+            if name in existing:
+                continue
+            try:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {decl}")
+            except sqlite3.OperationalError:
+                continue
 
 
 def _dump(obj: Any) -> str:
     return json.dumps(obj, ensure_ascii=False, default=str)
 
 
-# --- items -----------------------------------------------------------------
+# --- jobs -------------------------------------------------------------------
 
-def insert_item(db_path: Path, name: str, source_path: str, hints: dict) -> int | None:
+def insert_job(
+    db_path: Path,
+    name: str,
+    source_path: str,
+    hints: dict,
+    *,
+    prompt: str | None = None,
+    state: str = "discovered",
+) -> int | None:
     with _write_lock, connect(db_path) as conn:
         cur = conn.execute(
-            "INSERT OR IGNORE INTO items (name, source_path, hints_json, created_at, updated_at)"
-            " VALUES (?,?,?,?,?)",
-            (name, source_path, _dump(hints), now_iso(), now_iso()),
+            "INSERT OR IGNORE INTO jobs"
+            " (name, source_path, state, prompt, hints_json, created_at, updated_at)"
+            " VALUES (?,?,?,?,?,?,?)",
+            (name, source_path, state, prompt, _dump(hints), now_iso(), now_iso()),
         )
         return cur.lastrowid if cur.rowcount else None
 
 
-def list_items(db_path: Path, state: str | None = None) -> list[dict]:
-    q = "SELECT * FROM items"
+def list_jobs(db_path: Path, state: str | None = None) -> list[dict]:
+    q = "SELECT * FROM jobs"
     args: tuple = ()
     if state:
         q += " WHERE state=?"
@@ -132,31 +189,52 @@ def list_items(db_path: Path, state: str | None = None) -> list[dict]:
         return [dict(r) for r in conn.execute(q, args)]
 
 
-def get_item(db_path: Path, item_id: int) -> dict | None:
+def get_job(db_path: Path, job_id: int) -> dict | None:
     with connect(db_path) as conn:
-        row = conn.execute("SELECT * FROM items WHERE id=?", (item_id,)).fetchone()
+        row = conn.execute("SELECT * FROM jobs WHERE id=?", (job_id,)).fetchone()
         return dict(row) if row else None
 
 
-def get_item_by_source(db_path: Path, source_path: str) -> dict | None:
+def get_job_by_source(db_path: Path, source_path: str) -> dict | None:
     with connect(db_path) as conn:
-        row = conn.execute("SELECT * FROM items WHERE source_path=?", (source_path,)).fetchone()
+        row = conn.execute("SELECT * FROM jobs WHERE source_path=?", (source_path,)).fetchone()
         return dict(row) if row else None
 
 
-def update_item(db_path: Path, item_id: int, **fields: Any) -> None:
+def update_job(db_path: Path, job_id: int, **fields: Any) -> None:
     fields["updated_at"] = now_iso()
     cols = ", ".join(f"{k}=?" for k in fields)
     with _write_lock, connect(db_path) as conn:
-        conn.execute(f"UPDATE items SET {cols} WHERE id=?", (*fields.values(), item_id))
+        conn.execute(f"UPDATE jobs SET {cols} WHERE id=?", (*fields.values(), job_id))
 
 
 # --- decisions ---------------------------------------------------------------
+
+def get_decision(db_path: Path, decision_id: int) -> dict | None:
+    with connect(db_path) as conn:
+        row = conn.execute("SELECT * FROM decisions WHERE id=?", (decision_id,)).fetchone()
+        return dict(row) if row else None
+
 
 def get_decision_by_cache(db_path: Path, cache_key: str) -> dict | None:
     with connect(db_path) as conn:
         row = conn.execute("SELECT * FROM decisions WHERE cache_key=?", (cache_key,)).fetchone()
         return dict(row) if row else None
+
+
+def latest_decision(db_path: Path, item_id: int, task_type: str) -> dict | None:
+    with connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT * FROM decisions WHERE item_id=? AND task_type=? ORDER BY id DESC LIMIT 1",
+            (item_id, task_type),
+        ).fetchone()
+        return dict(row) if row else None
+
+
+def set_decision_status(db_path: Path, decision_id: int, status: str) -> None:
+    """auto | review | overridden (a human resolved it)."""
+    with _write_lock, connect(db_path) as conn:
+        conn.execute("UPDATE decisions SET status=? WHERE id=?", (status, decision_id))
 
 
 def insert_decision(db_path: Path, rec: dict) -> int:
@@ -179,16 +257,32 @@ def insert_decision(db_path: Path, rec: dict) -> int:
         return cur.lastrowid
 
 
-def list_decisions(db_path: Path, item_id: int | None = None, limit: int = 200) -> list[dict]:
+def list_decisions(
+    db_path: Path,
+    item_id: int | None = None,
+    limit: int = 200,
+    status: str | None = None,
+) -> list[dict]:
     q = "SELECT * FROM decisions"
-    args: list = []
+    where, args = [], []
     if item_id is not None:
-        q += " WHERE item_id=?"
+        where.append("item_id=?")
         args.append(item_id)
+    if status:
+        where.append("status=?")
+        args.append(status)
+    if where:
+        q += " WHERE " + " AND ".join(where)
     q += " ORDER BY id DESC LIMIT ?"
     args.append(limit)
     with connect(db_path) as conn:
         return [dict(r) for r in conn.execute(q, args)]
+
+
+def count_decisions(db_path: Path, status: str) -> int:
+    with connect(db_path) as conn:
+        row = conn.execute("SELECT COUNT(*) AS n FROM decisions WHERE status=?", (status,)).fetchone()
+        return int(row["n"])
 
 
 def month_spend_usd(db_path: Path) -> float:
@@ -199,6 +293,34 @@ def month_spend_usd(db_path: Path) -> float:
             (month,),
         ).fetchone()
         return float(row["s"])
+
+
+# --- decision overrides (human corrections -> eval set) -----------------------
+
+def insert_override(
+    db_path: Path,
+    *,
+    decision_id: int | None,
+    job_id: int | None,
+    task_type: str,
+    original_choice: str | None,
+    override: str,
+) -> int:
+    with _write_lock, connect(db_path) as conn:
+        cur = conn.execute(
+            "INSERT INTO decision_overrides"
+            " (decision_id, job_id, task_type, original_choice, override, created_at)"
+            " VALUES (?,?,?,?,?,?)",
+            (decision_id, job_id, task_type, original_choice, override, now_iso()),
+        )
+        return cur.lastrowid
+
+
+def list_overrides(db_path: Path, limit: int = 1000) -> list[dict]:
+    with connect(db_path) as conn:
+        return [dict(r) for r in conn.execute(
+            "SELECT * FROM decision_overrides ORDER BY id DESC LIMIT ?", (limit,)
+        )]
 
 
 # --- events (audit log) --------------------------------------------------------
@@ -242,6 +364,14 @@ def list_events(
         return [dict(r) for r in conn.execute(sql, args)]
 
 
+def list_events_after(db_path: Path, after_id: int = 0, limit: int = 200) -> list[dict]:
+    """Live-tail polling: events newer than after_id, oldest first."""
+    with connect(db_path) as conn:
+        return [dict(r) for r in conn.execute(
+            "SELECT * FROM events WHERE id>? ORDER BY id ASC LIMIT ?", (after_id, limit)
+        )]
+
+
 # --- generic cache -------------------------------------------------------------
 
 def cache_get(db_path: Path, key: str) -> Any | None:
@@ -260,11 +390,17 @@ def cache_put(db_path: Path, key: str, payload: Any) -> None:
 
 # --- enqueues (download provenance -> user trust) ------------------------------
 
-def insert_enqueue(db_path: Path, query: str | None, username: str, files: list) -> int:
+def insert_enqueue(
+    db_path: Path,
+    query: str | None,
+    username: str,
+    files: list,
+    job_id: int | None = None,
+) -> int:
     with _write_lock, connect(db_path) as conn:
         cur = conn.execute(
-            "INSERT INTO enqueues (ts, query, username, files_json, created_at) VALUES (?,?,?,?,?)",
-            (now_iso(), query, username, _dump(files), now_iso()),
+            "INSERT INTO enqueues (ts, job_id, query, username, files_json, created_at) VALUES (?,?,?,?,?,?)",
+            (now_iso(), job_id, query, username, _dump(files), now_iso()),
         )
         return cur.lastrowid
 

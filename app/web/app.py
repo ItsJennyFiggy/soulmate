@@ -3,20 +3,20 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from fastapi import FastAPI, Form, Query, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi import FastAPI, Form, HTTPException, Query, Request
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from app import db
+from app import __version__, db, labels, review
 from app.decisions.engine import DecisionEngine
-from app.decisions.schemas import Choice
+from app.decisions.schemas import ABSTAIN, Choice
 from app.logging_setup import configure_logging
+from app.pipeline import intake, runner
+from app.pipeline.importer import apply_plan, load_plan
 from app.rules import load_rules
 from app.settings import get_settings
 from app.slskd import SlskdClient, rank_results
-from app.pipeline import intake, runner
-from app.pipeline.importer import apply_plan, load_plan
 from app.trust import user_trust
 
 TEMPLATES = Path(__file__).parent / "templates"
@@ -33,8 +33,11 @@ def create_app() -> FastAPI:
     slskd = SlskdClient(settings)
 
     app = FastAPI(title="soulmate")
-    app.mount("/static", StaticFiles(directory=STATIC), name="static")
+    if STATIC.is_dir():
+        app.mount("/static", StaticFiles(directory=STATIC), name="static")
     templates = Jinja2Templates(directory=TEMPLATES)
+    templates.env.globals.update(task_label=labels.task_label, task_labels=labels.TASK_LABELS,
+                                 job_bucket=labels.job_bucket, buckets=labels.BUCKETS)
     app.state.settings = settings
     app.state.rules = rules
     app.state.engine = engine
@@ -42,99 +45,199 @@ def create_app() -> FastAPI:
     app.state.logger = logger
 
     def ctx(**extra):
-        base = {"rules": rules, "settings": settings, "engine": engine}
+        base = {
+            "rules": rules,
+            "settings": settings,
+            "engine": engine,
+            "version": __version__,
+            "task_label": labels.task_label,
+            "buckets": labels.BUCKETS,
+            # Review nav badge counts pending decisions, not jobs.
+            "pending_count": db.count_decisions(settings.db_path, "review"),
+        }
         base.update(extra)
         return base
 
-    # --- inbox -------------------------------------------------------------
+    def render(request: Request, page: str, names: tuple[str, ...], **extra) -> HTMLResponse:
+        """Render the first template that exists: v2 screens keep their route
+        names, the pre-v2 templates still render until the UI lands."""
+        for name in names:
+            if (TEMPLATES / name).exists():
+                return templates.TemplateResponse(request, name, ctx(page=page, **extra))
+        raise HTTPException(status_code=500, detail=f"no template for {page}")
+
+    def legacy(request: Request, path: str, status_code: int = 307) -> RedirectResponse:
+        query = request.url.query
+        return RedirectResponse(f"{path}?{query}" if query else path, status_code=status_code)
+
+    def job_payload(job: dict) -> dict:
+        job["hints"] = json.loads(job.get("hints_json") or "{}")
+        job["bucket"] = labels.job_bucket(job["state"])
+        return job
+
+    def decision_payload(decision: dict) -> dict:
+        decision["task_label"] = labels.task_label(decision["task_type"])
+        decision["choices"] = json.loads(decision.get("choices_json") or "[]")
+        decision["distribution"] = json.loads(decision.get("distribution_json") or "{}")
+        return decision
+
+    async def request_payload(request: Request) -> dict:
+        if request.headers.get("content-type", "").startswith("application/json"):
+            return await request.json()
+        return dict(await request.form())
+
+    # --- jobs ---------------------------------------------------------------
     @app.get("/", response_class=HTMLResponse)
-    async def inbox(request: Request):
-        items = db.list_items(settings.db_path)
-        for it in items:
-            it["hints"] = json.loads(it.get("hints_json") or "{}")
-        return templates.TemplateResponse(request, "inbox.html", ctx(items=items, page="inbox"))
+    async def jobs_page(request: Request):
+        jobs = [job_payload(j) for j in db.list_jobs(settings.db_path)]
+        counts = {b["id"]: 0 for b in labels.BUCKETS}
+        for job in jobs:
+            counts[job["bucket"]] += 1
+        counts["all"] = len(jobs)
+        return render(request, "jobs", ("jobs.html", "inbox.html"),
+                      jobs=jobs, items=jobs, counts=counts)
 
     @app.post("/scan")
     async def scan():
         new = intake.scan_source(settings, settings.db_path)
         return RedirectResponse(f"/?scanned={len(new)}", status_code=303)
 
-    @app.post("/items/{item_id}/run")
-    async def run(item_id: int):
-        item = db.get_item(settings.db_path, item_id)
-        await runner.run_item(settings, rules, engine, settings.db_path, item)
-        return RedirectResponse(f"/items/{item_id}", status_code=303)
+    @app.post("/jobs/{job_id}/run")
+    async def run_job(job_id: int):
+        job = db.get_job(settings.db_path, job_id)
+        if not job:
+            raise HTTPException(status_code=404, detail="job not found")
+        await runner.run_item(settings, rules, engine, settings.db_path, job)
+        return RedirectResponse(f"/jobs/{job_id}", status_code=303)
 
-    @app.post("/items/{item_id}/import")
-    async def import_item(item_id: int):
-        item = db.get_item(settings.db_path, item_id)
-        plan = load_plan(item)
+    @app.post("/jobs/{job_id}/import")
+    async def import_job(job_id: int):
+        job = db.get_job(settings.db_path, job_id)
+        if not job:
+            raise HTTPException(status_code=404, detail="job not found")
+        plan = load_plan(job)
         if not plan:
-            return RedirectResponse(f"/items/{item_id}?error=no_plan", status_code=303)
-        apply_plan(settings, rules, settings.db_path, item, plan)
-        return RedirectResponse(f"/items/{item_id}", status_code=303)
+            return RedirectResponse(f"/jobs/{job_id}?error=no_plan", status_code=303)
+        apply_plan(settings, rules, settings.db_path, job, plan)
+        return RedirectResponse(f"/jobs/{job_id}", status_code=303)
 
-    @app.post("/items/{item_id}/force_rule")
-    async def force_rule(item_id: int, rule: str = Form(...)):
-        item = db.get_item(settings.db_path, item_id)
-        overrides = json.loads(item.get("overrides_json") or "{}")
+    @app.post("/jobs/{job_id}/force_rule")
+    async def force_rule(job_id: int, rule: str = Form(...)):
+        job = db.get_job(settings.db_path, job_id)
+        if not job:
+            raise HTTPException(status_code=404, detail="job not found")
+        overrides = json.loads(job.get("overrides_json") or "{}")
         overrides["classify"] = rule
-        db.update_item(settings.db_path, item_id, overrides_json=json.dumps(overrides))
-        await runner.run_item(settings, rules, engine, settings.db_path, item)
-        return RedirectResponse(f"/items/{item_id}", status_code=303)
+        db.update_job(settings.db_path, job_id, overrides_json=json.dumps(overrides))
+        # every human override feeds the eval set
+        previous = db.latest_decision(settings.db_path, job_id, "classify")
+        db.insert_override(
+            settings.db_path,
+            decision_id=previous["id"] if previous else None,
+            job_id=job_id,
+            task_type="classify",
+            original_choice=previous["choice"] if previous else None,
+            override=rule,
+        )
+        if previous:
+            db.set_decision_status(settings.db_path, previous["id"], "overridden")
+        await runner.run_item(settings, rules, engine, settings.db_path, db.get_job(settings.db_path, job_id))
+        return RedirectResponse(f"/jobs/{job_id}", status_code=303)
 
-    # --- item trace --------------------------------------------------------
-    @app.get("/items/{item_id}", response_class=HTMLResponse)
-    async def item_detail(request: Request, item_id: int):
-        item = db.get_item(settings.db_path, item_id)
-        if not item:
+    # --- job detail ---------------------------------------------------------
+    @app.get("/jobs/{job_id}", response_class=HTMLResponse)
+    async def job_detail(request: Request, job_id: int):
+        job = db.get_job(settings.db_path, job_id)
+        if not job:
             return HTMLResponse("not found", status_code=404)
-        item["hints"] = json.loads(item.get("hints_json") or "{}")
-        plan = load_plan(item)
-        events = db.list_events(settings.db_path, item_id=item_id, limit=200)
-        decisions = db.list_decisions(settings.db_path, item_id=item_id)
-        return templates.TemplateResponse(
-            request, "item.html",
-            ctx(item=item, plan=plan, events=events, decisions=decisions, page="item"),
-        )
+        job = job_payload(job)
+        plan = load_plan(job)
+        events = db.list_events(settings.db_path, item_id=job_id, limit=200)
+        decisions = [decision_payload(d) for d in db.list_decisions(settings.db_path, item_id=job_id)]
+        return render(request, "job", ("job.html", "item.html"),
+                      job=job, item=job, plan=plan, events=events, decisions=decisions)
 
-    # --- review ------------------------------------------------------------
+    # --- review -------------------------------------------------------------
     @app.get("/review", response_class=HTMLResponse)
-    async def review(request: Request):
-        items = [i for i in db.list_items(settings.db_path) if i["state"] == "needs_review"]
-        decisions = [d for d in db.list_decisions(settings.db_path, limit=100) if d["status"] == "review"]
-        return templates.TemplateResponse(
-            request, "review.html", ctx(items=items, decisions=decisions, page="review")
-        )
+    async def review_page(request: Request):
+        pending = review.pending_decisions(rules, settings.db_path)
+        jobs = [job_payload(j) for j in db.list_jobs(settings.db_path, state="needs_review")]
+        decisions = [decision_payload(d) for d in db.list_decisions(
+            settings.db_path, limit=100, status="review")]
+        return render(request, "review", ("review.html",),
+                      pending=pending, decisions=decisions, items=jobs, jobs=jobs)
 
-    # --- log ---------------------------------------------------------------
-    @app.get("/log", response_class=HTMLResponse)
-    async def log_page(
-        request: Request,
-        level: str | None = Query(None),
-        stage: str | None = Query(None),
-        item_id: int | None = Query(None),
-        q: str | None = Query(None),
-    ):
-        events = db.list_events(settings.db_path, level=level, stage=stage, item_id=item_id, q=q)
-        return templates.TemplateResponse(
-            request, "log.html",
-            ctx(events=events, page="log", f_level=level or "", f_stage=stage or "", f_q=q or "",
-                f_item=item_id or ""),
-        )
+    @app.get("/api/review")
+    async def api_review():
+        return {"pending": review.pending_decisions(rules, settings.db_path)}
 
-    # --- settings ----------------------------------------------------------
-    @app.get("/settings", response_class=HTMLResponse)
-    async def settings_page(request: Request):
+    @app.post("/api/decisions/{decision_id}/override")
+    async def api_override(decision_id: int, request: Request):
+        data = await request_payload(request)
+        decision = db.get_decision(settings.db_path, decision_id)
+        if not decision:
+            raise HTTPException(status_code=404, detail="unknown decision")
+        choice = str(data.get("choice") or data.get("override") or "").strip()
+        if not choice:
+            raise HTTPException(status_code=400, detail="choice is required")
+        if choice == ABSTAIN:
+            raise HTTPException(status_code=400, detail="ABSTAIN is not selectable")
+
+        job_id = decision.get("item_id")
+        override_id = db.insert_override(
+            settings.db_path,
+            decision_id=decision_id,
+            job_id=job_id,
+            task_type=decision["task_type"],
+            original_choice=decision["choice"],
+            override=choice,
+        )
+        db.set_decision_status(settings.db_path, decision_id, "overridden")
+        job = db.get_job(settings.db_path, job_id) if job_id else None
+        if job and decision["task_type"] == "classify":
+            overrides = json.loads(job.get("overrides_json") or "{}")
+            overrides["classify"] = choice
+            db.update_job(settings.db_path, job_id, overrides_json=json.dumps(overrides))
+            job = db.get_job(settings.db_path, job_id)
+        if job and str(data.get("replan") or "").lower() in {"1", "true", "yes", "on"}:
+            await runner.run_item(settings, rules, engine, settings.db_path, job)
+        if str(data.get("redirect") or "").lower() in {"1", "true", "yes", "on"}:
+            target = f"/jobs/{job_id}" if str(data.get("redirect_to")) == "job" and job_id else "/review"
+            return RedirectResponse(target, status_code=303)
+        return {
+            "ok": True,
+            "override_id": override_id,
+            "decision_id": decision_id,
+            "job_id": job_id,
+            "task_type": decision["task_type"],
+            "original_choice": decision["choice"],
+            "override": choice,
+        }
+
+    # --- system -------------------------------------------------------------
+    @app.get("/system", response_class=HTMLResponse)
+    async def system_page(request: Request):
         spend = db.month_spend_usd(settings.db_path)
+        health = await slskd.ping() if slskd.configured() else {
+            "connected": False, "error": "not configured", "latency_ms": None}
+        provider, model = engine.active_provider()
         info = {
             "rules_path": str(settings.rules_path),
             "rules_version": rules.version,
+            "version": __version__,
             "dry_run": settings.dry_run,
             "debug": settings.debug,
+            "mock": settings.mock,
+            "import_mode": rules.import_mode,
             "providers_configured": engine.configured_providers(),
             "provider_order": rules.provider_order(),
+            "active_provider": provider,
+            "active_model": model,
+            "chat_base_url": settings.chat_base_url,
+            "chat_model": settings.chat_model,
+            "slskd": health,
             "slskd_configured": slskd.configured(),
+            "slskd_connected": health.get("connected", False),
             "slskd_base_url": settings.slskd_base_url,
             "budget_usd_monthly": rules.budget_usd_monthly,
             "spend_usd_this_month": round(spend, 4),
@@ -143,12 +246,26 @@ def create_app() -> FastAPI:
             "routing": [{"id": r.id, "dir": r.dir} for r in rules.routing],
             "path_allowlist": rules.path_allowlist,
             "samples": settings.samples,
+            "override_count": len(db.list_overrides(settings.db_path)),
         }
-        return templates.TemplateResponse(request, "settings.html", ctx(info=info, page="settings"))
+        return render(request, "system", ("system.html", "settings.html"), info=info)
 
-    # --- queue (slskd search/download) --------------------------------------
-    @app.get("/queue", response_class=HTMLResponse)
-    async def queue(request: Request, q: str | None = Query(None)):
+    @app.get("/system/log", response_class=HTMLResponse)
+    async def log_page(
+        request: Request,
+        level: str | None = Query(None),
+        stage: str | None = Query(None),
+        item_id: int | None = Query(None),
+        q: str | None = Query(None),
+    ):
+        events = db.list_events(settings.db_path, level=level, stage=stage, item_id=item_id, q=q)
+        return render(request, "log", ("log.html",),
+                      events=events, f_level=level or "", f_stage=stage or "", f_q=q or "",
+                      f_item=item_id or "")
+
+    # --- search (slskd search + download) -----------------------------------
+    @app.get("/search", response_class=HTMLResponse)
+    async def search_page(request: Request, q: str | None = Query(None)):
         results = None
         if q and slskd.configured():
             try:
@@ -211,7 +328,7 @@ def create_app() -> FastAPI:
                             "files": files[:10],
                         }
                     choices = [Choice(f"r{i}", f"{r['username']}: {r['audio_count']} audio, "
-                                                f"{r['locked_file_count']} locked", {"index": i})
+                                            f"{r['locked_file_count']} locked", {"index": i})
                                for i, r in enumerate(top)]
                     res = await engine.decide(
                         "rank_search", choices,
@@ -230,27 +347,109 @@ def create_app() -> FastAPI:
                     if res.status == "auto" and res.choice.startswith("r"):
                         chosen = int(res.choice[1:])
                     dec = {"choice": res.choice, "confidence": round(res.confidence, 3),
-                           "status": res.status, "provider": res.provider, "model": res.model}
+                           "status": res.status, "provider": res.provider, "model": res.model,
+                           "task_type": res.task_type, "task_label": labels.task_label(res.task_type)}
                 results = {"q": q, "responses": ranked, "chosen": chosen, "decision": dec,
                            "trust": {u: t["score"] for u, t in trust.items()}}
             except Exception as exc:
                 results = {"q": q, "error": repr(exc)}
-        return templates.TemplateResponse(request, "queue.html", ctx(results=results, page="queue"))
+        return render(request, "search", ("search.html", "queue.html"), results=results)
 
-    @app.post("/queue/download")
-    async def queue_download(request: Request, username: str = Form(...), files: str = Form(...),
-                             q: str = Form("")):
+    @app.post("/search/download")
+    async def search_download(request: Request, username: str = Form(...), files: str = Form(...),
+                              q: str = Form(""), job_id: int | None = Form(None)):
         file_list = json.loads(files)
         try:
             await slskd.enqueue_downloads(username, file_list)
-            db.insert_enqueue(settings.db_path, q or None, username, file_list)
-            return RedirectResponse("/queue?ok=1", status_code=303)
+            db.insert_enqueue(settings.db_path, q or None, username, file_list, job_id=job_id)
+            return RedirectResponse("/search?ok=1", status_code=303)
         except Exception as exc:
-            return RedirectResponse(f"/queue?error={exc}", status_code=303)
+            return RedirectResponse(f"/search?error={exc}", status_code=303)
+
+    # --- status & live tail --------------------------------------------------
+    @app.get("/api/status")
+    async def api_status():
+        health = await slskd.ping() if slskd.configured() else {
+            "connected": False, "error": "not configured", "latency_ms": None}
+        spend = db.month_spend_usd(settings.db_path)
+        provider, model = engine.active_provider()
+        return {
+            "version": __version__,
+            "dry_run": settings.dry_run,
+            "debug": settings.debug,
+            "mock": settings.mock,
+            "import_mode": rules.import_mode,
+            "slskd": {
+                "base_url": settings.slskd_base_url,
+                "configured": slskd.configured(),
+                **health,
+            },
+            "budget": {
+                "cap_usd": rules.budget_usd_monthly,
+                "spend_usd": round(spend, 4),
+                "remaining_usd": round(rules.budget_usd_monthly - spend, 4),
+                "month": db.now_iso()[:7],
+            },
+            "provider": {"name": provider, "model": model},
+        }
+
+    @app.get("/api/events")
+    async def api_events(after_id: int = Query(0, ge=0), limit: int = Query(200, ge=1, le=1000)):
+        events = db.list_events_after(settings.db_path, after_id=after_id, limit=limit)
+        for event in events:
+            event["data"] = json.loads(event.get("data_json") or "{}")
+        return {
+            "events": events,
+            "count": len(events),
+            "last_id": events[-1]["id"] if events else after_id,
+        }
+
+    @app.get("/api/eval/export")
+    async def api_eval_export():
+        records = review.eval_records(settings.db_path)
+        body = "".join(json.dumps(r, ensure_ascii=False, default=str) + "\n" for r in records)
+        return Response(
+            content=body,
+            media_type="application/x-ndjson",
+            headers={"Content-Disposition": 'attachment; filename="soulmate-eval.jsonl"'},
+        )
 
     @app.get("/health")
     async def health():
         return {"ok": True, "dry_run": settings.dry_run}
+
+    # --- legacy routes (redirects) ------------------------------------------
+    @app.get("/items/{job_id}")
+    async def legacy_job_detail(request: Request, job_id: int):
+        return legacy(request, f"/jobs/{job_id}")
+
+    @app.post("/items/{job_id}/run")
+    async def legacy_job_run(request: Request, job_id: int):
+        return legacy(request, f"/jobs/{job_id}/run")
+
+    @app.post("/items/{job_id}/import")
+    async def legacy_job_import(request: Request, job_id: int):
+        return legacy(request, f"/jobs/{job_id}/import")
+
+    @app.post("/items/{job_id}/force_rule")
+    async def legacy_force_rule(request: Request, job_id: int):
+        return legacy(request, f"/jobs/{job_id}/force_rule")
+
+    @app.get("/queue")
+    async def legacy_queue(request: Request):
+        return legacy(request, "/search")
+
+    @app.post("/queue/download")
+    async def legacy_queue_download(request: Request):
+        return legacy(request, "/search/download")
+
+    @app.get("/settings")
+    async def legacy_settings(request: Request):
+        return legacy(request, "/system")
+
+    @app.get("/log")
+    async def legacy_log(request: Request):
+        return legacy(request, "/system/log")
 
     return app
 

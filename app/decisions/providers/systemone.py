@@ -64,10 +64,9 @@ class SystemOneProvider(HttpProvider):
             log.info("provider_call", provider=self.name, model=model, task=req.task_type, native=True)
             return out, 0.0, usage
         except httpx.HTTPStatusError:
-            # fall back to chat-completions style sampling
-            from app.decisions.providers.mistral import MistralChatProvider  # local import, same shape
+            # fall back to chat-completions style sampling on the same endpoint
+            from app.decisions.providers.chat import OpenAICompatProvider
 
             log.info("systemone fallback to chat completions", base_url=self.settings.systemone_base_url)
-            delegate = MistralChatProvider(self.settings)
-            delegate.client = self.client
+            delegate = OpenAICompatProvider(self.settings, client=self.client)
             return await delegate.decide(req, model=model, reasoning=reasoning, samples=samples)

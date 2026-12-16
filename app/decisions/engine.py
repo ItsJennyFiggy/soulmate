@@ -9,8 +9,8 @@ import structlog
 from app import db
 from app.decisions import sampling
 from app.decisions.providers.base import Provider, build_prompt
+from app.decisions.providers.chat import OpenAICompatProvider
 from app.decisions.providers.jev import JevProvider
-from app.decisions.providers.mistral import MistralChatProvider
 from app.decisions.providers.systemone import SystemOneProvider
 from app.decisions.schemas import (
     ABSTAIN,
@@ -35,10 +35,10 @@ class DecisionEngine:
         from app import mock as mockmod
 
         if mockmod.enabled():
-            self.providers = {"mistral_chat": mockmod.MockProvider()}
+            self.providers = {"chat": mockmod.MockProvider()}
         else:
             self.providers: dict[str, Provider] = {
-                "mistral_chat": MistralChatProvider(settings),
+                "chat": OpenAICompatProvider(settings),
                 "systemone": SystemOneProvider(settings),
                 "jev": JevProvider(settings),
             }
@@ -52,12 +52,19 @@ class DecisionEngine:
     def configured_providers(self) -> list[str]:
         return [name for name, p in self.providers.items() if p.configured()]
 
+    def active_provider(self) -> tuple[str, str]:
+        """First configured provider in rules fallback order + its model."""
+        for name in self.rules.provider_order():
+            if self.provider(name):
+                return name, self._model_for(name)
+        return "none", ""
+
     def budget_remaining(self) -> float:
         return self.rules.budget_usd_monthly - db.month_spend_usd(self.db_path)
 
     def _model_for(self, pname: str) -> str:
         return {
-            "mistral_chat": self.settings.mistral_model,
+            "chat": self.settings.chat_model or "",
             "systemone": self.settings.systemone_model or "",
             "jev": self.settings.jev_model,
         }.get(pname, "")
@@ -119,8 +126,8 @@ class DecisionEngine:
         attempts = [False, True] if policy.escalate else [False]
         for attempt, reasoning in enumerate(attempts):
             use_model = model
-            if reasoning and pname == "mistral_chat" and self.settings.mistral_model_strong:
-                use_model = self.settings.mistral_model_strong
+            if reasoning and pname == "chat" and self.settings.chat_model_strong:
+                use_model = self.settings.chat_model_strong
             ckey = cache_key_for(req, use_model, samples_n) + f"|r{int(reasoning)}"
             cached = db.get_decision_by_cache(self.db_path, ckey)
             if cached:

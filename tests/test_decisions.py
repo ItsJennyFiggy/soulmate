@@ -11,7 +11,7 @@ CHOICES = [Choice("a", "A"), Choice("b", "B")]
 
 def script_engine(engine, mock_provider, script):
     mock = mock_provider(script)
-    engine.providers = {"mistral_chat": mock}
+    engine.providers = {"chat": mock}
     return mock
 
 

@@ -100,3 +100,28 @@ async def test_enqueue_uses_per_user_path_with_filename_field(tmp_path):
     body = route.calls[0].request.content
     assert b'"filename": "a\\\\b.flac"' in body or b'"filename":"a\\\\b.flac"' in body
     await client.close()
+
+
+@respx.mock
+async def test_ping_hits_application_endpoint(tmp_path):
+    route = respx.get("http://slskd.test/api/v0/application").mock(
+        return_value=httpx.Response(200, json={"version": "0.22.0"}))
+    s = Settings(data_dir=tmp_path, slskd_base_url="http://slskd.test", slskd_api_key="k")
+    client = SlskdClient(s)
+    out = await client.ping()
+    assert out["connected"] is True
+    assert out["version"] == "0.22.0"
+    assert isinstance(out["latency_ms"], int)
+    assert route.called
+    await client.close()
+
+
+@respx.mock
+async def test_ping_reports_unreachable_slskd(tmp_path):
+    respx.get("http://slskd.test/api/v0/application").mock(return_value=httpx.Response(503))
+    s = Settings(data_dir=tmp_path, slskd_base_url="http://slskd.test", slskd_api_key="k")
+    client = SlskdClient(s)
+    out = await client.ping()
+    assert out["connected"] is False
+    assert "error" in out
+    await client.close()

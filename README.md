@@ -15,7 +15,10 @@ free-text action.
 ## Architecture
 
 ```
-slskd API ──► Queue (search / enqueue downloads)
+slskd API ──► Search (rank candidates / enqueue downloads)
+                │
+                ▼
+        jobs table (planning → searching → decided → downloading)
                 │
                 ▼
 /data/slskd/complete ──► Intake ──► Staging ──► Pipeline stages ──► Plan (dry-run preview)
@@ -27,17 +30,23 @@ slskd API ──► Queue (search / enqueue downloads)
                       sampling, cache, budget)
                               │
                               ▼
-                         Importer ──► Library (/data/media/music, hardlinks)
+                         Importer ──► Library (/data/media/music, move by default)
                               │
                               ▼
                     Audit log (SQLite events + JSON stdout logs)
 ```
 
-### Pipeline states
+### Jobs and states
+
+One `jobs` table drives the whole flow. A natural-language request starts at
+`planning -> searching -> decided -> downloading` and joins the file pipeline at
+`discovered`; a manual slskd grab enters at `discovered` (or is tracked as
+`manual`). Then:
 
 `discovered -> staged -> planned -> needs_review -> approved -> imported`
-(with `quarantined` / `failed` exits). Every item keeps its full trace in the
-UI and in the `events` table.
+(with `quarantined` / `failed` exits). The job row is updated in place when a
+download lands; there is no join-by-filename. Every job keeps its full trace in
+the UI and in the `events` table.
 
 ### DecisionEngine
 
@@ -58,7 +67,7 @@ Providers (all optional except one):
 
 | Provider | Class | Config |
 |---|---|---|
-| `mistral_chat` | chat model via Mistral API (e.g. `deepseek-v4-1-flash-1017`) | `SOULMATE_MISTRAL_API_KEY` |
+| `chat` | any OpenAI-compatible `/chat/completions` endpoint (Mistral + DeepSeek by default, Google AI Studio, local) | `SOULMATE_CHAT_API_KEY` (+ `SOULMATE_CHAT_BASE_URL` / `SOULMATE_CHAT_MODEL`) |
 | `systemone` | any `/v1/systemone` endpoint, local or remote (Kev, Lev, LM Studio, Ollama, ...) | `SOULMATE_SYSTEMONE_BASE_URL` + `SOULMATE_SYSTEMONE_MODEL` |
 | `jev` | hosted TypeSafe Jev | `SOULMATE_JEV_API_KEY` |
 
@@ -78,10 +87,14 @@ API endpoint you point at.
 
 ## Observability
 
-- **UI Log page** (`/log`): filterable event stream (level / stage / item /
-  text), each row expandable to full JSON — prompts included when
+- **UI Event Log** (`/system/log`): filterable event stream (level / stage /
+  job / text), each row expandable to full JSON — prompts included when
   `SOULMATE_DEBUG=true` (otherwise only hashes are stored).
-- **Per-item trace** (`/items/{id}`): the full lifecycle of one item.
+- **Live tail** (`/api/events?after_id=N`): cheap JSON polling for the log view.
+- **Status bar** (`/api/status`): dry-run flag, slskd connectivity
+  (`/api/v0/application` ping), budget ledger spend vs cap, active
+  provider + model, debug flag, version.
+- **Per-job trace** (`/jobs/{id}`): the full lifecycle of one job.
 - **Structured JSON logs on stdout** (visible via `docker logs` / Dozzle):
   one line per event with item id, stage, decision id, latency, cost.
 - **Decision ledger**: every LLM call is a row in the `decisions` table with
@@ -122,15 +135,19 @@ uv run soulmate run --all    # build dry-run plans for staged items
 
 All behavior policy lives in `config/rules.yaml` (see
 `config/rules.example.yaml`): routing rules and destination directory
-templates (game soundtracks vs anime vs artist/album), romanization policy,
-lyrics provider, per-task decision thresholds/sampling, provider fallback
-order, and the monthly budget.
+templates (game soundtracks vs anime vs artist/album), `import_mode`
+(`move` | `hardlink` | `copy`, default `move`), romanization policy, lyrics
+provider, per-task decision thresholds/sampling, provider fallback order, and
+the monthly budget.
+
+Human overrides in the review queue are recorded in `decision_overrides` and
+exportable as a JSONL eval set from `/api/eval/export`.
 
 ## Roadmap
 
 - [x] deterministic pipeline + dry-run plans
 - [x] DecisionEngine with sampling-based confidence, cache, budget
-- [x] mistral_chat / systemone / jev providers
+- [x] chat (OpenAI-compatible) / systemone / jev providers
 - [x] slskd search + download queue with album-first preference, quality/trust
       ranking and a `rank_search` decision
 - [ ] natural-language "want" flow: `plan_queries` → multi-query search

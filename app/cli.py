@@ -17,10 +17,10 @@ def main(argv: list[str] | None = None) -> int:
 
     run = sub.add_parser("run", help="build dry-run plans")
     run.add_argument("--all", action="store_true")
-    run.add_argument("--item-id", type=int, default=None)
+    run.add_argument("--job-id", "--item-id", dest="job_id", type=int, default=None)
 
     imp = sub.add_parser("import", help="apply an approved plan (respects SOULMATE_DRY_RUN)")
-    imp.add_argument("--item-id", type=int, required=True)
+    imp.add_argument("--job-id", "--item-id", dest="job_id", type=int, required=True)
 
     args = parser.parse_args(argv)
 
@@ -47,20 +47,20 @@ def main(argv: list[str] | None = None) -> int:
         from app.pipeline import intake
 
         new = intake.scan_source(settings, settings.db_path)
-        print(f"registered {len(new)} new item(s): {new}")
+        print(f"registered {len(new)} new job(s): {new}")
         return 0
 
     if args.cmd == "run":
         from app.pipeline import runner
 
         async def go():
-            if args.item_id:
-                item = db.get_item(settings.db_path, args.item_id)
-                plans = [await runner.run_item(settings, rules, engine, settings.db_path, item)]
+            if args.job_id:
+                job = db.get_job(settings.db_path, args.job_id)
+                plans = [await runner.run_item(settings, rules, engine, settings.db_path, job)]
             else:
                 plans = await runner.run_all(settings, rules, engine, settings.db_path)
             for p in plans:
-                print(json.dumps({"item_id": p["item_id"], "destination": p["destination_dir"],
+                print(json.dumps({"job_id": p["item_id"], "destination": p["destination_dir"],
                                   "files": len(p["files"]), "needs_review": p["needs_review"]}, indent=2))
 
         asyncio.run(go())
@@ -69,9 +69,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "import":
         from app.pipeline.importer import apply_plan, load_plan
 
-        item = db.get_item(settings.db_path, args.item_id)
-        plan = load_plan(item)
-        result = apply_plan(settings, rules, settings.db_path, item, plan)
+        job = db.get_job(settings.db_path, args.job_id)
+        plan = load_plan(job)
+        result = apply_plan(settings, rules, settings.db_path, job, plan)
         print(json.dumps(result, indent=2))
         return 0
 

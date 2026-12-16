@@ -17,7 +17,7 @@ def wire_engine(engine, mock_provider):
         "classify": [[RawSample("artist_album", None, 0.95, "regular album")]],
         "pick_release": [[RawSample("mbid-1", None, 0.9, "catalog match")]],
     })
-    engine.providers = {"mistral_chat": mock}
+    engine.providers = {"chat": mock}
     return mock
 
 
@@ -25,7 +25,7 @@ async def test_scan_and_plan_dry_run(settings, rules, dbp, engine, mock_provider
     wire_engine(engine, mock_provider)
     new = intake.scan_source(settings, dbp)
     assert len(new) == 1
-    item = db.get_item(dbp, new[0])
+    item = db.get_job(dbp, new[0])
     assert item["state"] == "discovered"
     assert item["hints_json"]  # parsed hints
     hints = json.loads(item["hints_json"])
@@ -41,14 +41,15 @@ async def test_scan_and_plan_dry_run(settings, rules, dbp, engine, mock_provider
     assert plan["destination_rel"].startswith("Test Artist/")
     # dry-run: nothing written to the library
     assert list(Path(settings.library_dir).rglob("*.wav")) == []
-    item = db.get_item(dbp, item["id"])
+    item = db.get_job(dbp, item["id"])
     assert item["state"] == "planned"
 
 
 async def test_import_hardlinks_files(settings, rules, dbp, engine, mock_provider, album_dir):
     wire_engine(engine, mock_provider)
+    rules.import_mode = "hardlink"
     (item_id,) = intake.scan_source(settings, dbp)
-    item = db.get_item(dbp, item_id)
+    item = db.get_job(dbp, item_id)
     plan = await runner.run_item(settings, rules, engine, dbp, item)
 
     settings.dry_run = False
@@ -62,13 +63,13 @@ async def test_import_hardlinks_files(settings, rules, dbp, engine, mock_provide
     for s in srcs:
         matches = [p for p in imported if p.name == s.name]
         assert matches and os.stat(matches[0]).st_ino == os.stat(s).st_ino
-    assert db.get_item(dbp, item_id)["state"] == "imported"
+    assert db.get_job(dbp, item_id)["state"] == "imported"
 
 
 async def test_dry_run_import_writes_nothing(settings, rules, dbp, engine, mock_provider, album_dir):
     wire_engine(engine, mock_provider)
     (item_id,) = intake.scan_source(settings, dbp)
-    item = db.get_item(dbp, item_id)
+    item = db.get_job(dbp, item_id)
     plan = await runner.run_item(settings, rules, engine, dbp, item)
     result = apply_plan(settings, rules, dbp, item, plan)
     assert result["dry_run"] is True
@@ -78,9 +79,9 @@ async def test_dry_run_import_writes_nothing(settings, rules, dbp, engine, mock_
 async def test_classify_override_wins(settings, rules, dbp, engine, mock_provider, album_dir):
     wire_engine(engine, mock_provider)
     (item_id,) = intake.scan_source(settings, dbp)
-    item = db.get_item(dbp, item_id)
-    db.update_item(dbp, item_id, overrides_json=json.dumps({"classify": "game_other"}))
-    item = db.get_item(dbp, item_id)
+    item = db.get_job(dbp, item_id)
+    db.update_job(dbp, item_id, overrides_json=json.dumps({"classify": "game_other"}))
+    item = db.get_job(dbp, item_id)
     plan = await runner.run_item(settings, rules, engine, dbp, item)
     assert plan["rule"] == "game_other"
     assert plan["destination_rel"].startswith("Game OSTs - Non-Nintendo/")
@@ -97,9 +98,9 @@ async def test_entity_extraction_for_non_artist_rules(settings, rules, dbp, engi
         "name_entity": [[RawSample(None, {"entity": "BLACK TORCH", "entity_en": None}, 0.95, "series name")]],
         "pick_release": [[RawSample("mbid-1", None, 0.9, "catalog match")]],
     })
-    engine.providers = {"mistral_chat": mock}
+    engine.providers = {"chat": mock}
     (item_id,) = intake.scan_source(settings, dbp)
-    item = db.get_item(dbp, item_id)
+    item = db.get_job(dbp, item_id)
     plan = await runner.run_item(settings, rules, engine, dbp, item)
     assert plan["rule"] == "anime"
     assert plan["destination_rel"].startswith("Anime/BLACK TORCH")

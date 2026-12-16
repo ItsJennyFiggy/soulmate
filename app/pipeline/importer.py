@@ -10,6 +10,22 @@ from app.events import audit
 from app.pipeline.state import safe_join, write_tags
 
 
+def _place(src: Path, dst: Path, mode: str) -> str:
+    """Put a file at dst. Returns the transfer actually used."""
+    if mode == "hardlink":
+        try:
+            os.link(src, dst)  # same filesystem: instant, no copy
+            return "hardlink"
+        except OSError:
+            shutil.copy2(src, dst)  # cross-device: hardlinks cannot cross mounts
+            return "copy"
+    if mode == "copy":
+        shutil.copy2(src, dst)
+        return "copy"
+    shutil.move(str(src), str(dst))  # default: slskd shares the library dir
+    return "move"
+
+
 def apply_plan(settings, rules, db_path: Path, item: dict, plan: dict) -> dict:
     """Apply an approved plan. In dry-run mode only a preview is logged."""
     item_id = item["id"]
@@ -24,8 +40,10 @@ def apply_plan(settings, rules, db_path: Path, item: dict, plan: dict) -> dict:
         audit(db_path, "import", "dry_run_preview", item_id=item_id, level="warning",
               destination=plan["destination_dir"], files=len(plan["files"]),
               note="SOULMATE_DRY_RUN=true: nothing written")
-        return {"dry_run": True, "destination": plan["destination_dir"], "files": len(plan["files"])}
+        return {"dry_run": True, "mode": getattr(rules, "import_mode", "move"),
+                "destination": plan["destination_dir"], "files": len(plan["files"])}
 
+    mode = getattr(rules, "import_mode", "move")
     written = []
     for entry in plan["files"]:
         src = Path(entry["src"])
@@ -42,10 +60,7 @@ def apply_plan(settings, rules, db_path: Path, item: dict, plan: dict) -> dict:
             audit(db_path, "import", "conflict_quarantined", item_id=item_id, level="warning",
                   src=str(src), quarantined_to=str(qdst), conflicting=str(dst))
             continue
-        try:
-            os.link(src, dst)  # same filesystem: instant, no copy
-        except OSError:
-            shutil.copy2(src, dst)
+        _place(src, dst, mode)
         written.append(str(dst))
         # tags: keep existing + romanized overrides
         tags = dict(entry.get("tags") or {})
@@ -56,7 +71,7 @@ def apply_plan(settings, rules, db_path: Path, item: dict, plan: dict) -> dict:
             if rom.get("romanized_artist"):
                 tags["artist"] = rom["romanized_artist"]
         write_tags(dst, {k: v for k, v in tags.items() if k in ("title", "artist", "album", "albumartist", "date", "tracknumber", "catalognum")})
-        audit(db_path, "import", "file_imported", item_id=item_id, src=str(src), dst=str(dst))
+        audit(db_path, "import", "file_imported", item_id=item_id, src=str(src), dst=str(dst), mode=mode)
 
     # lyrics sidecars: <track basename>.lrc next to the imported audio file
     for src_str, lmeta in (plan.get("lyrics") or {}).items():
@@ -68,10 +83,11 @@ def apply_plan(settings, rules, db_path: Path, item: dict, plan: dict) -> dict:
             audit(db_path, "import", "lyrics_written", item_id=item_id, path=str(lrc_path),
                   source=lmeta.get("source"))
 
-    db.update_item(db_path, item_id, state="imported")
+    db.update_job(db_path, item_id, state="imported")
     audit(db_path, "import", "item_imported", item_id=item_id, files=len(written),
           destination=plan["destination_dir"])
-    return {"dry_run": False, "destination": plan["destination_dir"], "files": len(written)}
+    return {"dry_run": False, "mode": mode, "destination": plan["destination_dir"],
+            "files": len(written)}
 
 
 def load_plan(item: dict) -> dict:

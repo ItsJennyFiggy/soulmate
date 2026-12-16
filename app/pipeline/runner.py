@@ -37,13 +37,8 @@ ENTITY_SCHEMA = {
 }
 
 
-def _dir_fields(item: dict, meta: dict, romanized: dict, cls: dict, entity: dict | None) -> dict:
-    hints = json.loads(item.get("hints_json") or "{}")
-    tags = next(iter(meta.get("tags_by_file", {}).values()), {})
-    release = meta.get("release") or {}
-    rom = romanized.get("romanized") or {}
-    base = _clean_name(item["name"])
-    ent = (entity or {}).get("entity") or ""
+def _fields(name: str, hints: dict, tags: dict, release: dict, rom: dict, ent: str) -> dict:
+    base = _clean_name(name)
     return {
         "artist": sanitize_component(rom.get("romanized_artist") or tags.get("albumartist") or tags.get("artist") or release.get("artist") or "Unknown Artist"),
         "album": sanitize_component(rom.get("romanized_album") or tags.get("album") or release.get("title") or base),
@@ -56,11 +51,46 @@ def _dir_fields(item: dict, meta: dict, romanized: dict, cls: dict, entity: dict
     }
 
 
+def _dir_fields(item: dict, meta: dict, romanized: dict, cls: dict, entity: dict | None) -> dict:
+    hints = json.loads(item.get("hints_json") or "{}")
+    tags = next(iter(meta.get("tags_by_file", {}).values()), {})
+    release = meta.get("release") or {}
+    rom = romanized.get("romanized") or {}
+    return _fields(item["name"], hints, tags, release, rom, (entity or {}).get("entity") or "")
+
+
+def dir_fields_from_plan(job: dict, plan: dict | None, release: dict | None = None) -> dict:
+    """Same fields as the pipeline used, reconstructed from a stored plan so
+    destinations can be rendered without re-running metadata/romanization."""
+    plan = plan or {}
+    hints = json.loads(job.get("hints_json") or "{}")
+    tags = next((f.get("tags") or {} for f in plan.get("files") or [] if f.get("tags")), {})
+    rel = release if release is not None else ((plan.get("metadata") or {}).get("release") or {})
+    entity = (plan.get("entity") or {}).get("entity") or ""
+    return _fields(job["name"], hints, tags, rel or {}, plan.get("romanized") or {}, entity)
+
+
 def _render_dir(template: str, fields: dict) -> str:
     out = template
     for k, v in fields.items():
         out = out.replace("{" + k + "}", str(v))
     return out.strip("/")
+
+
+def render_rule_destination(
+    rules, job: dict, plan: dict | None, rule_id: str, release: dict | None = None
+) -> str | None:
+    """Render the absolute destination for `rule_id` with the job's own fields
+    (used by the review payload so every choice shows where it would land)."""
+    template = next((r.dir for r in rules.routing if r.id == rule_id), None)
+    if not template:
+        return None
+    try:
+        rel = _render_dir(template, dir_fields_from_plan(job, plan, release=release))
+        return str(safe_join(Path(rules.library_root), rel))
+    except (ValueError, KeyError, TypeError):
+        return None
+
 
 
 async def run_item(settings, rules, engine: DecisionEngine, db_path: Path, item: dict) -> dict:
@@ -135,19 +165,19 @@ async def run_item(settings, rules, engine: DecisionEngine, db_path: Path, item:
             "needs_review": needs_review,
         }
         state = "needs_review" if needs_review else "planned"
-        db.update_item(db_path, item_id, state=state, plan_json=json.dumps(plan, default=str))
+        db.update_job(db_path, item_id, state=state, plan_json=json.dumps(plan, default=str))
         audit(db_path, "pipeline", "plan_built", item_id=item_id, state=state,
               destination=plan["destination_dir"], files=len(files), dry_run=settings.dry_run)
         return plan
     except Exception as exc:
-        db.update_item(db_path, item_id, state="failed", error=repr(exc))
+        db.update_job(db_path, item_id, state="failed", error=repr(exc))
         audit(db_path, "pipeline", "run_failed", item_id=item_id, level="error", error=repr(exc))
         raise
 
 
 async def run_all(settings, rules, engine: DecisionEngine, db_path: Path) -> list[dict]:
     plans = []
-    for item in db.list_items(db_path):
+    for item in db.list_jobs(db_path):
         if item["state"] in ("discovered", "staged", "failed"):
             try:
                 plans.append(await run_item(settings, rules, engine, db_path, item))

@@ -13,8 +13,9 @@ Set `SOULMATE_MOCK=1`:
 - `DecisionEngine` swaps in a scripted `MockProvider` (deterministic answers,
   zero cost) — including a scripted ABSTAIN case so the review queue is visible
 - `scripts/seed_mock.py` populates the DB with jobs in every state
-  (`imported`, `planned`, `needs_review`, `failed`, `discovered`), decisions with
-  distributions/costs, events, and an enqueue with trust history
+  (`imported`, `planned`, `needs_review`, `failed`, `discovered`, plus the
+  acquisition stages `planning`/`searching`/`downloading` and a `manual` grab),
+  decisions with distributions/costs, events, and an enqueue with trust history
 
 ## Run a demo instance
 
@@ -33,5 +34,5 @@ SOULMATE_MOCK=1 SOULMATE_DATA_DIR=./data-mock uv run soulmate serve
 
 ## Unit/integration tests
 
-`uv run python -m pytest` — 23 tests, no network (external clients are monkeypatched
+`uv run python -m pytest` — 54 tests, no network (external clients are monkeypatched
 in `tests/conftest.py`; add `tests/test_mock.py` coverage for mock mode itself).

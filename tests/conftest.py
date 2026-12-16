@@ -17,7 +17,7 @@ REPO = Path(__file__).resolve().parent.parent
 class MockProvider(Provider):
     """Scripted provider: each decide() call shifts one list of RawSamples."""
 
-    name = "mistral_chat"
+    name = "chat"
 
     def __init__(self, script: dict[str, list[list[RawSample]]]):
         self.script = script
