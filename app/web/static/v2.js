@@ -47,6 +47,7 @@
       const pct = cap > 0 ? Math.min(100, (spend / cap) * 100) : 0;
       document.querySelectorAll("[data-status-meter]").forEach((el) => {
         el.setAttribute("aria-valuenow", pct.toFixed(1));
+        el.dataset.spent = spend > 0 ? "true" : "false";
         el.title = `Monthly LLM budget: ${pct.toFixed(1)}% of $${cap.toFixed(2)} used`;
         const fill = el.querySelector("[data-status-meter-fill]");
         if (fill) fill.style.width = `${pct}%`;

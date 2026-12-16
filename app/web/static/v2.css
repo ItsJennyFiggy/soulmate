@@ -253,6 +253,7 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
   border-radius: 999px;
   background: var(--cyan);
 }
+.status-meter[data-spent="true"] > span { min-width: 2px; }
 
 .badge-mode { height: 18px; font-size: 10px; letter-spacing: .05em; }
 
@@ -960,7 +961,7 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
    a 4-column divided grid, as the Stitch job-detail summary bar (D-7) */
 .kv-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   border: 1px solid var(--hairline);
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -1488,21 +1489,17 @@ a.decision-name:hover { color: var(--cyan); }
 .runtime-key { font-size: 9.5px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--disabled); }
 .runtime-val {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
   font: 11.5px/1.3 var(--font-mono);
   color: var(--text);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
-.runtime-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--disabled); flex: none; }
+.runtime-dot { width: 5px; height: 5px; margin-top: 5px; border-radius: 50%; background: var(--disabled); flex: none; }
 .runtime-sub {
   font: 10px/1.35 var(--font-mono);
   color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 .runtime-cell[data-tone="ok"] .runtime-dot { background: var(--emerald); }
 .runtime-cell[data-tone="ok"] .runtime-val { color: var(--emerald); }
@@ -2018,10 +2015,6 @@ a.decision-name:hover { color: var(--cyan); }
   .system-meta { flex-basis: 100%; margin-left: 0; white-space: normal; }
   .subtab { height: 36px; }
   .runtime-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* half-width cells: wrap the value + sub-line instead of clipping them */
-  .runtime-val, .runtime-sub { white-space: normal; overflow-wrap: anywhere; }
-  .runtime-val { align-items: flex-start; }
-  .runtime-dot { margin-top: 5px; }
   .grid-2 { grid-template-columns: minmax(0, 1fr); }
   .provider-row { padding: 8px 10px; }
   .provider-model { flex: 1 1 auto; }
