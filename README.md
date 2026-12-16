@@ -95,10 +95,18 @@ docker compose up -d --build
 # open http://localhost:8091
 ```
 
-To run alongside slskd in an existing compose stack, copy the `soulmate` service
-from `docker-compose.yml` into that stack, join the network that contains slskd,
-and set `SOULMATE_SLSKD_BASE_URL=http://slskd:5030`. Create a dedicated readwrite
-API key in slskd and put it in `SOULMATE_SLSKD_API_KEY`.
+To run alongside slskd in an existing compose stack, either:
+
+- **local build (fast iteration)**: copy the `soulmate` service from
+  `docker-compose.yml` into that stack with `build: context: <path to this
+  repo on the docker host>`, join the network that contains slskd, and set
+  `SOULMATE_SLSKD_BASE_URL=http://slskd:5030`, or
+- **registry image (stable)**: tag a release (`v*`) — the `release-ghcr.yml`
+  workflow builds and pushes `ghcr.io/<owner>/soulmate:<tag>` and `:latest` —
+  then use `image: ghcr.io/<owner>/soulmate:latest` with no build context.
+
+Either way, create a dedicated readwrite API key in slskd (scoped by CIDR to
+your docker networks) and put it in `SOULMATE_SLSKD_API_KEY`.
 
 Local development:
 
