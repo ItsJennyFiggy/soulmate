@@ -658,6 +658,11 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .tr:hover { background: #181C24; }
 
 .jobs-table { --cols: minmax(0, 1fr) 116px 104px 132px; }
+/* the row menu pops out of the table, so the rounded container no longer clips
+   its children; the head and the last row keep their own corners */
+.jobs-table { overflow: visible; }
+.jobs-table > .table-head { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.jobs-table > .tr:last-child { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
 .job-row { padding-right: 34px; }
 .cell { min-width: 0; }
 .job-main { display: flex; flex-direction: column; gap: 1px; padding: 4px 0; }
@@ -713,8 +718,76 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .pipeline-step[data-tone="bad"] .pipeline-label { color: var(--rose); }
 .pipeline-step[data-tone="muted"] { opacity: .55; }
 
-.actions { display: flex; justify-content: flex-end; gap: 6px; position: relative; z-index: 1; }
+.actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; position: relative; z-index: 1; }
 .actions form, .detail-actions form { display: flex; margin: 0; }
+
+/* Row-level "⋯" menu: quiet trigger, destructive item behind one deliberate
+   click. The panel is the only place a job can be deleted from the list. */
+.row-menu { position: relative; display: flex; }
+/* the row holding an open menu paints above the rows below it */
+.jobs-table .tr:has(.row-menu[open]) { z-index: 3; }
+.row-menu > summary {
+  list-style: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--disabled);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+.row-menu > summary::-webkit-details-marker { display: none; }
+.row-menu > summary:hover,
+.row-menu[open] > summary { color: var(--text); border-color: var(--hairline); background: var(--recessed); }
+.row-menu form { display: block; margin: 0; }
+.row-menu-body {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  width: 236px;
+  padding: 8px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--panel-high);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+}
+.row-menu-note { margin-bottom: 6px; color: var(--muted); font-size: 10.5px; line-height: 1.45; }
+.row-menu-item {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid rgba(244, 63, 94, .35);
+  border-radius: var(--radius-sm);
+  background: rgba(244, 63, 94, .07);
+  color: var(--rose);
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.row-menu-item:hover { background: rgba(244, 63, 94, .15); }
+
+/* Job-detail delete: a quiet outline trigger with an inline confirm panel. */
+.detail-delete { position: relative; }
+.detail-delete > summary { list-style: none; cursor: pointer; }
+.detail-delete > summary::-webkit-details-marker { display: none; }
+.detail-delete-body {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  width: 262px;
+  padding: 10px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--panel-high);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+}
+.detail-delete-body p { margin-bottom: 8px; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.detail-delete-body .btn { width: 100%; justify-content: center; }
 .row-chevron {
   position: absolute;
   right: 12px;
@@ -1829,6 +1902,10 @@ a.decision-name:hover { color: var(--cyan); }
   .detail-meta { order: 2; }
   .detail-actions { order: 3; margin-left: 0; flex-basis: 100%; }
   .detail-actions .btn { flex: 1 1 auto; }
+  /* delete stays quiet next to the primary CTA; its confirm opens full width */
+  .detail-delete { flex: 0 0 auto; }
+  .detail-delete-body { position: static; width: 100%; margin-top: 6px; }
+  .detail-delete[open] { flex-basis: 100%; }
   .pipeline-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 10px; }
   .pipeline-arrow { display: none; }
   .pipeline-card { align-items: flex-start; gap: 4px; }

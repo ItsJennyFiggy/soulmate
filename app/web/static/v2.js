@@ -78,11 +78,27 @@
     button.addEventListener("click", loadStatus);
   });
 
-  // Redirect feedback from real routes (?scanned=, ?ok=, ?error=).
+  // Redirect feedback from real routes (?scanned=, ?ok=, ?error=, ?deleted=).
   const query = new URLSearchParams(window.location.search);
   if (query.has("scanned")) toast(`${query.get("scanned")} new job(s) discovered`);
   if (query.get("ok")) toast("Download enqueued.");
+  if (query.get("deleted")) toast(`Job #${query.get("deleted")} deleted — files were kept.`);
   if (query.get("error")) toast(query.get("error"));
+
+  // Destructive menus (row ⋯ and the job-detail delete): one open at a time,
+  // and an outside click closes them instead of leaving a live Delete button.
+  const menus = [...document.querySelectorAll("details[data-row-menu]")];
+  menus.forEach((menu) => {
+    menu.addEventListener("toggle", () => {
+      if (!menu.open) return;
+      menus.forEach((other) => { if (other !== menu) other.open = false; });
+    });
+  });
+  document.addEventListener("click", (event) => {
+    menus.forEach((menu) => {
+      if (menu.open && !menu.contains(event.target)) menu.open = false;
+    });
+  });
 
   // Collapsible job-detail sections: open on desktop, respect the mobile default.
   function syncSections() {

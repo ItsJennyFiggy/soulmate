@@ -50,6 +50,17 @@
       <button class="btn btn-primary" type="submit">{{ "Preview Import" if settings.dry_run else "Import" }}</button>
     </form>
     {% endif %}
+    {# destructive and quiet: never a primary CTA, always two steps (open, then
+       delete) and the copy says the files are kept #}
+    <details class="detail-delete" data-row-menu>
+      <summary class="btn btn-outline" data-tone="bad" title="Delete this job">Delete job</summary>
+      <div class="detail-delete-body">
+        <p>Removes job #{{ job.id }}, its decisions, overrides and events. Files already in staging or quarantine are kept.</p>
+        <form method="post" action="/jobs/{{ job.id }}/delete">
+          <button class="btn btn-danger" type="submit">Delete job #{{ job.id }}</button>
+        </form>
+      </div>
+    </details>
   </div>
 </header>
 

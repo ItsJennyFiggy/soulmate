@@ -39,6 +39,18 @@
       <button class="btn btn-sm btn-outline" data-tone="bad" type="submit">Retry</button>
     </form>
     {% endif %}
+    {# destructive row action lives behind a ⋯ menu: opening it is the first
+       deliberate step, "Delete job" the second; files stay on disk #}
+    <details class="row-menu" data-row-menu>
+      <summary class="row-menu-btn" title="More actions for job #{{ job.id }}"
+               aria-label="More actions for job #{{ job.id }}">⋯</summary>
+      <div class="row-menu-body">
+        <p class="row-menu-note">Removes job #{{ job.id }} and its decisions, overrides and events. Files already on disk are kept.</p>
+        <form method="post" action="/jobs/{{ job.id }}/delete">
+          <button class="row-menu-item" type="submit">Delete job</button>
+        </form>
+      </div>
+    </details>
   </div>
   <span class="row-chevron" aria-hidden="true">›</span>
 </div>

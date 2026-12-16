@@ -245,6 +245,24 @@ def create_app() -> FastAPI:
             await runner.run_item(settings, rules, engine, settings.db_path, job)
         return RedirectResponse(f"/jobs/{job_id}", status_code=303)
 
+    @app.post("/jobs/{job_id}/delete")
+    async def delete_job(job_id: int):
+        """Destructive: drop the job and its decision/history rows.
+
+        A plain form post (no DELETE verb needed for HTML) behind a two-step
+        confirm in the UI. Files already on disk are kept — staging, quarantine
+        and the library are never touched here.
+        """
+        job = db.get_job(settings.db_path, job_id)
+        if not job:
+            raise HTTPException(status_code=404, detail="job not found")
+        counts = db.delete_job(settings.db_path, job_id)
+        # written after the cascade, with no item_id: the job no longer exists,
+        # but the deletion itself stays auditable
+        audit(settings.db_path, "jobs", "job_deleted", item_id=None,
+              job=job_id, name=job["name"], **counts)
+        return RedirectResponse(f"/?deleted={job_id}", status_code=303)
+
     @app.post("/jobs/{job_id}/import")
     async def import_job(job_id: int):
         job = db.get_job(settings.db_path, job_id)

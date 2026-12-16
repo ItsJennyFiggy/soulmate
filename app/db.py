@@ -208,6 +208,33 @@ def update_job(db_path: Path, job_id: int, **fields: Any) -> None:
         conn.execute(f"UPDATE jobs SET {cols} WHERE id=?", (*fields.values(), job_id))
 
 
+def delete_job(db_path: Path, job_id: int) -> dict[str, int]:
+    """Remove one job and everything that points at it, in one transaction.
+
+    Deletes its decisions, decision_overrides, events and enqueue rows first,
+    then the job. Files on disk are deliberately untouched: staging, quarantine
+    and the library keep whatever already landed there (the UI says so).
+
+    Returns the per-table row counts; an empty dict means the job did not exist.
+    """
+    with _write_lock, connect(db_path) as conn:
+        row = conn.execute("SELECT id FROM jobs WHERE id=?", (job_id,)).fetchone()
+        if not row:
+            return {}
+        counts: dict[str, int] = {}
+        for table, column in (
+            ("decision_overrides", "job_id"),
+            ("decisions", "item_id"),
+            ("events", "item_id"),
+            ("enqueues", "job_id"),
+        ):
+            cur = conn.execute(f"DELETE FROM {table} WHERE {column}=?", (job_id,))
+            counts[table] = cur.rowcount if cur.rowcount > 0 else 0
+        conn.execute("DELETE FROM jobs WHERE id=?", (job_id,))
+        # `with connect(...)` commits here; any exception rolls the whole set back
+        return counts
+
+
 # --- decisions ---------------------------------------------------------------
 
 def get_decision(db_path: Path, decision_id: int) -> dict | None:
