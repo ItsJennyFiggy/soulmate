@@ -77,12 +77,13 @@ class SlskdClient:
         }
 
     async def enqueue_downloads(self, username: str, files: list[dict]) -> dict:
-        """files: normalized [{name, size}] — only unlocked files should be passed."""
-        payload = [{"name": f["name"], "size": f.get("size", 0)} for f in files]
-        resp = await self.client.post(
-            "/transfers/downloads",
-            json=[{"username": username, "files": payload}],
-        )
+        """files: normalized [{name, size}] — only unlocked files should be passed.
+
+        slskd enqueues per user: POST /api/v0/transfers/downloads/{username}
+        with body [{"filename": ..., "size": ...}].
+        """
+        payload = [{"filename": f["name"], "size": f.get("size", 0)} for f in files]
+        resp = await self.client.post(f"/transfers/downloads/{username}", json=payload)
         resp.raise_for_status()
         return resp.json() if resp.content else {}
 

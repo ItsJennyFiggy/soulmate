@@ -1,6 +1,10 @@
 from __future__ import annotations
 
-from app.slskd import _norm_response, rank_results
+import httpx
+import respx
+
+from app.settings import Settings
+from app.slskd import SlskdClient, _norm_response, rank_results
 
 
 def _resp(files, locked=(), free=True, queue=0):
@@ -43,3 +47,17 @@ def test_rank_prefers_unlocked_lossless_with_free_slot():
     ranked = rank_results([_norm_response(r) for r in (locked_flac, good_mp3, good_flac)])
     assert ranked[0]["username"] == "flacuser"   # lossless + complete folder first
     assert ranked[-1]["username"] == "lockeduser"  # fully locked folder last
+
+
+@respx.mock
+async def test_enqueue_uses_per_user_path_with_filename_field(tmp_path):
+    route = respx.post("http://slskd.test/api/v0/transfers/downloads/someuser").mock(
+        return_value=httpx.Response(201, json={"enqueued": [{"id": "x"}]})
+    )
+    s = Settings(data_dir=tmp_path, slskd_base_url="http://slskd.test", slskd_api_key="k")
+    client = SlskdClient(s)
+    out = await client.enqueue_downloads("someuser", [{"name": "a\\b.flac", "size": 10}])
+    assert out == {"enqueued": [{"id": "x"}]}
+    body = route.calls[0].request.content
+    assert b'"filename": "a\\\\b.flac"' in body or b'"filename":"a\\\\b.flac"' in body
+    await client.close()

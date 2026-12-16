@@ -166,7 +166,7 @@ def create_app() -> FastAPI:
                         "locked_file_count": resp.get("locked_file_count", 0),
                         "files": files,
                         "audio_count": len(audio),
-                        "files_json": json.dumps([{"name": f["name"], "size": f.get("size", 0)} for f in audio]),
+                        "files_json": json.dumps([{"filename": f["name"], "size": f.get("size", 0)} for f in audio]),
                     })
                 ranked = rank_results(flat)
                 # decision-driven pick among the top candidates (album-first,
