@@ -7,11 +7,25 @@
 </form>
 {% if results and results.error %}<p class="err">{{ results.error }}</p>{% endif %}
 {% if results and results.responses %}
+{% if results.decision %}
+<p class="muted">rank_search decision: choice <b>{{ results.decision.choice }}</b>
+(conf {{ results.decision.confidence }}, {{ results.decision.status }}
+{% if results.decision.provider != 'none' %}via {{ results.decision.provider }}/{{ results.decision.model }}{% endif %})
+— falls back to deterministic rank 0 when not auto</p>
+{% set best = results.responses[results.chosen] %}
+{% if best.audio_count %}
+<form method="post" action="/queue/download">
+  <input type="hidden" name="username" value="{{ best.username }}">
+  <input type="hidden" name="files" value='{{ best.files_json }}'>
+  <button class="warn">Download best match: {{ best.username }} ({{ best.audio_count }} files)</button>
+</form>
+{% endif %}
+{% endif %}
 <table>
 <tr><th>user</th><th>free slot</th><th>queue</th><th>files</th><th>action</th></tr>
 {% for r in results.responses %}
-<tr>
-  <td>{{ r.username }}</td>
+<tr {% if loop.index0 == results.chosen %}style="background:#123"{% endif %}>
+  <td>{{ r.username }}{% if loop.index0 == results.chosen %} <span class="ok">(chosen)</span>{% endif %}</td>
   <td>{% if r.free_upload_slot %}<span class="ok">yes</span>{% else %}no{% endif %}</td>
   <td>{{ r.queue_length }}{% if r.locked_file_count %} <span class="warn" title="folder locked">(locked: {{ r.locked_file_count }})</span>{% endif %}</td>
   <td>

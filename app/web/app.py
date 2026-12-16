@@ -10,6 +10,7 @@ from fastapi.templating import Jinja2Templates
 
 from app import db
 from app.decisions.engine import DecisionEngine
+from app.decisions.schemas import Choice
 from app.logging_setup import configure_logging
 from app.rules import load_rules
 from app.settings import get_settings
@@ -167,7 +168,32 @@ def create_app() -> FastAPI:
                         "audio_count": len(audio),
                         "files_json": json.dumps([{"name": f["name"], "size": f.get("size", 0)} for f in audio]),
                     })
-                results = {"q": q, "responses": rank_results(flat)}
+                ranked = rank_results(flat)
+                # decision-driven pick among the top candidates (album-first,
+                # locked-folder aware); falls back to deterministic rank 0
+                chosen, dec = 0, None
+                top = ranked[:8]
+                if top:
+                    def summary(i, r):
+                        folders = sorted({f["name"].split("\\\\")[-2] for f in r["files"] if "\\\\" in f["name"]})
+                        return {
+                            "username": r["username"], "audio_files": r["audio_count"],
+                            "locked_files": r["locked_file_count"], "free_slot": r["free_upload_slot"],
+                            "folders": folders[:5],
+                        }
+                    choices = [Choice(f"r{i}", f"{r['username']}: {r['audio_count']} audio, "
+                                                f"{r['locked_file_count']} locked", {"index": i})
+                               for i, r in enumerate(top)]
+                    res = await engine.decide(
+                        "rank_search", choices,
+                        {"query": q, "album_preferred": True,
+                         "candidates": [summary(i, r) for i, r in enumerate(top)]},
+                    )
+                    if res.status == "auto" and res.choice.startswith("r"):
+                        chosen = int(res.choice[1:])
+                    dec = {"choice": res.choice, "confidence": round(res.confidence, 3),
+                           "status": res.status, "provider": res.provider, "model": res.model}
+                results = {"q": q, "responses": ranked, "chosen": chosen, "decision": dec}
             except Exception as exc:
                 results = {"q": q, "error": repr(exc)}
         return templates.TemplateResponse(request, "queue.html", ctx(results=results, page="queue"))
