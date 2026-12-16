@@ -254,3 +254,24 @@ async def test_lyrics_none_override_clears_the_card(client: AsyncClient, dbp):
     remaining = (await client.get("/api/review")).json()["pending"]
     assert all(c["decision_id"] != decision_id for c in remaining)
 
+
+
+def test_legacy_release_labels_rebuilt_from_payload(tmp_path):
+    from app import db
+    from app.review import pending_decisions
+    from app.rules import load_rules
+
+    dbp = tmp_path / "t.db"
+    db.init_db(dbp)
+    rules = load_rules("config/rules.example.yaml")
+    db.insert_decision(dbp, {
+        "cache_key": "legacy-1", "task_type": "pick_release", "item_id": None,
+        "choices": [{"id": "mbid-a", "label": "fly away / way out (None, None, None, None)",
+                     "payload": {"title": "fly away / way out", "date": None, "country": None}}],
+        "context": {}, "result": {"choice": "mbid-a", "status": "review", "samples": []},
+        "distribution": {"mbid-a": 0.6, "ABSTAIN": 0.4}, "provider": "chat", "model": "m",
+        "choice": "mbid-a", "confidence": 0.6, "status": "review", "cached": False,
+        "cost_usd": 0.0, "latency_ms": 1, "prompt_sha256": "x",
+    })
+    rows = pending_decisions(rules, dbp)
+    assert rows and "None" not in rows[0]["choices"][0]["label"]

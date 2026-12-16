@@ -93,10 +93,20 @@ def pending_decisions(rules, db_path: Path, limit: int = 200, settings=None) -> 
         plan = load_plan(job) if job else {}
         reason = _reason(d, result)
         is_lyrics = d["task_type"] == "lyrics_match"
+        def _label(c: dict) -> str:
+            # legacy rows stored "(None, None, ...)" labels — rebuild from payload
+            if d["task_type"] == "pick_release" and "None" in str(c.get("label") or ""):
+                from app.pipeline.metadata import release_label
+
+                payload = c.get("payload") or {}
+                if payload.get("title"):
+                    return release_label(payload)
+            return c.get("label") or c.get("id")
+
         choices = [
             {
                 "id": c.get("id"),
-                "label": c.get("label") or c.get("id"),
+                "label": _label(c),
                 "payload": c.get("payload") or {},
                 "probability": round(float(distribution.get(c.get("id"), 0.0)), 3),
                 "destination": destination_for_choice(rules, job, plan, d["task_type"], c),
