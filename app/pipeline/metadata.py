@@ -2,37 +2,17 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from app import labels as ui_labels
 from app.decisions.engine import DecisionEngine
 from app.decisions.schemas import ABSTAIN, APPLIED_STATUSES, Choice
 from app.events import audit
 from app.musicbrainz import MusicBrainzClient
 from app.pipeline.state import iter_audio_files, read_tags
 
-# Fields rendered after the release title, in this order, and only when set.
-_RELEASE_LABEL_FIELDS = ("date", "country", "label", "barcode")
-
-
-def release_label(candidate: dict) -> str:
-    """Human label for one MusicBrainz release candidate.
-
-    Only fields that actually exist are rendered, so a sparse release reads
-    "Vida (2007-04-25)" or just "Vida" — never "(None, None, None, None)".
-    """
-    title = str(candidate.get("title") or "Unknown release").strip()
-    extra = [str(candidate[f]).strip() for f in _RELEASE_LABEL_FIELDS if candidate.get(f)]
-    return f"{title} ({' · '.join(extra)})" if extra else title
-
-
-def release_choice_labels(candidates: list[dict]) -> list[str]:
-    """One label per candidate; identical labels get a disambiguating hint."""
-    labels = [release_label(c) for c in candidates]
-    duplicates = {label for label in labels if labels.count(label) > 1}
-    for i, candidate in enumerate(candidates):
-        if labels[i] not in duplicates:
-            continue
-        hint = str(candidate.get("id") or "").strip()[:8] or f"edition {i + 1}"
-        labels[i] = f"{labels[i]} · {hint}"
-    return labels
+# Release labels live in app/labels.py so the pipeline, the review cards and the
+# job-detail decision rows render the same text.
+release_label = ui_labels.release_label
+release_choice_labels = ui_labels.release_choice_labels
 
 
 async def resolve_metadata(

@@ -53,7 +53,9 @@ async def test_v2_routes_render(client: AsyncClient):
 
     review = await client.get("/review")
     assert "Unsure — sent to review" in review.text
-    assert "ABSTAIN" not in review.text
+    # ABSTAIN is never selectable (spec §4C) — it only appears as the reason label
+    assert 'value="ABSTAIN"' not in review.text
+    assert "Model ABSTAIN" in review.text
     assert 'name="choice"' in review.text
     assert "Apply &amp; Re-plan" in review.text
 
@@ -127,10 +129,13 @@ async def test_job_detail_pipeline_uses_full_words_and_durations(client: AsyncCl
     assert "3:17" in html  # tags length_s 197 -> m:ss in the file table
 
 
-async def test_event_log_json_is_pretty_printed_and_visible(client: AsyncClient):
+async def test_event_log_json_is_pretty_printed_and_collapsed(client: AsyncClient):
     html = (await client.get("/system/log")).text
     assert "<pre class=\"json log-json mono\" data-json>" in html
-    assert "data-json-toggle" in html
+    # nested inside the clickable row and collapsed by default (spec §4E)
+    assert "data-log-row" in html
+    assert 'aria-expanded="false"' in html
+    assert '<div class="log-json-wrap"' in html and " hidden>" in html
     # pretty-printed: newline + two-space indent, not one long JSON line
     assert '\n  &#34;' in html or '\n  "' in html
 

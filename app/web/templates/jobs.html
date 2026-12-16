@@ -1,17 +1,25 @@
 {% extends "_v2_base.html" %}
 {% block title %}Jobs{% endblock %}
 
+{% from "_v2_macros.html" import icon %}
 {% block content %}
 <div class="intake-wrap">
   <div class="intake">
     <form class="intake-main" method="post" action="/jobs">
       <label class="sr-only" for="new-job-prompt">Describe the release you want</label>
       <input class="input intake-input" id="new-job-prompt" name="prompt" type="text" required
-             placeholder="Track or album title, artist if you know it" autocomplete="off">
-      <button class="btn btn-primary" type="submit">+ New Job</button>
+             placeholder="e.g. the new Vaundy single, FLAC if you can" autocomplete="off">
+      <button class="btn btn-primary intake-submit" type="submit" aria-label="New job">
+        <span class="intake-icon" aria-hidden="true">{{ icon("plus", "icon-14") }}</span>
+        <span class="intake-text">+ New Job</span>
+      </button>
     </form>
     <form class="intake-scan" method="post" action="/scan">
-      <button class="btn btn-outline" type="submit" title="Scan the configured slskd complete dir">Scan Complete Dir</button>
+      <button class="btn btn-outline intake-submit" type="submit" aria-label="Scan the complete dir"
+              title="Scan the configured slskd complete dir">
+        <span class="intake-icon" aria-hidden="true">{{ icon("scan", "icon-14") }}</span>
+        <span class="intake-text">Scan Complete Dir</span>
+      </button>
     </form>
   </div>
 </div>

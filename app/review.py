@@ -93,30 +93,36 @@ def pending_decisions(rules, db_path: Path, limit: int = 200, settings=None) -> 
         plan = load_plan(job) if job else {}
         reason = _reason(d, result)
         is_lyrics = d["task_type"] == "lyrics_match"
-        def _label(c: dict) -> str:
-            # legacy rows stored "(None, None, ...)" labels — rebuild from payload
-            if d["task_type"] == "pick_release" and "None" in str(c.get("label") or ""):
-                from app.pipeline.metadata import release_label
-
-                payload = c.get("payload") or {}
-                if payload.get("title"):
-                    return release_label(payload)
-            return c.get("label") or c.get("id")
 
         choices = [
             {
                 "id": c.get("id"),
-                "label": _label(c),
+                # pick_release labels are rebuilt from the payload below
+                "label": c.get("label") or c.get("id"),
                 "payload": c.get("payload") or {},
                 "probability": round(float(distribution.get(c.get("id"), 0.0)), 3),
                 "destination": destination_for_choice(rules, job, plan, d["task_type"], c),
                 # lyrics candidates are only verifiable against their own text
                 "snippet": lyric_snippet((c.get("payload") or {}).get("syncedLyrics")) if is_lyrics else "",
                 "duration_s": (c.get("payload") or {}).get("duration") if is_lyrics else None,
+                "hint": "",
             }
             for c in choices_raw
             if c.get("id") != ABSTAIN
         ]
+        if d["task_type"] == "pick_release":
+            # Two MusicBrainz releases can share a title and render to the same
+            # destination (spec §4C): identical labels get an MBID/edition hint.
+            payloads = [c["payload"] for c in choices]
+            plain = [labels.release_label(p) if p.get("title") else c["label"]
+                     for p, c in zip(payloads, choices)]
+            duplicated = {label for label in plain if plain.count(label) > 1}
+            for i, choice in enumerate(choices):
+                choice["label"] = plain[i]
+                if plain[i] not in duplicated:
+                    continue
+                mbid = str(payloads[i].get("id") or "").strip()
+                choice["hint"] = f"MBID {mbid[:8]}" if mbid else f"edition {i + 1}"
         context = _loads(d.get("context_json"), {})
         out.append({
             "decision_id": d["id"],

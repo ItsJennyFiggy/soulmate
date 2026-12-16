@@ -139,7 +139,9 @@ def seed(db_path: Path) -> None:
             "prompt_sha256": "abc123",
         })
 
-    dec("pick_release", j1, "mock-mbid-1", 1.0, "auto", {"mock-mbid-1": 1.0, "ABSTAIN": 0.0})
+    dec("pick_release", j1, "mock-mbid-1", 1.0, "auto", {"mock-mbid-1": 1.0, "ABSTAIN": 0.0},
+        choices=[{"id": "mock-mbid-1", "label": "Vida (2007-04-25)",
+                  "payload": {"id": "mock-mbid-1", "title": "Vida", "date": "2007-04-25"}}])
     dec("classify", j2, "game_nintendo", 0.8, "auto",
         {"game_nintendo": 0.8, "game_other": 0.2, "ABSTAIN": 0.0})
     dec("name_entity", j2, "GENERATED", 0.8, "auto", {"generated": 0.8},

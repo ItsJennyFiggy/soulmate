@@ -1,5 +1,5 @@
 {% extends "_v2_base.html" %}
-{% from "_v2_macros.html" import badge, bar, json_drawer, pipeline_strip, play_button, state_label, state_tone %}
+{% from "_v2_macros.html" import badge, bar, json_drawer, pipeline_strip, play_button, state_label, state_tone with context %}
 {% block title %}{{ job.name | truncate(40) }}{% endblock %}
 
 {% set hints = job.hints or {} %}
@@ -13,6 +13,8 @@
 {% set files = plan.get("files") or [] %}
 {% set pick = (decisions | selectattr("id", "equalto", job.pick_decision_id) | list | first) if job.pick_decision_id else None %}
 {% set lyric_count = files | selectattr("has_lyrics") | list | length %}
+{# §1 only exists for want jobs, so the remaining sections renumber themselves #}
+{% set section_base = 1 if job.prompt else 0 %}
 {% set facts = [] %}
 {% for value in [hints.get("catalog"), hints.get("year"), hints.get("format"), job.source_path.rsplit("/", 1)[-1]] %}
   {% if value %}{% set _ = facts.append(value) %}{% endif %}
@@ -43,6 +45,10 @@
 
 {{ pipeline_strip(job.state) }}
 
+{# §1 ACQUISITION only exists when a prompt was recorded: a manual grab has no
+   prompt, no query plan and no Source selection, so the section is omitted
+   entirely (spec §4B) instead of showing three empty states. #}
+{% if job.prompt %}
 <details class="section" data-open-desktop>
   <summary class="section-summary">
     <span class="section-kicker mono">01</span>
@@ -97,10 +103,11 @@
     {% endif %}
   </div>
 </details>
+{% endif %}
 
 <details class="section" data-open-desktop data-mobile-open open>
   <summary class="section-summary">
-    <span class="section-kicker mono">02</span>
+    <span class="section-kicker mono">{{ "%02d" | format(section_base + 1) }}</span>
     <span class="section-title">Enrich &amp; Import Plan</span>
     <span class="section-hint mono">{{ rules.import_mode }}</span>
     <span class="chev" aria-hidden="true">›</span>
@@ -199,7 +206,7 @@
 
 <details class="section" data-open-desktop data-mobile-open open>
   <summary class="section-summary">
-    <span class="section-kicker mono">03</span>
+    <span class="section-kicker mono">{{ "%02d" | format(section_base + 2) }}</span>
     <span class="section-title">Decisions &amp; Events</span>
     <span class="section-hint mono">{{ decisions | length }} decision{{ "" if decisions | length == 1 else "s" }} · {{ events | length }} event{{ "" if events | length == 1 else "s" }}</span>
     <span class="chev" aria-hidden="true">›</span>
@@ -224,7 +231,7 @@
           <summary class="decision-summary">
             <span class="badge" data-tone="{{ 'warn' if d.status == 'review' else 'info' }}">{{ d.status }}</span>
             <span class="decision-task">{{ d.task_label }}</span>
-            <span class="decision-choice mono">{{ "Unsure" if (d.choice or "") | upper == "ABSTAIN" else d.choice }}</span>
+            <span class="decision-choice">{{ d.choice_label or ("Unsure" if (d.choice or "") | upper == "ABSTAIN" else d.choice) }}</span>
             <span class="decision-conf mono">{{ (d.confidence * 100) | round | int }}%</span>
             <span class="decision-model mono">{{ d.provider }}/{{ d.model }}</span>
             <span class="decision-cost mono">${{ "%.4f" | format(d.cost_usd or 0) }}</span>
@@ -233,6 +240,7 @@
             <span class="chev" aria-hidden="true">›</span>
           </summary>
           <div class="decision-body">
+            {% if d.rationale %}<p class="rationale">{{ d.rationale }}</p>{% endif %}
             <div class="dist">
               {% for c in d.choices %}
               {% set cid = c.id if c is mapping else c %}

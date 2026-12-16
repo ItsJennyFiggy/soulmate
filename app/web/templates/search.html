@@ -9,6 +9,25 @@
     <h1 class="page-title">Search</h1>
     <p class="page-sub">Ad-hoc slskd search · deterministic rank, then the AI pick</p>
   </div>
+</div>
+
+<form class="search-form" method="get" action="/search" role="search">
+  <label class="sr-only" for="search-q">Search query</label>
+  <input class="input search-input" id="search-q" name="q" type="search" value="{{ q }}"
+         placeholder="Artist, album, folder…" autocomplete="off" spellcheck="false">
+  <button class="btn btn-primary" type="submit">Search</button>
+</form>
+
+{# Control strip: the two ranking toggles on the left, the Track as Job escape
+   hatch on the right (spec §4D, Stitch puts it under the input). #}
+<div class="search-controls">
+  <label class="toggle" title="Preference forwarded to ranking">
+    <input type="checkbox" checked> Prefer Full Album
+  </label>
+  <label class="toggle" title="Hide non-FLAC candidates">
+    <input type="checkbox" data-search-flac-only> FLAC Only
+  </label>
+  <span class="status-spacer" aria-hidden="true"></span>
   {% if q %}
   <form method="post" action="/jobs" class="track-job-form" title="Track this search as a job (want flow)">
     <input type="hidden" name="prompt" value="{{ q }}">
@@ -18,19 +37,6 @@
   <button class="btn btn-sm btn-outline" type="button" disabled title="Run a search first">Track as Job →</button>
   {% endif %}
 </div>
-
-<form class="search-form" method="get" action="/search" role="search">
-  <label class="sr-only" for="search-q">Search query</label>
-  <input class="input search-input" id="search-q" name="q" type="search" value="{{ q }}"
-         placeholder="Artist, album, folder…" autocomplete="off" spellcheck="false">
-  <button class="btn btn-primary" type="submit">Search</button>
-  <label class="toggle" title="Preference forwarded to ranking">
-    <input type="checkbox" checked> Prefer Full Album
-  </label>
-  <label class="toggle" title="Hide non-FLAC candidates">
-    <input type="checkbox" data-search-flac-only> FLAC Only
-  </label>
-</form>
 
 {% if results and results.error %}
 <div class="notice" data-tone="bad">Search failed: {{ results.error }}</div>
@@ -44,13 +50,16 @@
 {% if results and results.responses %}
 <div class="search-status">
   <span class="mono muted">
-    {{ results.responses | length }} peers ·
+    {{ results.total }} peers matched ·
     {{ results.responses | sum(attribute="audio_count") }} files ·
+    {% if results.elapsed_s is defined %}{{ results.elapsed_s }}s · {% endif %}
     {{ "mock mode · deterministic" if settings.mock else "live slskd" }}
+    {% if results.total > results.responses | length %}· showing {{ results.responses | length }} of {{ results.total }} by rank{% endif %}
   </span>
   <span class="status-spacer" aria-hidden="true"></span>
   {% if results.decision %}
   {{ badge(results.decision.task_label ~ " · " ~ (results.decision.confidence * 100) | round | int ~ "%", "info") }}
+  {% if results.picked %}<span class="mono muted">#{{ results.chosen + 1 }} {{ results.picked }}</span>{% endif %}
   <span class="mono muted">{{ results.decision.provider }}/{{ results.decision.model }}</span>
   {% endif %}
 </div>
