@@ -24,6 +24,10 @@ class MusicBrainzClient:
         self._last_call = 0.0
 
     async def _get(self, path: str, params: dict) -> dict:
+        from app import mock as mockmod
+
+        if mockmod.enabled() and path == "/release/":
+            return mockmod.MOCK_MB_RELEASE
         key = f"{path}?{params}"
         cached = db.cache_get(self.db_path, key)
         if cached is not None:

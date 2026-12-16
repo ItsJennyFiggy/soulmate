@@ -18,6 +18,10 @@ class LyricsClient:
 
     async def search(self, *, artist: str, track: str, album: str | None = None,
                      duration_s: float | None = None) -> list[dict]:
+        from app import mock as mockmod
+
+        if mockmod.enabled():
+            return [] if "akiko" in artist.lower() else mockmod.MOCK_LYRICS
         params = {"artist_name": artist, "track_name": track}
         if album:
             params["album_name"] = album

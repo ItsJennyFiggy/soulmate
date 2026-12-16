@@ -32,11 +32,16 @@ class DecisionEngine:
         self.settings = settings
         self.rules = rules
         self.db_path = db_path
-        self.providers: dict[str, Provider] = {
-            "mistral_chat": MistralChatProvider(settings),
-            "systemone": SystemOneProvider(settings),
-            "jev": JevProvider(settings),
-        }
+        from app import mock as mockmod
+
+        if mockmod.enabled():
+            self.providers = {"mistral_chat": mockmod.MockProvider()}
+        else:
+            self.providers: dict[str, Provider] = {
+                "mistral_chat": MistralChatProvider(settings),
+                "systemone": SystemOneProvider(settings),
+                "jev": JevProvider(settings),
+            }
 
     def provider(self, name: str) -> Provider | None:
         p = self.providers.get(name)

@@ -58,6 +58,10 @@ class SlskdClient:
         return bool(self.settings.slskd_api_key)
 
     async def search(self, text: str, poll_timeout_s: float = 45.0) -> dict:
+        from app import mock as mockmod
+
+        if mockmod.enabled():
+            return mockmod.slskd_search(text)
         resp = await self.client.post("/searches", json={"searchText": text})
         resp.raise_for_status()
         search_id = resp.json()["id"]
@@ -83,12 +87,22 @@ class SlskdClient:
         slskd enqueues per user: POST /api/v0/transfers/downloads/{username}
         with body [{"filename": ..., "size": ...}].
         """
+        from app import mock as mockmod
+
+        if mockmod.enabled():
+            return {"enqueued": [{"id": "mock-" + username, "username": username,
+                                 "direction": "Download",
+                                 "filename": (files[0].get("name") or files[0].get("filename")) if files else ""}]}
         payload = [{"filename": f.get("name") or f.get("filename"), "size": f.get("size", 0)} for f in files]
         resp = await self.client.post(f"/transfers/downloads/{username}", json=payload)
         resp.raise_for_status()
         return resp.json() if resp.content else {}
 
     async def list_downloads(self) -> list[dict]:
+        from app import mock as mockmod
+
+        if mockmod.enabled():
+            return mockmod.slskd_downloads()
         resp = await self.client.get("/transfers/downloads")
         resp.raise_for_status()
         return resp.json()

@@ -19,6 +19,7 @@ class Settings(BaseSettings):
 
     # behaviour
     dry_run: bool = True
+    mock: bool = False  # SOULMATE_MOCK=1: canned slskd/MB/lyrics/LLM, no network
     log_level: str = "INFO"
     debug: bool = False
     port: int = 8091
@@ -59,4 +60,7 @@ class Settings(BaseSettings):
 def get_settings() -> Settings:
     s = Settings()
     s.ensure_dirs()
+    from app import mock as mockmod
+
+    mockmod.set_enabled(s.mock)
     return s
