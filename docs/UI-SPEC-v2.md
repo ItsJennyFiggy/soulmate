@@ -36,7 +36,8 @@
 - Nouns for metadata/badges; verbs for buttons (`Review (2)`, `Preview Import`, `Retry`,
   `Apply & Re-plan`, `Scan Complete Dir`).
 - Human labels for decision types (raw snake_case only inside expandable JSON):
-  `rank_search`→Search pick, `pick_download`→Source selection, `pick_release`→Metadata match,
+  `rank_search`→Search pick, `pick_download`→Source selection, `plan_queries`→Query planning,
+  `pick_release`→Metadata match,
   `classify`→Folder rule, `name_entity`→Folder name, `romanize`→Romanization, `lyrics_match`→Lyrics match.
 - "Event Log" (not "Trace"). Import wording follows configured `import_mode` (Move/Hardlink/Copy).
 
