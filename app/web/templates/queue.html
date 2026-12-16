@@ -17,15 +17,17 @@
 <form method="post" action="/queue/download">
   <input type="hidden" name="username" value="{{ best.username }}">
   <input type="hidden" name="files" value='{{ best.files_json }}'>
+  <input type="hidden" name="q" value="{{ results.q }}">
   <button class="warn">Download best match: {{ best.username }} ({{ best.audio_count }} files)</button>
 </form>
 {% endif %}
 {% endif %}
 <table>
-<tr><th>user</th><th>free slot</th><th>queue</th><th>files</th><th>action</th></tr>
+<tr><th>user</th><th>trust</th><th>free slot</th><th>queue</th><th>files</th><th>action</th></tr>
 {% for r in results.responses %}
 <tr {% if loop.index0 == results.chosen %}style="background:#123"{% endif %}>
   <td>{{ r.username }}{% if loop.index0 == results.chosen %} <span class="ok">(chosen)</span>{% endif %}</td>
+  <td>{% if results.trust and results.trust.get(r.username) %}<span class="ok">{{ results.trust.get(r.username) }}</span>{% else %}<span class="muted">-</span>{% endif %}</td>
   <td>{% if r.free_upload_slot %}<span class="ok">yes</span>{% else %}no{% endif %}</td>
   <td>{{ r.queue_length }}{% if r.locked_file_count %} <span class="warn" title="folder locked">(locked: {{ r.locked_file_count }})</span>{% endif %}</td>
   <td>
@@ -38,6 +40,7 @@
     <form method="post" action="/queue/download">
       <input type="hidden" name="username" value="{{ r.username }}">
       <input type="hidden" name="files" value='{{ r.files_json }}'>
+      <input type="hidden" name="q" value="{{ results.q }}">
       <button>Download folder ({{ r.audio_count }} files)</button>
     </form>
     {% endif %}

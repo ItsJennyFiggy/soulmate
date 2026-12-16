@@ -30,9 +30,13 @@ class Rules:
     lyrics: dict
     decisions: dict
     providers: dict
+    search: dict
     budget_usd_monthly: float
     path_allowlist: list[str]
     raw: dict = field(default_factory=dict)
+
+    def search_cfg(self) -> dict:
+        return dict(self.raw.get("search", {}))
 
     def routing_choices(self) -> list[dict]:
         return [{"id": r.id, "label": f"{r.id} -> {r.dir}"} for r in self.routing]
@@ -63,6 +67,7 @@ def load_rules(path: Path) -> Rules:
         lyrics=dict(data.get("lyrics", {})),
         decisions=dict(data.get("decisions", {})),
         providers=dict(data.get("providers", {})),
+        search=dict(data.get("search", {})),
         budget_usd_monthly=float(data.get("budget_usd_monthly", 25.0)),
         path_allowlist=[str(p) for p in data.get("path_allowlist", [])],
         raw=data,

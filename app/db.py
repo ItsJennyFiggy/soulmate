@@ -65,6 +65,16 @@ CREATE TABLE IF NOT EXISTS mb_cache (
     created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS enqueues (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts TEXT NOT NULL,
+    query TEXT,
+    username TEXT NOT NULL,
+    files_json TEXT NOT NULL DEFAULT '[]',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_enqueues_user ON enqueues(username);
+
 CREATE TABLE IF NOT EXISTS runs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     started_at TEXT NOT NULL,
@@ -246,6 +256,28 @@ def cache_put(db_path: Path, key: str, payload: Any) -> None:
             "INSERT OR REPLACE INTO mb_cache (key, payload_json, created_at) VALUES (?,?,?)",
             (key, _dump(payload), now_iso()),
         )
+
+
+# --- enqueues (download provenance -> user trust) ------------------------------
+
+def insert_enqueue(db_path: Path, query: str | None, username: str, files: list) -> int:
+    with _write_lock, connect(db_path) as conn:
+        cur = conn.execute(
+            "INSERT INTO enqueues (ts, query, username, files_json, created_at) VALUES (?,?,?,?,?)",
+            (now_iso(), query, username, _dump(files), now_iso()),
+        )
+        return cur.lastrowid
+
+
+def list_enqueues(db_path: Path, username: str | None = None) -> list[dict]:
+    q = "SELECT * FROM enqueues"
+    args: list = []
+    if username:
+        q += " WHERE username=?"
+        args.append(username)
+    q += " ORDER BY id DESC"
+    with connect(db_path) as conn:
+        return [dict(r) for r in conn.execute(q, args)]
 
 
 # --- runs ----------------------------------------------------------------------

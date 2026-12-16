@@ -17,6 +17,7 @@ from app.settings import get_settings
 from app.slskd import SlskdClient, rank_results
 from app.pipeline import intake, runner
 from app.pipeline.importer import apply_plan, load_plan
+from app.trust import user_trust
 
 TEMPLATES = Path(__file__).parent / "templates"
 STATIC = Path(__file__).parent / "static"
@@ -168,41 +169,81 @@ def create_app() -> FastAPI:
                         "audio_count": len(audio),
                         "files_json": json.dumps([{"filename": f["name"], "size": f.get("size", 0)} for f in audio]),
                     })
-                ranked = rank_results(flat)
-                # decision-driven pick among the top candidates (album-first,
-                # locked-folder aware); falls back to deterministic rank 0
+                scfg = rules.search_cfg()
+                trust = user_trust(settings.db_path, Path(settings.slskd_complete_dir))
+                ranked = rank_results(
+                    flat,
+                    weights=scfg.get("weights"),
+                    trust=trust,
+                    min_mp3_kbps=int(scfg.get("min_mp3_kbps", 320)),
+                )
+                # decision-driven pick among the top candidates; the LLM sees the
+                # same features the deterministic score uses plus user prefs
                 chosen, dec = 0, None
-                top = ranked[:8]
+                top = ranked[: int(scfg.get("top_n", 8))]
                 if top:
                     def summary(i, r):
-                        folders = sorted({f["name"].split("\\\\")[-2] for f in r["files"] if "\\\\" in f["name"]})
+                        folders = sorted({f["name"].split("\\")[-2] for f in r["files"] if "\\" in f["name"]})
+                        files = [
+                            {
+                                "name": f["name"].split("\\")[-1],
+                                "ext": f.get("extension"),
+                                "kbps": f.get("bitrate", 0),
+                                "size_mb": round(f.get("size", 0) / 1e6, 1),
+                                "locked": bool(f.get("locked")),
+                                "suspect_transcode": (
+                                    f.get("extension") == "flac"
+                                    and 0 < (f.get("bitrate") or 0) < int(scfg.get("suspect_flac_kbps", 500))
+                                ),
+                            }
+                            for f in r["files"]
+                            if f.get("extension", "").lstrip(".") in
+                            {"flac", "mp3", "ogg", "opus", "m4a", "wav", "wma", "aac"}
+                        ]
                         return {
-                            "username": r["username"], "audio_files": r["audio_count"],
-                            "locked_files": r["locked_file_count"], "free_slot": r["free_upload_slot"],
+                            "username": r["username"],
+                            "free_slot": r["free_upload_slot"],
+                            "upload_speed_kbps": r.get("upload_speed_kbps", 0),
+                            "queue_length": r["queue_length"],
+                            "locked_files": r["locked_file_count"],
+                            "trust": trust.get(r["username"]),
                             "folders": folders[:5],
+                            "files": files[:10],
                         }
                     choices = [Choice(f"r{i}", f"{r['username']}: {r['audio_count']} audio, "
                                                 f"{r['locked_file_count']} locked", {"index": i})
                                for i, r in enumerate(top)]
                     res = await engine.decide(
                         "rank_search", choices,
-                        {"query": q, "album_preferred": True,
-                         "candidates": [summary(i, r) for i, r in enumerate(top)]},
+                        {
+                            "query": q,
+                            "preferences": {
+                                "album_preferred": bool(scfg.get("album_preferred", True)),
+                                "prefer_lossless": bool(scfg.get("prefer_lossless", True)),
+                                "min_mp3_kbps": int(scfg.get("min_mp3_kbps", 320)),
+                                "suspect_flac_kbps_below": int(scfg.get("suspect_flac_kbps", 500)),
+                                "trusted_users": {u: t["score"] for u, t in trust.items() if t["score"] > 0},
+                            },
+                            "candidates": [summary(i, r) for i, r in enumerate(top)],
+                        },
                     )
                     if res.status == "auto" and res.choice.startswith("r"):
                         chosen = int(res.choice[1:])
                     dec = {"choice": res.choice, "confidence": round(res.confidence, 3),
                            "status": res.status, "provider": res.provider, "model": res.model}
-                results = {"q": q, "responses": ranked, "chosen": chosen, "decision": dec}
+                results = {"q": q, "responses": ranked, "chosen": chosen, "decision": dec,
+                           "trust": {u: t["score"] for u, t in trust.items()}}
             except Exception as exc:
                 results = {"q": q, "error": repr(exc)}
         return templates.TemplateResponse(request, "queue.html", ctx(results=results, page="queue"))
 
     @app.post("/queue/download")
-    async def queue_download(username: str = Form(...), files: str = Form(...)):
+    async def queue_download(request: Request, username: str = Form(...), files: str = Form(...),
+                             q: str = Form("")):
         file_list = json.loads(files)
         try:
             await slskd.enqueue_downloads(username, file_list)
+            db.insert_enqueue(settings.db_path, q or None, username, file_list)
             return RedirectResponse("/queue?ok=1", status_code=303)
         except Exception as exc:
             return RedirectResponse(f"/queue?error={exc}", status_code=303)

@@ -49,6 +49,45 @@ def test_rank_prefers_unlocked_lossless_with_free_slot():
     assert ranked[-1]["username"] == "lockeduser"  # fully locked folder last
 
 
+def test_rank_weights_trust_and_low_bitrate_mp3():
+    from app.slskd import rank_results
+
+    def resp(user, files, free=True):
+        r = _resp(files, free=free)
+        r["username"] = user
+        return _norm_response(r)
+
+    good_flac = resp("u1", [_file("a\\x.flac", size=80_000_000, length=200)])   # ~3200 kbps
+    low_mp3 = resp("u2", [_file("b\\y.mp3", size=1_000_000, length=200)])       # 40 kbps -> counts 0
+    trusted_mp3 = resp("u3", [_file("c\\z.mp3", size=8_000_000, length=200)])   # 320 kbps
+    ranked = rank_results(
+        [good_flac, low_mp3, trusted_mp3],
+        weights={"free_slot": 1, "unlocked": 1, "lossless": 2, "avg_kbps": 0.01,
+                 "trusted": 5, "queue_penalty": 0.01},
+        trust={"u3": {"score": 1.0}},
+        min_mp3_kbps=320,
+    )
+    # trusted 320kbps mp3 should beat untrusted low-bitrate mp3; flac still wins on lossless+kbps
+    assert ranked[0]["username"] == "u1"
+    assert ranked[1]["username"] == "u3"
+    assert ranked[2]["username"] == "u2"
+
+
+def test_user_trust_scores_completed_enqueues(settings, dbp, tmp_path):
+    from app import db
+    from app.trust import user_trust
+
+    complete = tmp_path / "complete"
+    (complete / "Album").mkdir(parents=True)
+    (complete / "Album" / "song.flac").write_bytes(b"x")
+    db.insert_enqueue(dbp, "q1", "gooduser", [{"filename": "a\\Album\\song.flac"}])
+    db.insert_enqueue(dbp, "q2", "baduser", [{"filename": "b\\Album\\never.flac"}])
+    trust = user_trust(dbp, complete)
+    assert trust["gooduser"]["score"] == 1.0
+    assert trust["baduser"]["score"] == 0.0
+    assert trust["gooduser"]["completed"] == 1
+
+
 @respx.mock
 async def test_enqueue_uses_per_user_path_with_filename_field(tmp_path):
     route = respx.post("http://slskd.test/api/v0/transfers/downloads/someuser").mock(

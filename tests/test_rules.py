@@ -16,7 +16,8 @@ def test_example_rules_load():
     assert "artist_album" in ids
     assert any("Nintendo" in r.dir for r in rules.routing)
     assert rules.task_policy("classify", 5).threshold == 0.8
-    assert rules.task_policy("rank_search", 5).escalate is False
+    assert rules.task_policy("rank_search", 5).escalate is True
+    assert rules.search_cfg()["min_mp3_kbps"] == 320
     assert rules.provider_order()[0] == "mistral_chat"
 
 

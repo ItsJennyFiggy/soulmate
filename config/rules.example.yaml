@@ -49,6 +49,22 @@ lyrics:
   sidecar_template: "{track_basename}.lrc"
   min_confidence: 0.6
 
+# Search/download ranking. Deterministic score first, then the rank_search
+# decision over the top_n candidates with all of this as context.
+search:
+  top_n: 8
+  album_preferred: true
+  prefer_lossless: true
+  min_mp3_kbps: 320          # below this, an mp3 is not worth taking
+  suspect_flac_kbps: 500     # a flac under ~500 kbps is likely an mp3 transcode
+  weights:                   # deterministic score weights
+    free_slot: 3
+    unlocked: 2
+    lossless: 2
+    avg_kbps: 0.002          # per kbps of usable audio
+    trusted: 2               # bonus if we have completed downloads from this user
+    queue_penalty: 0.01      # per queued request
+
 # Per-task decision policy. threshold = min top-probability to auto-accept.
 # escalate = retry once with the strong/reasoning model before review.
 decisions:
@@ -66,7 +82,7 @@ decisions:
       escalate: true
     rank_search:
       threshold: 0.6
-      escalate: false
+      escalate: true        # low-confidence picks get one reasoning pass
     lyrics_match:
       threshold: 0.75
       escalate: false
