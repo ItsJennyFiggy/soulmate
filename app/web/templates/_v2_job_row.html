@@ -3,13 +3,22 @@
   <div class="cell job-main" role="cell">
     {% set tracks = job_tracks(job) | int %}
     {% set dl = progress.get(job.id) if progress else None %}
+    {% set track_word = (tracks | string) ~ " track" ~ ("" if tracks == 1 else "s") %}
+    {# want jobs carry the prompt as their title, so the subtitle never repeats
+       it: origin + plan state instead (J-7 / NEW-2) #}
+    {% set parts = [] %}
+    {% if job.prompt %}
+      {% set _ = parts.append("want") %}
+      {% set _ = parts.append(track_word if tracks else "no plan yet") %}
+    {% else %}
+      {% set _ = parts.append(track_word if tracks else "no plan") %}
+      {% set _ = parts.append('from "' ~ (job.source_path.rsplit("/", 1)[-1] | truncate(40)) ~ '"') %}
+    {% endif %}
+    {% if job.hints.format %}{% set _ = parts.append(job.hints.format) %}{% endif %}
+    {% if job.hints.year %}{% set _ = parts.append(job.hints.year) %}{% endif %}
+    {% if dl %}{% set _ = parts.append("dl " ~ dl.completed ~ "/" ~ dl.files ~ " · " ~ ((dl.pct * 100) | round | int) ~ "%") %}{% endif %}
     <a class="job-title row-link" href="/jobs/{{ job.id }}">{{ job_title(job) | truncate(96) }}</a>
-    <span class="job-sub">
-      {% if tracks %}{{ tracks }} track{{ "" if tracks == 1 else "s" }} · {% else %}no plan · {% endif %}{% if job.prompt %}from "{{ job.prompt | truncate(44) }}"{% else %}from "{{ job.source_path.rsplit("/", 1)[-1] | truncate(40) }}"{% endif %}
-      {% if job.hints.format %} · {{ job.hints.format }}{% endif %}
-      {% if job.hints.year %} · {{ job.hints.year }}{% endif %}
-      {% if dl %} · dl {{ dl.completed }}/{{ dl.files }} · {{ (dl.pct * 100) | round | int }}%{% endif %}
-    </span>
+    <span class="job-sub">{{ parts | join(" · ") }}</span>
     {% if job.error %}<span class="job-error" title="{{ job.error }}">{{ job.error }}</span>{% endif %}
   </div>
   <div class="cell job-state" role="cell">

@@ -1,7 +1,7 @@
 {% from "_v2_macros.html" import icon %}
 {% set mock = settings.mock %}
 {% set slskd_state = "mock" if mock else ("configured" if settings.slskd_api_key else "unreachable") %}
-{% set slskd_label = "mock" if mock else ("checking" if settings.slskd_api_key else "unreachable") %}
+{% set slskd_label = "Mock" if mock else ("Checking" if settings.slskd_api_key else "Unreachable") %}
 {# Pinned bar (spec §2): slskd state, write mode, budget and the active model at
    every width. Below 900px the same four facts stay, in their compact form. #}
 <header class="statusbar">
@@ -11,22 +11,32 @@
       <span class="brand-word">Soulmate</span>
     </a>
     <span class="status-sep" aria-hidden="true"></span>
-    <div class="status-item" data-state="{{ slskd_state }}" data-status-slskd-item title="slskd connection">
-      <span class="dot" aria-hidden="true"></span>
-      <span class="status-name">slskd</span>
-      <span class="status-value" data-status-slskd>{{ slskd_label }}</span>
-    </div>
     <span class="status-spacer" aria-hidden="true"></span>
-    <span class="badge badge-mode" data-tone="{{ 'bad' if not settings.dry_run else 'warn' }}"
-          title="Write mode is configured by SOULMATE_DRY_RUN">
-      {{ "LIVE" if not settings.dry_run else "DRY RUN" }}
-    </span>
-    <div class="status-item budget" title="LLM budget ledger this month">
-      <span class="mono status-budget" data-status-spend>$—</span>
-      <span class="mono status-muted">/ $<span data-status-cap>{{ "%.2f"|format(rules.budget_usd_monthly) }}</span></span>
+    {# Telemetry cluster: one right-hand group (Stitch groups all four pills), so
+       the bar no longer spreads its contents across the whole window. #}
+    <div class="status-cluster" role="status" aria-label="System telemetry">
+      <div class="status-chip status-slskd" data-state="{{ slskd_state }}" data-status-slskd-item
+           title="slskd connection">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="status-chip-text">slskd:
+          <span class="status-value" data-status-slskd>{{ slskd_label }}</span></span>
+      </div>
+      <span class="badge badge-mode" data-tone="{{ 'bad' if not settings.dry_run else 'warn' }}"
+            title="Write mode is configured by SOULMATE_DRY_RUN">
+        {{ "LIVE" if not settings.dry_run else "DRY RUN" }}
+      </span>
+      <div class="status-item budget" title="LLM budget ledger this month">
+        <span class="mono status-budget" data-status-spend>$—</span>
+        <span class="mono status-muted">/ $<span data-status-cap>{{ "%.2f"|format(rules.budget_usd_monthly) }}</span></span>
+        <span class="status-meter" role="progressbar" aria-label="Monthly LLM budget used"
+              aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-status-meter
+              title="Monthly LLM budget">
+          <span data-status-meter-fill style="width: 0%"></span>
+        </span>
+      </div>
+      <span class="pill pill-model mono" title="{{ settings.chat_model or 'unconfigured' }}"
+            data-status-model>{{ settings.chat_model or "unconfigured" }}</span>
     </div>
-    <span class="pill pill-model mono" title="Active decision model"
-          data-status-model>{{ settings.chat_model or "unconfigured" }}</span>
     <button type="button" class="icon-btn status-refresh" data-status-refresh
             title="Refresh status" aria-label="Refresh status">
       {{ icon("refresh", "icon-14") }}

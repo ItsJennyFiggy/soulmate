@@ -7,8 +7,11 @@
   <div class="intake">
     <form class="intake-main" method="post" action="/jobs">
       <label class="sr-only" for="new-job-prompt">Describe the release you want</label>
-      <input class="input intake-input" id="new-job-prompt" name="prompt" type="text" required
-             placeholder="e.g. the new Vaundy single, FLAC if you can" autocomplete="off">
+      <div class="intake-field">
+        <span class="intake-lead" aria-hidden="true">{{ icon("terminal", "icon-14") }}</span>
+        <input class="input intake-input" id="new-job-prompt" name="prompt" type="text" required
+               placeholder="e.g. the new Vaundy single, FLAC if you can" autocomplete="off">
+      </div>
       <button class="btn btn-primary intake-submit" type="submit" aria-label="New job">
         <span class="intake-icon" aria-hidden="true">{{ icon("plus", "icon-14") }}</span>
         <span class="intake-text">+ New Job</span>
@@ -24,18 +27,12 @@
   </div>
 </div>
 
-<div class="page-head">
-  <div>
-    <h1 class="page-title">Jobs</h1>
-    <p class="page-sub">Release pipeline · request → download → enrich → import</p>
-  </div>
-  <div class="page-meta mono">{{ jobs | length }} job{{ "" if jobs | length == 1 else "s" }}</div>
-</div>
-
+{# no page heading block (spec §4A / Stitch): the filter bar starts the content #}
 <div class="filters" role="group" aria-label="Filter jobs by state">
   {% for bucket in buckets %}
   <button type="button" class="filter{{ ' is-active' if bucket.id == 'all' }}"
-          data-bucket-filter="{{ bucket.id }}" aria-pressed="{{ 'true' if bucket.id == 'all' else 'false' }}">
+          data-bucket="{{ bucket.id }}" data-bucket-filter="{{ bucket.id }}"
+          aria-pressed="{{ 'true' if bucket.id == 'all' else 'false' }}">
     {{ bucket.label }}<span class="filter-count">{{ counts.get(bucket.id, 0) }}</span>
   </button>
   {% endfor %}

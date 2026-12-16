@@ -199,10 +199,60 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .status-item[data-state="mock"] .dot { background: var(--cyan); }
 .status-item[data-state="configured"] .dot { background: var(--emerald); }
 .status-item[data-state="unreachable"] .dot { background: var(--rose); }
-.status-name { color: var(--disabled); }
 .status-value { color: var(--muted); }
 .status-budget { color: var(--text); font-size: 11px; }
 .status-muted { color: var(--disabled); font-size: 11px; }
+
+/* right-hand telemetry cluster: slskd chip, mode badge, budget, model — one
+   contained group instead of four items spread across the bar (Stitch) */
+.status-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: none;
+}
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--canvas);
+  color: var(--text);
+  font: 10.5px/1 var(--font-mono);
+  white-space: nowrap;
+  flex: none;
+}
+.status-chip .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--disabled);
+  flex: none;
+}
+.status-chip[data-state="mock"] .dot { background: var(--cyan); }
+.status-chip[data-state="configured"] .dot { background: var(--emerald); }
+.status-chip[data-state="unreachable"] .dot { background: var(--rose); }
+.status-chip-text { color: var(--muted); }
+.status-chip .status-value { color: var(--text); }
+
+/* 40x6px budget meter beside the amount (Stitch: same pill) */
+.status-meter {
+  display: inline-flex;
+  width: 40px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--panel-high);
+  overflow: hidden;
+  flex: none;
+}
+.status-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--cyan);
+}
 
 .badge-mode { height: 18px; font-size: 10px; letter-spacing: .05em; }
 
@@ -508,8 +558,23 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 }
 .intake-main { display: flex; gap: 8px; flex: 1 1 auto; min-width: 0; }
 .intake-scan { display: flex; }
+.intake-field { position: relative; display: flex; flex: 1 1 auto; min-width: 0; }
+.intake-field .intake-input { padding-left: 32px; }
+.intake-lead {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  color: var(--disabled);
+  pointer-events: none;
+}
 .intake-input { flex: 1 1 auto; height: 32px; }
+/* the field carries the leading icon; the icon-only buttons show theirs on
+   mobile (J-6 / Stitch: leading icon in the input) */
 .intake-icon { display: none; }
+.intake-scan .intake-icon { display: inline-flex; align-items: center; }
+.intake-submit { display: inline-flex; align-items: center; gap: 6px; }
 
 .filters {
   display: flex;
@@ -533,9 +598,15 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
   white-space: nowrap;
 }
 .filter:hover { color: var(--text); background: var(--panel); }
-.filter.is-active { color: var(--text); background: var(--panel); border-color: var(--hairline); }
+/* active chip sits on surface-container-high with the count in cyan; inactive
+   counts carry their bucket colour (spec §1 tokens, Stitch filter bar) */
+.filter.is-active { color: var(--text); background: var(--panel-high); border-color: var(--hairline); }
 .filter-count { color: var(--disabled); font-family: var(--font-mono); font-size: 10.5px; }
 .filter.is-active .filter-count { color: var(--muted); }
+.filters .filter.is-active .filter-count { color: var(--cyan); }
+.filters .filter:not(.is-active)[data-bucket="needs_review"] .filter-count { color: var(--amber); }
+.filters .filter:not(.is-active)[data-bucket="ready"] .filter-count { color: var(--emerald); }
+.filters .filter:not(.is-active)[data-bucket="failed"] .filter-count { color: var(--rose); }
 
 /* div tables */
 .table {
@@ -852,11 +923,11 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .file-src { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .file-dur { color: var(--disabled); font-size: 10px; flex: none; }
 
-/* audio preview: a 20px toggle + hidden <audio>, no native player chrome */
+/* audio preview: a 24px toggle + hidden <audio>, no native player chrome */
 .audio-preview { display: inline-flex; align-items: center; flex: none; }
 .play-btn {
   display: inline-grid; place-items: center;
-  width: 20px; height: 20px;
+  width: 24px; height: 24px;
   padding: 0;
   border: 1px solid var(--hairline);
   border-radius: 999px;
@@ -866,7 +937,7 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
   transition: color .12s ease, border-color .12s ease, background .12s ease;
 }
 .play-btn:hover { color: var(--cyan); border-color: rgba(56, 189, 248, .45); }
-.play-btn svg { width: 11px; height: 11px; }
+.play-btn svg { width: 12px; height: 12px; }
 .play-btn .pause-icon { display: none; }
 .play-btn.is-playing { color: var(--cyan); border-color: rgba(56, 189, 248, .45); background: rgba(56, 189, 248, .12); }
 .play-btn.is-playing .play-icon { display: none; }
@@ -1434,27 +1505,30 @@ a.decision-name:hover { color: var(--cyan); }
   body { font-size: 12.5px; }
   /* touch targets: 36-44px on a touch screen (spec §1) */
   .btn { height: 36px; }
-  .btn-sm { height: 32px; }
-  .filter { height: 34px; }
+  .btn-sm { height: 36px; }
+  .filter { height: 36px; }
   .input, .select, .toggle { height: 36px; }
-  .play-btn { width: 28px; height: 28px; }
-  .play-btn svg { width: 13px; height: 13px; }
+  .tab { height: 38px; }
+  .play-btn { width: 36px; height: 36px; }
+  .play-btn svg { width: 15px; height: 15px; }
   .statusbar-inner { gap: 7px; padding: 0 10px; }
   .brand-word { display: none; }
   .status-sep { display: none; }
-  /* compact telemetry: dot + state, mode badge, `$X.XX / $25.00`, model pill —
+  /* compact telemetry: slskd chip, mode badge, `$X.XX / $25.00`, model pill —
      all four stay visible at 390px (spec §2; Stitch mobile keeps the budget) */
-  .status-name { display: none; }
-  .status-item { gap: 4px; font-size: 10px; }
-  .status-budget, .status-muted { font-size: 10px; }
+  .status-cluster { gap: 4px; }
+  .status-chip { height: 18px; padding: 0 5px; gap: 4px; font-size: 9px; }
+  .status-item { gap: 4px; font-size: 9.5px; }
+  .status-budget, .status-muted { font-size: 9.5px; }
+  .status-meter { display: none; }
   .badge-mode { height: 17px; padding: 0 6px; font-size: 9px; }
   .pill-model {
     display: inline-block;
     min-width: 0;
-    max-width: 96px;
+    max-width: 76px;
     height: 18px;
-    padding: 0 7px;
-    font-size: 9.5px;
+    padding: 0 6px;
+    font-size: 9px;
     line-height: 16px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1514,12 +1588,23 @@ a.decision-name:hover { color: var(--cyan); }
   .intake { flex-wrap: nowrap; padding: 8px; gap: 6px; }
   .intake-main { flex-wrap: nowrap; gap: 6px; }
   .intake-main .intake-input { flex: 1 1 auto; min-width: 0; }
+  .intake-lead { display: none; }
+  .intake-field .intake-input { padding-left: 10px; }
   .intake-icon { display: inline-flex; align-items: center; }
   .intake-text { display: none; }
   .intake-submit { width: 36px; padding: 0; flex: none; }
   .intake-scan { flex: none; }
 
-  .filters { flex-wrap: wrap; margin: 0 -2px 10px; padding: 0; }
+  /* one horizontally scrollable chip row, as Stitch mobile — never three rows */
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    margin: 0 -12px 10px;
+    padding: 0 12px;
+  }
+  .filters::-webkit-scrollbar { display: none; }
   .filter { flex: none; }
 
   /* jobs → 3-line cards */

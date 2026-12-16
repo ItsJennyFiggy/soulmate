@@ -44,14 +44,24 @@
       document.querySelectorAll("[data-status-cap]").forEach((el) => {
         el.textContent = cap.toFixed(2);
       });
+      const pct = cap > 0 ? Math.min(100, (spend / cap) * 100) : 0;
+      document.querySelectorAll("[data-status-meter]").forEach((el) => {
+        el.setAttribute("aria-valuenow", pct.toFixed(1));
+        el.title = `Monthly LLM budget: ${pct.toFixed(1)}% of $${cap.toFixed(2)} used`;
+        const fill = el.querySelector("[data-status-meter-fill]");
+        if (fill) fill.style.width = `${pct}%`;
+      });
       document.querySelectorAll("[data-status-model]").forEach((el) => {
-        el.textContent = provider.name === "none"
+        const name = provider.name === "none"
           ? "unconfigured"
           : (provider.model || provider.name || "unconfigured");
+        el.textContent = name;
+        // the pill ellipsizes on mobile, so the title carries the full value
+        el.title = name;
       });
       const connected = Boolean((data.slskd || {}).connected);
       document.querySelectorAll("[data-status-slskd]").forEach((el) => {
-        el.textContent = connected ? "connected" : "unreachable";
+        el.textContent = connected ? "Connected" : "Unreachable";
       });
       const item = document.querySelector("[data-status-slskd-item]");
       if (item) item.dataset.state = connected ? (data.mock ? "mock" : "configured") : "unreachable";
