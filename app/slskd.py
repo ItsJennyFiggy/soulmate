@@ -82,7 +82,7 @@ class SlskdClient:
         slskd enqueues per user: POST /api/v0/transfers/downloads/{username}
         with body [{"filename": ..., "size": ...}].
         """
-        payload = [{"filename": f["name"], "size": f.get("size", 0)} for f in files]
+        payload = [{"filename": f.get("name") or f.get("filename"), "size": f.get("size", 0)} for f in files]
         resp = await self.client.post(f"/transfers/downloads/{username}", json=payload)
         resp.raise_for_status()
         return resp.json() if resp.content else {}
