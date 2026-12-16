@@ -6,9 +6,9 @@ implementation of every flow below.
 
 ## Global
 
-- Persistent header: app name, nav (Inbox / Review / Queue / Log / Settings),
-  and a **DRY-RUN / LIVE badge** reflecting `SOULMATE_DRY_RUN` — the single most
-  important safety signal; it must be visible on every screen.
+- Persistent header: app name, nav (Inbox / Wants / Review / Queue / Log /
+  Settings), and a **DRY-RUN / LIVE badge** reflecting `SOULMATE_DRY_RUN` — the
+  single most important safety signal; it must be visible on every screen.
 - Every destructive-capable action (import, override) is a deliberate click,
   never implicit.
 
@@ -42,13 +42,28 @@ implementation of every flow below.
 - Each decision card shows: choices with distribution bars, chosen value,
   confidence vs threshold, and a way to **override the choice** and re-plan.
 
-## 4. Queue (`/queue`)
+## 4. Wants (`/wants`, planned) + Queue (`/queue`)
 
-- Search box → live slskd search; results table per user: trust score, free
-  slot, queue length, locked count, audio/total counts, expandable file list.
-- Chosen row highlighted with the `rank_search` decision summary (choice,
-  confidence, provider/model) and a **Download best match** button, plus
-  per-row **Download folder** (only unlocked audio files are sent).
+Natural-language acquisition flow, centered on a **want** object with lifecycle
+`planning → searching → decided → downloading → done` (or `manual`):
+
+- **New want form**: one free-text field — "song X by Y, album if it exists" —
+  plus optional hints (album name, artist, notes).
+- **Want detail page**: the `plan_queries` decision output as a list of query
+  variants (title-only, artist+title, artist-only, romanized, Japanese script),
+  each with its result count; merged candidate table (same columns as Queue);
+  the `pick_download` decision card showing choices (album folder / single /
+  other collection / not available) with confidence, and one-click **Download
+  chosen**; **Mark manual** (I'll search slskd myself) when nothing qualifies.
+- Wants list: status pill per want, link to detail, link to resulting item once
+  downloaded files land in the complete dir.
+
+Queue (`/queue`) stays as the manual/ad-hoc search: search box → live slskd
+search; results table per user: trust score, free slot, queue length, locked
+count, audio/total counts, expandable file list; chosen row highlighted with the
+`rank_search` decision summary (choice, confidence, provider/model) and a
+**Download best match** button, plus per-row **Download folder** (only
+unlocked audio files are sent).
 
 ## 5. Log (`/log`)
 
@@ -64,6 +79,8 @@ implementation of every flow below.
 
 ## Core flows to preserve
 
-1. scan → plan → (review if needed) → approve/override → import
-2. search → rank decision → download → (lands in slskd complete) → scan → …
-3. any failure → item `failed`/`quarantined` with the error visible in trace
+1. want (plain language) → plan_queries → multi-query search → merged candidates →
+   pick_download → enqueue → (lands in slskd complete) → scan → plan → …
+2. ad-hoc queue search → rank_search decision → download → scan → plan → …
+3. scan → plan → (review if needed) → approve/override → import
+4. any failure → item `failed`/`quarantined` with the error visible in trace

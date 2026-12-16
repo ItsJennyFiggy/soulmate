@@ -131,7 +131,11 @@ order, and the monthly budget.
 - [x] deterministic pipeline + dry-run plans
 - [x] DecisionEngine with sampling-based confidence, cache, budget
 - [x] mistral_chat / systemone / jev providers
-- [x] slskd search + download queue with album-first preference
+- [x] slskd search + download queue with album-first preference, quality/trust
+      ranking and a `rank_search` decision
+- [ ] natural-language "want" flow: `plan_queries` → multi-query search
+      (incl. romanized/Japanese variants) → merged candidates → `pick_download`
+      (album vs single vs collection vs manual)
 - [ ] golden-set evaluation of provider accuracy/calibration (seeded from
       human-approved decisions in the review queue)
 - [ ] optional fine-tuning data export for small local decision models
