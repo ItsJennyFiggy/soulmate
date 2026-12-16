@@ -89,3 +89,18 @@ async def test_classify_override_wins(settings, rules, dbp, engine, mock_provide
 async def test_scan_is_idempotent(settings, dbp, album_dir):
     assert len(intake.scan_source(settings, dbp)) == 1
     assert intake.scan_source(settings, dbp) == []
+
+
+async def test_entity_extraction_for_non_artist_rules(settings, rules, dbp, engine, mock_provider, album_dir):
+    mock = mock_provider({
+        "classify": [[RawSample("anime", None, 0.95, "anime ED single")]],
+        "name_entity": [[RawSample(None, {"entity": "BLACK TORCH", "entity_en": None}, 0.95, "series name")]],
+        "pick_release": [[RawSample("mbid-1", None, 0.9, "catalog match")]],
+    })
+    engine.providers = {"mistral_chat": mock}
+    (item_id,) = intake.scan_source(settings, dbp)
+    item = db.get_item(dbp, item_id)
+    plan = await runner.run_item(settings, rules, engine, dbp, item)
+    assert plan["rule"] == "anime"
+    assert plan["destination_rel"].startswith("Anime/BLACK TORCH")
+    assert plan["entity"] == {"entity": "BLACK TORCH", "entity_en": None}

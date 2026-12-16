@@ -25,18 +25,31 @@ def _clean_name(name: str) -> str:
     return name.strip(" -_")
 
 
-def _dir_fields(item: dict, meta: dict, romanized: dict, cls: dict) -> dict:
+ENTITY_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "entity": {"type": "string",
+                   "description": "short clean name for the series (anime) or game (OST)"},
+        "entity_en": {"type": ["string", "null"],
+                      "description": "english/romanized alias if the entity is non-latin"},
+    },
+    "required": ["entity"],
+}
+
+
+def _dir_fields(item: dict, meta: dict, romanized: dict, cls: dict, entity: dict | None) -> dict:
     hints = json.loads(item.get("hints_json") or "{}")
     tags = next(iter(meta.get("tags_by_file", {}).values()), {})
     release = meta.get("release") or {}
     rom = romanized.get("romanized") or {}
     base = _clean_name(item["name"])
+    ent = (entity or {}).get("entity") or ""
     return {
         "artist": sanitize_component(rom.get("romanized_artist") or tags.get("albumartist") or tags.get("artist") or release.get("artist") or "Unknown Artist"),
-        "album": sanitize_component(tags.get("album") or release.get("title") or base),
+        "album": sanitize_component(rom.get("romanized_album") or tags.get("album") or release.get("title") or base),
         "title": sanitize_component(rom.get("romanized_title") or tags.get("title") or base),
-        "game_title": sanitize_component(release.get("title") or base),
-        "series": sanitize_component(base),
+        "game_title": sanitize_component(ent or release.get("title") or base),
+        "series": sanitize_component(ent or base),
         "year": hints.get("year") or (release.get("date") or "")[:4] or "",
         "catalog": hints.get("catalog") or release.get("barcode") or "",
         "format": hints.get("format", ""),
@@ -58,9 +71,36 @@ async def run_item(settings, rules, engine: DecisionEngine, db_path: Path, item:
         meta = await metadata.resolve_metadata(settings, rules, engine, db_path, item, work_path)
         rom = await romanize.romanize_titles(settings, rules, engine, db_path, item, meta)
         cls = await classify_mod.classify_item(settings, rules, engine, db_path, item, meta, rom)
+
+        # for non artist/album rules (anime, game OSTs) extract a clean entity
+        # name (series / game title) instead of using the raw folder name
+        entity = None
+        entity_review = False
+        if cls.get("rule") and cls["rule"] != "artist_album":
+            sample_tags = next(iter(meta.get("tags_by_file", {}).values()), {})
+            res = await engine.decide(
+                "name_entity", None,
+                {
+                    "rule": cls["rule"],
+                    "item_name": item["name"],
+                    "tags": {k: v for k, v in sample_tags.items() if k in ("artist", "album", "title")},
+                    "mb_release": {k: (meta.get("release") or {}).get(k)
+                                   for k in ("title", "artist", "release_group_title")},
+                },
+                item_id=item_id, output_schema=ENTITY_SCHEMA,
+            )
+            if res.status == "auto" and res.choice.startswith("GENERATED:"):
+                entity = json.loads(res.choice[len("GENERATED:"):])
+                audit(db_path, "pipeline", "entity_extracted", item_id=item_id,
+                      rule=cls["rule"], entity=entity, confidence=round(res.confidence, 3))
+            else:
+                entity_review = True
+                audit(db_path, "pipeline", "entity_needs_review", item_id=item_id,
+                      confidence=round(res.confidence, 3), level="warning")
+
         lyrics = await lyrics_stage.fetch_lyrics(settings, rules, engine, db_path, item, meta, work_path)
 
-        fields = _dir_fields(item, meta, rom, cls)
+        fields = _dir_fields(item, meta, rom, cls, entity)
         rule = cls.get("rule") or "artist_album"
         rule_dir = next((r.dir for r in rules.routing if r.id == rule), "{artist}/{album}")
         dest_rel = _render_dir(rule_dir, fields)
@@ -77,7 +117,9 @@ async def run_item(settings, rules, engine: DecisionEngine, db_path: Path, item:
                 "has_lyrics": str(src) in lyrics,
             })
 
-        needs_review = any(d.get("needs_review") for d in (meta, rom, cls) if isinstance(d, dict))
+        needs_review = entity_review or any(
+            d.get("needs_review") for d in (meta, rom, cls) if isinstance(d, dict)
+        )
         plan = {
             "item_id": item_id,
             "dry_run": settings.dry_run,
@@ -88,6 +130,7 @@ async def run_item(settings, rules, engine: DecisionEngine, db_path: Path, item:
             "lyrics": {k: {"source": v["source"], "confidence": v["confidence"], "lrc": v["lrc"]} for k, v in lyrics.items()},
             "metadata": {"release": meta.get("release")},
             "romanized": rom.get("romanized"),
+            "entity": entity,
             "decisions": [d["decision"] for d in (meta, rom, cls) if isinstance(d, dict) and "decision" in d],
             "needs_review": needs_review,
         }

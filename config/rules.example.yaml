@@ -83,6 +83,9 @@ decisions:
     rank_search:
       threshold: 0.6
       escalate: true        # low-confidence picks get one reasoning pass
+    name_entity:
+      threshold: 0.8
+      escalate: true
     lyrics_match:
       threshold: 0.75
       escalate: false

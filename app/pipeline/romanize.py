@@ -11,6 +11,7 @@ ROMANIZE_SCHEMA = {
         "english_title": {"type": ["string", "null"]},
         "romanized_artist": {"type": ["string", "null"]},
         "english_artist": {"type": ["string", "null"]},
+        "romanized_album": {"type": ["string", "null"]},
     },
     "required": ["romanized_title"],
 }
@@ -27,12 +28,14 @@ async def romanize_titles(
     sample_tags = next(iter(meta.get("tags_by_file", {}).values()), {})
     title = sample_tags.get("title") or item["name"]
     artist = sample_tags.get("albumartist") or sample_tags.get("artist")
-    if not (is_japanese(title) or is_japanese(artist or "")):
+    album = sample_tags.get("album")
+    if not (is_japanese(title) or is_japanese(artist or "") or is_japanese(album or "") or is_japanese(item["name"])):
         return {}
     context = {
         "style": rules.romanization.get("style", "hepburn"),
         "title": title,
         "artist": artist,
+        "album": album,
         "item_name": item["name"],
     }
     res = await engine.decide(
