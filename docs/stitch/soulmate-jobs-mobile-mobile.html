@@ -1,0 +1,454 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soulmate — Jobs (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f94c64c475d72aaa===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0F1115',
+        'on-surface': '#E5E7EB',
+        'on-surface-muted': '#9CA3AF',
+        'surface-container': '#161920',
+        'on-surface-container': '#E5E7EB',
+        'surface-container-high': '#1C2029',
+        'on-surface-container-high': '#E5E7EB',
+        'outline': '#262A34',
+        'outline-subtle': '#1E222B',
+        'primary': '#38BDF8',
+        'on-primary': '#001E2C',
+        'primary-container': '#00354A',
+        'on-primary-container': '#C4E7FF',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'error': '#F43F5E',
+        'on-error': '#40000D',
+        'error-container': '#40000D',
+        'on-error-container': '#FFDADB',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '-0.01em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '15px', letterSpacing: '0em', fontWeight: '400' }],
+        'mono-xs': ['10px', { lineHeight: '14px', letterSpacing: '0.01em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'row-expand': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'row-expand': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'row-expand': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary/20 selection:text-on-surface">
+
+  <div class="min-h-screen flex flex-col bg-surface">
+
+    <!-- Compact Top Status Bar (38px height, pinned) -->
+    <header class="sticky top-0 z-30 h-10 bg-surface-container border-b border-outline px-gutter-sm flex items-center justify-between gap-gutter-xs">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-1 shrink-0">
+        <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">album</span>
+        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tracking-tight">Soulmate</span>
+      </div>
+
+      <!-- 3 Condensed Monospace Telemetry Pills (Single Line) -->
+      <div class="flex items-center gap-1 shrink-0" role="status" aria-label="System telemetry">
+        <div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-surface border border-outline font-mono text-mono-xs text-on-surface whitespace-nowrap">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">slskd</span>
+        </div>
+
+        <div class="inline-flex items-center px-1.5 py-0.5 rounded bg-warning-container border border-warning/40 text-warning font-mono text-mono-xs whitespace-nowrap">
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">DRY RUN</span>
+        </div>
+
+        <div class="inline-flex items-center px-1.5 py-0.5 rounded bg-surface border border-outline font-mono text-mono-xs text-on-surface tabular-nums whitespace-nowrap">
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">$4.12/$25</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Mobile Workspace -->
+    <main class="flex-1 min-w-0 px-gutter-sm pt-gutter-sm pb-20 flex flex-col gap-gutter-sm">
+
+      <!-- Compact Intake Row -->
+      <section aria-label="Job intake" class="flex items-center gap-gutter-xs">
+        <form onsubmit="return false;" class="flex items-center gap-gutter-xs flex-1 min-w-0">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="relative flex items-center flex-1 min-w-0">
+            <span class="sr-only font-label text-label-md" data-design-text-token="label-md">Add song or album job</span>
+            <input type="text" placeholder="Add song or album job..." class="w-full h-9 px-gutter-sm rounded bg-surface-container border border-outline text-on-surface placeholder-on-surface-muted font-body text-body-md focus:border-primary focus:ring-0 focus:outline-none transition-colors duration-state-change">
+          </label>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" aria-label="Add job" class="inline-flex items-center justify-center w-9 h-9 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 shrink-0">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">+</span>
+          </button>
+        </form>
+
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Scan Complete Directory" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container border border-outline text-on-surface hover:border-primary/50 shrink-0">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-muted" aria-hidden="true">sync</span>
+        </button>
+      </section>
+
+      <!-- Horizontally Scrollable State Filter Strip -->
+      <nav aria-label="Job state filters" class="flex items-center gap-gutter-xs overflow-x-auto no-scrollbar pb-0.5">
+        <button type="button" aria-pressed="true" onclick="selectMobileFilter(this, &#39;all&#39;)" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-surface-container-high border border-outline text-on-surface font-label text-label-sm whitespace-nowrap shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">All</span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-primary tabular-nums">14</span>
+        </button>
+
+        <button type="button" aria-pressed="false" onclick="selectMobileFilter(this, &#39;acquiring&#39;)" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-surface-container border border-outline text-on-surface-muted font-label text-label-sm whitespace-nowrap shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Acquiring</span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">2</span>
+        </button>
+
+        <button type="button" aria-pressed="false" onclick="selectMobileFilter(this, &#39;review&#39;)" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-surface-container border border-outline text-on-surface-muted font-label text-label-sm whitespace-nowrap shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Needs Review</span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-warning tabular-nums">2</span>
+        </button>
+
+        <button type="button" aria-pressed="false" onclick="selectMobileFilter(this, &#39;ready&#39;)" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-surface-container border border-outline text-on-surface-muted font-label text-label-sm whitespace-nowrap shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Ready</span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-success tabular-nums">1</span>
+        </button>
+
+        <button type="button" aria-pressed="false" onclick="selectMobileFilter(this, &#39;failed&#39;)" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-surface-container border border-outline text-on-surface-muted font-label text-label-sm whitespace-nowrap shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Failed</span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-error tabular-nums">1</span>
+        </button>
+
+        <button type="button" aria-pressed="false" onclick="selectMobileFilter(this, &#39;imported&#39;)" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-surface-container border border-outline text-on-surface-muted font-label text-label-sm whitespace-nowrap shrink-0">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Imported</span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">8</span>
+        </button>
+      </nav>
+
+      <!-- Stacked High-Density Job Rows -->
+      <section aria-label="Pipeline jobs" id="mobile-jobs-list" class="bg-surface-container border border-outline rounded-md divide-y divide-outline">
+
+        <!-- Row 1: Searching (Song request -> album preferred) -->
+        <article data-state="acquiring" class="px-gutter-md py-gutter-sm flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-gutter-sm min-w-0">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">&#34;25 Hours a Day&#34; — Kana Hanazawa</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-primary-container border border-primary/40 text-primary font-mono text-mono-xs whitespace-nowrap">
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Searching</span>
+              </span>
+              <span class="material-symbols-outlined text-[16px] text-on-surface-muted" aria-hidden="true">chevron_right</span>
+            </div>
+          </div>
+          <div class="font-mono text-mono-xs text-on-surface-muted truncate">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Song → album preferred • 4/5 queries • 18 hits</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm pt-0.5">
+            <div class="flex items-center gap-1.5 font-mono text-mono-xs whitespace-nowrap">
+              <span class="inline-flex items-center gap-1 text-primary">
+                <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Acq</span>
+              </span>
+              <span class="text-on-surface-muted" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1 text-on-surface-muted">
+                <span class="w-1.5 h-1.5 rounded-full bg-outline" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Enr</span>
+              </span>
+              <span class="text-on-surface-muted" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1 text-on-surface-muted">
+                <span class="w-1.5 h-1.5 rounded-full bg-outline" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Imp</span>
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Row 2: Downloading (Resolved to full album) -->
+        <article data-state="acquiring" class="px-gutter-md py-gutter-sm flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-gutter-sm min-w-0">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">[2014] Kana Hanazawa - 25 {SVWC-7992}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-primary-container border border-primary/40 text-primary font-mono text-mono-xs tabular-nums whitespace-nowrap">
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">64%</span>
+              </span>
+              <span class="material-symbols-outlined text-[16px] text-on-surface-muted" aria-hidden="true">chevron_right</span>
+            </div>
+          </div>
+          <div class="font-mono text-mono-xs text-on-surface-muted truncate">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Album (24 tracks) • from &#34;25 Hours a Day&#34; • lossless_jp</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm pt-0.5">
+            <div class="flex items-center gap-1.5 font-mono text-mono-xs whitespace-nowrap">
+              <span class="inline-flex items-center gap-1 text-primary">
+                <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Acq</span>
+              </span>
+              <span class="text-on-surface-muted" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1 text-on-surface-muted">
+                <span class="w-1.5 h-1.5 rounded-full bg-outline" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Enr</span>
+              </span>
+              <span class="text-on-surface-muted" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1 text-on-surface-muted">
+                <span class="w-1.5 h-1.5 rounded-full bg-outline" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Imp</span>
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Row 3: Needs Review -->
+        <article data-state="review" class="px-gutter-md py-gutter-sm flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-gutter-sm min-w-0">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Hiromi — Sonicbloom {UCCJ-9080} [FLAC]</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-warning-container border border-warning/40 text-warning font-mono text-mono-xs whitespace-nowrap">
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Needs Review</span>
+              </span>
+              <span class="material-symbols-outlined text-[16px] text-on-surface-muted" aria-hidden="true">chevron_right</span>
+            </div>
+          </div>
+          <div class="font-mono text-mono-xs text-on-surface-muted">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">2 decisions: Metadata match, Folder rule</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm pt-0.5">
+            <div class="flex items-center gap-1.5 font-mono text-mono-xs whitespace-nowrap">
+              <span class="inline-flex items-center gap-1 text-success">
+                <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Acq</span>
+              </span>
+              <span class="text-on-surface-muted" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1 text-warning">
+                <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Enr</span>
+              </span>
+              <span class="text-on-surface-muted" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1 text-on-surface-muted">
+                <span class="w-1.5 h-1.5 rounded-full bg-outline" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Imp</span>
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Row 4: Ready to Import (Dry-Run) -->
+        <article data-state="ready" class="px-gutter-md py-gutter-sm flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-gutter-sm min-w-0">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Kana Hanazawa — KANAight [FLAC]</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-surface border border-success/50 text-success font-mono text-mono-xs whitespace-nowrap">
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Ready</span>
+              </span>
+              <span class="material-symbols-outlined text-[16px] text-on-surface-muted" aria-hidden="true">chevron_right</span>
+            </div>
+          </div>
+          <div class="font-mono text-mono-xs text-on-surface-muted truncate">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">→ /music/Artist/Kana Hanazawa/KANAight (2016)/</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm pt-0.5">
+            <div class="flex items-center gap-1.5 font-mono text-mono-xs whitespace-nowrap">
+              <span class="inline-flex items-center gap-1 text-success">
+                <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Acq</span>
+              </span>
+              <span class="text-on-surface-muted" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1 text-success">
+                <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Enr</span>
+              </span>
+              <span class="text-on-surface-muted" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1 text-primary">
+                <span class="w-1.5 h-1.5 rounded-full border border-primary" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Imp</span>
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Row 5: Failed -->
+        <article data-state="failed" class="px-gutter-md py-gutter-sm flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-gutter-sm min-w-0">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Live Bootleg Collection (2009)</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-error-container border border-error/40 text-error font-mono text-mono-xs whitespace-nowrap">
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Failed</span>
+              </span>
+              <span class="material-symbols-outlined text-[16px] text-on-surface-muted" aria-hidden="true">chevron_right</span>
+            </div>
+          </div>
+          <div class="font-mono text-mono-xs text-on-surface-muted truncate">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Manual grab • Path escape blocked in folder name</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm pt-0.5">
+            <div class="flex items-center gap-1.5 font-mono text-mono-xs whitespace-nowrap">
+              <span class="inline-flex items-center gap-1 text-on-surface-muted">
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">- Acq</span>
+              </span>
+              <span class="text-on-surface-muted" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1 text-error">
+                <span class="w-1.5 h-1.5 rounded-full bg-error" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Enr</span>
+              </span>
+              <span class="text-on-surface-muted" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1 text-on-surface-muted">
+                <span class="w-1.5 h-1.5 rounded-full bg-outline" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Imp</span>
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Row 6: Imported -->
+        <article data-state="imported" class="px-gutter-md py-gutter-sm flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-gutter-sm min-w-0">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-muted truncate">Joe Hisaishi — Spirited Away OST [FLAC]</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-success-container/40 border border-success/30 text-success font-mono text-mono-xs whitespace-nowrap">
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Imported</span>
+              </span>
+              <span class="material-symbols-outlined text-[16px] text-on-surface-muted" aria-hidden="true">chevron_right</span>
+            </div>
+          </div>
+          <div class="font-mono text-mono-xs text-on-surface-muted truncate">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Moved 2h ago • /music/Anime/Spirited Away/</span>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm pt-0.5">
+            <div class="flex items-center gap-1.5 font-mono text-mono-xs whitespace-nowrap">
+              <span class="inline-flex items-center gap-1 text-success">
+                <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Acq</span>
+              </span>
+              <span class="text-on-surface-muted" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1 text-success">
+                <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Enr</span>
+              </span>
+              <span class="text-on-surface-muted" aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1 text-success">
+                <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Imp</span>
+              </span>
+            </div>
+          </div>
+        </article>
+
+      </section>
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar (56px height, 4 tabs) -->
+    <nav aria-label="Mobile navigation" class="fixed bottom-0 inset-x-0 z-30 h-14 bg-surface-container border-t border-outline grid grid-cols-4">
+      <a href="#jobs" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 text-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">layers</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Jobs</span>
+      </a>
+
+      <a href="#search" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Search</span>
+      </a>
+
+      <a href="#review" class="relative flex flex-col items-center justify-center gap-0.5 text-on-surface-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Review</span>
+        <span class="absolute top-1.5 right-5 inline-flex items-center justify-center px-1 rounded bg-warning-container border border-warning/40 text-warning font-mono text-mono-xs tabular-nums">
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">3</span>
+        </span>
+      </a>
+
+      <a href="#system" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">System</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    function selectMobileFilter(btn, stateFilter) {
+      var buttons = btn.parentElement.querySelectorAll('button');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', 'false');
+        buttons[i].classList.remove('bg-surface-container-high', 'text-on-surface');
+        buttons[i].classList.add('bg-surface-container', 'text-on-surface-muted');
+      }
+      btn.setAttribute('aria-pressed', 'true');
+      btn.classList.remove('bg-surface-container', 'text-on-surface-muted');
+      btn.classList.add('bg-surface-container-high', 'text-on-surface');
+
+      var rows = document.querySelectorAll('#mobile-jobs-list article');
+      for (var j = 0; j < rows.length; j++) {
+        var rowState = rows[j].getAttribute('data-state');
+        if (stateFilter === 'all' || rowState === stateFilter) {
+          rows[j].removeAttribute('hidden');
+        } else {
+          rows[j].setAttribute('hidden', '');
+        }
+      }
+    }
+  </script>
+
+
+</body></html>

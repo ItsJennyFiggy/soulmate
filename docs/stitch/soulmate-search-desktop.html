@@ -1,0 +1,830 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soulmate — Search (/search)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f94c64c475d72aaa===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0F1115',
+        'on-surface': '#E5E7EB',
+        'on-surface-muted': '#9CA3AF',
+        'surface-container': '#161920',
+        'on-surface-container': '#E5E7EB',
+        'surface-container-high': '#1C2029',
+        'on-surface-container-high': '#E5E7EB',
+        'outline': '#262A34',
+        'outline-subtle': '#1E222B',
+        'primary': '#38BDF8',
+        'on-primary': '#001E2C',
+        'primary-container': '#00354A',
+        'on-primary-container': '#C4E7FF',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'error': '#F43F5E',
+        'on-error': '#40000D',
+        'error-container': '#40000D',
+        'on-error-container': '#FFDADB',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '-0.01em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '15px', letterSpacing: '0em', fontWeight: '400' }],
+        'mono-xs': ['10px', { lineHeight: '14px', letterSpacing: '0.01em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'row-expand': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'row-expand': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'row-expand': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary/20 selection:text-on-surface">
+
+  <div class="min-h-screen flex flex-col bg-surface">
+
+    <!-- Top Status Bar (40px height on desktop, pinned) -->
+    <header class="sticky top-0 z-30 min-h-[40px] bg-surface-container border-b border-outline px-gutter-md min-[900px]:px-gutter-lg py-gutter-xs min-[900px]:py-0 flex flex-wrap items-center justify-between gap-gutter-sm">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">album</span>
+        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tracking-tight">Soulmate</span>
+        
+      </div>
+
+      <!-- 4 Compact Monospace Telemetry Pills -->
+      <div class="flex flex-wrap items-center gap-gutter-sm" role="status" aria-label="System telemetry">
+        <!-- 1. slskd status -->
+        <div data-component-id="telemetry-slskd" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded bg-surface border border-outline font-mono text-mono-xs text-on-surface whitespace-nowrap">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="mono-xs">slskd: Connected</span>
+        </div>
+
+        <!-- 2. Safety mode badge -->
+        <div data-component-id="badge-status-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded bg-warning-container/40 text-warning font-mono text-mono-xs whitespace-nowrap">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">DRY RUN MODE</span>
+        </div>
+
+        <!-- 3. Monthly LLM budget meter -->
+        <div data-component-id="telemetry-budget" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-sm px-gutter-sm py-0.5 rounded bg-surface border border-outline font-mono text-mono-xs text-on-surface tabular-nums whitespace-nowrap">
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">$4.12 / $25.00</span>
+          <span class="w-10 h-1.5 rounded-full bg-surface-container-high overflow-hidden inline-flex" aria-hidden="true">
+            <span class="h-full bg-primary" style="width: 16.5%;"></span>
+          </span>
+        </div>
+
+        <!-- 4. Active decision model -->
+        <div data-component-id="telemetry-model" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-gutter-sm py-0.5 rounded bg-surface border border-outline font-mono text-mono-xs text-on-surface-muted whitespace-nowrap">
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">haiku-3.5</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- App Body: Sidebar (>= 900px) + Main Workspace -->
+    <div class="flex flex-1 min-h-0">
+
+      <!-- Desktop / Wide Unfolded Sidebar (210px wide, >= 900px) -->
+      <aside class="hidden min-[900px]:flex flex-col w-[210px] shrink-0 bg-surface-container border-r border-outline min-h-[calc(100vh-40px)] p-gutter-sm justify-between">
+        <nav aria-label="Primary navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#jobs" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">layers</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Jobs</span>
+            </span>
+          </a>
+
+          <a href="#search" aria-current="page" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded bg-surface-container-high border border-outline text-primary transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Search</span>
+            </span>
+          </a>
+
+          <a href="#review" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Review</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center px-gutter-xs py-0.5 rounded bg-warning-container border border-warning/40 text-warning font-mono text-mono-xs tabular-nums">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">3</span>
+            </span>
+          </a>
+
+          <a href="#system" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">System</span>
+            </span>
+          </a>
+        </nav>
+
+        <!-- Compact Daemon Footer Telemetry -->
+        <div class="border-t border-outline pt-gutter-sm px-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">slskd queue</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface tabular-nums">1 active</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">soulmate</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">v0.9.4</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace (/search) -->
+      <main class="flex-1 min-w-0 p-gutter-md min-[900px]:p-gutter-lg pb-20 min-[900px]:pb-gutter-xl flex flex-col gap-gutter-lg">
+
+        <!-- 1. Search & Intent Header -->
+        <section aria-label="Soulseek search" class="bg-surface-container border border-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <form onsubmit="return false;" class="flex items-center gap-gutter-sm">
+            <label data-component-id="input-field-search" data-component-type="input-field" data-component-variant="search" class="relative flex items-center flex-1 min-w-0">
+              <span class="sr-only font-label text-label-md" data-design-text-token="label-md">Search Soulseek</span>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-muted absolute left-gutter-md pointer-events-none" aria-hidden="true">search</span>
+              <input id="search-query" type="search" value="Kana Hanazawa 25" placeholder="Search Soulseek by artist, track, or catalog # (e.g., Kana Hanazawa 25)..." class="w-full pl-9 pr-gutter-md py-gutter-sm rounded bg-surface border border-outline text-on-surface placeholder-on-surface-muted font-body text-body-md focus:border-primary focus:ring-0 focus:outline-none transition-colors duration-state-change">
+            </label>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-opacity duration-state-change shrink-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Search</span>
+            </button>
+          </form>
+
+          <!-- Intent Toggles & Track as Job Link -->
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <button type="button" aria-pressed="true" onclick="toggleIntentPill(this)" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-primary-container border border-primary/50 text-on-primary-container font-label text-label-md transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">album</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Prefer Full Album</span>
+              </button>
+
+              <button type="button" aria-pressed="false" onclick="toggleIntentPill(this)" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-surface border border-outline text-on-surface-muted hover:text-on-surface hover:border-outline transition-colors duration-state-change font-label text-label-md">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">high_quality</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">FLAC Only</span>
+              </button>
+
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums hidden sm:inline">
+                6 peers matched • 18.4s • AI Pick: #1 lossless_jp (94% · haiku-3.5)
+              </span>
+            </div>
+
+            <a href="#track-job" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-primary hover:underline">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Track as Job →</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- 2. Results List (Adaptive Layout) -->
+        <section aria-label="Search results" class="bg-surface-container border border-outline rounded-md overflow-hidden">
+
+          <!-- Desktop / Wide Unfolded Table (>= 900px) -->
+          <div data-component-id="table-compact" data-component-type="table" data-component-variant="compact" class="hidden min-[900px]:block w-full overflow-x-auto">
+            <table class="w-full table-fixed border-collapse text-left">
+              <colgroup>
+                <col style="width: 5%;">
+                <col style="width: 18%;">
+                <col style="width: 11%;">
+                <col style="width: 35%;">
+                <col style="width: 12%;">
+                <col style="width: 9%;">
+                <col style="width: 10%;">
+              </colgroup>
+              <thead>
+                <tr class="border-b border-outline bg-surface-container-high">
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-on-surface-muted uppercase whitespace-nowrap">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Rank</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-on-surface-muted uppercase whitespace-nowrap">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Peer &amp; Trust</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-on-surface-muted uppercase whitespace-nowrap">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Slot &amp; Queue</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-on-surface-muted uppercase">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Release / Folder Path</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-on-surface-muted uppercase whitespace-nowrap">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Quality Signal</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-on-surface-muted uppercase whitespace-nowrap">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Files</span>
+                  </th>
+                  <th scope="col" class="px-gutter-sm py-gutter-sm font-label text-label-sm text-on-surface-muted uppercase text-right whitespace-nowrap">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">Action</span>
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody class="divide-y divide-outline">
+                <!-- Row 1: AI Pick (Expanded Inline) -->
+                <tr class="bg-surface-container-high/60 hover:bg-surface-container-high transition-colors duration-state-change cursor-pointer" onclick="toggleDesktopTree(&#39;tree-row-1&#39;, this)" aria-expanded="true">
+                  <td class="px-gutter-sm py-gutter-xs align-middle whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">#1</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs align-middle whitespace-nowrap">
+                    <div class="flex flex-col items-start gap-1">
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">lossless_jp [98%]</span>
+                      <span data-component-id="badge-status-primary" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-1.5 py-0.5 rounded bg-primary-container border border-primary/40 text-primary font-mono text-mono-xs tabular-nums whitespace-nowrap">
+                        <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">AI PICK • 94%</span>
+                      </span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">● Free • Q:0</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs">
+                    <div class="flex items-center gap-gutter-xs min-w-0">
+                      <span class="material-symbols-outlined text-[16px] text-primary shrink-0" aria-hidden="true">expand_more</span>
+                      <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">[2014] Kana Hanazawa - 25 {SVWC-7992} [FLAC]</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <div class="flex flex-col font-mono text-mono-xs tabular-nums">
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-success">FLAC 16/44</span>
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-success/80">~910 kbps</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <div class="flex flex-col font-mono text-mono-xs text-on-surface-muted tabular-nums">
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">24 tracks</span>
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">640 MB</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs text-right whitespace-nowrap" onclick="event.stopPropagation()">
+                    <button type="button" onclick="toggleDesktopTree(&#39;tree-row-1&#39;, this.closest(&#39;tr&#39;))" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded bg-surface border border-outline text-on-surface-muted hover:text-on-surface font-label text-label-sm transition-colors duration-state-change whitespace-nowrap">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Collapse ▴</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- 3. Expanded Row 1 File Tree (Desktop) -->
+                <tr id="tree-row-1" class="bg-surface">
+                  <td colspan="7" class="p-0">
+                    <div class="border-l-2 border-primary ml-gutter-lg pl-gutter-md pr-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+                      <!-- File Tree Header -->
+                      <div class="flex items-center justify-between pb-gutter-xs border-b border-outline-subtle">
+                        <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">
+                          /music/lossless_jp/[2014] Kana Hanazawa - 25 {SVWC-7992} [FLAC]/
+                        </span>
+                        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded bg-primary text-on-primary font-label text-label-sm hover:opacity-90 transition-opacity duration-state-change">
+                          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">download</span>
+                          <span data-design-text-token="label-sm" class="font-label text-label-sm">Enqueue Selected (4)</span>
+                        </button>
+                      </div>
+
+                      <!-- Track Rows -->
+                      <div class="flex flex-col divide-y divide-outline-subtle font-mono text-mono-sm tabular-nums">
+                        <label class="flex items-center justify-between py-1 hover:bg-surface-container px-gutter-xs rounded-sm cursor-pointer">
+                          <span class="flex items-center gap-gutter-sm text-on-surface">
+                            <input type="checkbox" checked class="w-3.5 h-3.5 rounded-sm bg-surface-container border-outline text-primary focus:ring-0">
+                            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">01. Birthday.flac</span>
+                          </span>
+                          <span class="flex items-center gap-gutter-lg text-on-surface-muted">
+                            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-success">16/44 • 918 kbps</span>
+                            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs w-16 text-right">24.8 MB</span>
+                          </span>
+                        </label>
+
+                        <label class="flex items-center justify-between py-1 hover:bg-surface-container px-gutter-xs rounded-sm cursor-pointer">
+                          <span class="flex items-center gap-gutter-sm text-on-surface">
+                            <input type="checkbox" checked class="w-3.5 h-3.5 rounded-sm bg-surface-container border-outline text-primary focus:ring-0">
+                            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">02. 25 Hours a Day.flac</span>
+                          </span>
+                          <span class="flex items-center gap-gutter-lg text-on-surface-muted">
+                            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-success">16/44 • 904 kbps</span>
+                            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs w-16 text-right">28.1 MB</span>
+                          </span>
+                        </label>
+
+                        <label class="flex items-center justify-between py-1 hover:bg-surface-container px-gutter-xs rounded-sm cursor-pointer">
+                          <span class="flex items-center gap-gutter-sm text-on-surface">
+                            <input type="checkbox" checked class="w-3.5 h-3.5 rounded-sm bg-surface-container border-outline text-primary focus:ring-0">
+                            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">03. Brand New Days.flac</span>
+                          </span>
+                          <span class="flex items-center gap-gutter-lg text-on-surface-muted">
+                            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-success">16/44 • 912 kbps</span>
+                            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs w-16 text-right">26.4 MB</span>
+                          </span>
+                        </label>
+
+                        <label class="flex items-center justify-between py-1 hover:bg-surface-container px-gutter-xs rounded-sm cursor-pointer">
+                          <span class="flex items-center gap-gutter-sm text-on-surface-muted">
+                            <input type="checkbox" checked class="w-3.5 h-3.5 rounded-sm bg-surface-container border-outline text-primary focus:ring-0">
+                            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">cover.jpg</span>
+                          </span>
+                          <span class="flex items-center gap-gutter-lg text-on-surface-muted">
+                            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">1400×1400 JPEG</span>
+                            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs w-16 text-right">1.4 MB</span>
+                          </span>
+                        </label>
+                      </div>
+
+                      <div class="pt-gutter-xs flex items-center justify-between">
+                        <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">
+                          + 21 additional tracks in folder (04–24) • cue + log verified
+                        </span>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Row 2 -->
+                <tr class="h-10 hover:bg-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">#2</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">flac_vault_tokyo [95%]</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">● Free • Q:2</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs">
+                    <div class="flex items-center gap-gutter-xs min-w-0">
+                      <span class="material-symbols-outlined text-[16px] text-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate">Kana Hanazawa - 25 (2014) [Aniplex SVWC-7992] WEB-FLAC</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <div class="flex flex-col font-mono text-mono-xs tabular-nums">
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-success">FLAC 16/44</span>
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-success/80">~885 kbps</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <div class="flex flex-col font-mono text-mono-xs text-on-surface-muted tabular-nums">
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">25 tracks</span>
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">668 MB</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs text-right whitespace-nowrap">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded bg-surface border border-outline text-on-surface font-label text-label-sm hover:bg-surface-container-high hover:border-primary/50 transition-colors duration-state-change">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Download</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 3 -->
+                <tr class="h-10 hover:bg-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">#3</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">seiyuu_archive [92%]</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">○ Busy • Q:14</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs">
+                    <div class="flex items-center gap-gutter-xs min-w-0">
+                      <span class="material-symbols-outlined text-[16px] text-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate">[2014.02.26] 花澤香菜 - 25 [FLAC+CUE+LOG]</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <div class="flex flex-col font-mono text-mono-xs tabular-nums">
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-success">FLAC 16/44</span>
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-success/80">~924 kbps</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <div class="flex flex-col font-mono text-mono-xs text-on-surface-muted tabular-nums">
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">27 files</span>
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">692 MB</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs text-right whitespace-nowrap">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded bg-surface border border-outline text-on-surface font-label text-label-sm hover:bg-surface-container-high hover:border-primary/50 transition-colors duration-state-change">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Download</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 4: Suspect Transcode Warning -->
+                <tr class="h-10 hover:bg-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">#4</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">anime_rips_99 [74%]</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">● Free • Q:0</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs">
+                    <div class="flex items-center gap-gutter-xs min-w-0">
+                      <span class="material-symbols-outlined text-[16px] text-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate">Kana Hanazawa - 25 (FLAC)</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-component-id="badge-status-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center px-1.5 py-0.5 rounded bg-warning-container border border-warning/40 text-warning font-mono text-mono-xs tabular-nums">
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">! ~415k Transcode</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <div class="flex flex-col font-mono text-mono-xs text-on-surface-muted tabular-nums">
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">24 tracks</span>
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">298 MB</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs text-right whitespace-nowrap">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded bg-surface border border-outline text-on-surface font-label text-label-sm hover:bg-surface-container-high hover:border-primary/50 transition-colors duration-state-change">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Download</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 5 -->
+                <tr class="h-10 hover:bg-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">#5</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">nippon_hi_res [88%]</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">○ Busy • Q:8</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs">
+                    <div class="flex items-center gap-gutter-xs min-w-0">
+                      <span class="material-symbols-outlined text-[16px] text-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate">Kana Hanazawa - 25 (Limited Edition) [MP3 320]</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">MP3 320 CBR</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <div class="flex flex-col font-mono text-mono-xs text-on-surface-muted tabular-nums">
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">24 tracks</span>
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">194 MB</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs text-right whitespace-nowrap">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded bg-surface border border-outline text-on-surface font-label text-label-sm hover:bg-surface-container-high hover:border-primary/50 transition-colors duration-state-change">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Download</span>
+                    </button>
+                  </td>
+                </tr>
+
+                <!-- Row 6: Partially Locked Files -->
+                <tr class="h-10 hover:bg-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">#6</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">private_ripper [61%]</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">○ Busy • Q:23</span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs">
+                    <div class="flex items-center gap-gutter-xs min-w-0">
+                      <span class="material-symbols-outlined text-[16px] text-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted truncate">[SVWC-7992] Kana Hanazawa - 25 (2014) [EAC-FLAC]</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <span data-component-id="badge-status-error" data-component-type="badge" data-component-variant="error" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-error-container border border-error/40 text-error font-mono text-mono-xs tabular-nums">
+                      <span class="material-symbols-outlined text-[12px]" aria-hidden="true">lock</span>
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">12/24 locked</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs whitespace-nowrap">
+                    <div class="flex flex-col font-mono text-mono-xs text-on-surface-muted tabular-nums">
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">12 unlocked</span>
+                      <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">325 MB</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-sm py-gutter-xs text-right whitespace-nowrap">
+                    <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-sm py-gutter-xs rounded bg-surface border border-outline text-on-surface font-label text-label-sm hover:bg-surface-container-high hover:border-primary/50 transition-colors duration-state-change">
+                      <span data-design-text-token="label-sm" class="font-label text-label-sm">Download (12)</span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile / Folded View Stacked List (< 900px) -->
+          <div class="min-[900px]:hidden divide-y divide-outline">
+            <!-- Mobile Row 1 (AI Pick + Expanded File Tree) -->
+            <div class="p-gutter-md flex flex-col gap-gutter-sm bg-surface-container-high/40">
+              <!-- Line 1: Peer, Trust, Slot, AI Pick -->
+              <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">lossless_jp [98%]</span>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-success tabular-nums">● Free • Q:0</span>
+                </div>
+                <span class="inline-flex items-center px-gutter-sm py-0.5 rounded bg-primary-container border border-primary/40 text-primary font-mono text-mono-xs tabular-nums">
+                  <span data-design-text-token="mono-xs">AI PICK • 94%</span>
+                </span>
+              </div>
+              <!-- Line 2: Folder/album title -->
+              <div class="font-title text-title-sm text-on-surface">
+                <span data-design-text-token="title-sm">[2014] Kana Hanazawa - 25 {SVWC-7992} [FLAC]</span>
+              </div>
+              <!-- Line 3: Quality pill, file count, thumb-sized Download button -->
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span class="inline-flex items-center px-gutter-sm py-0.5 rounded bg-success-container border border-success/40 text-success font-mono text-mono-xs tabular-nums">
+                    <span data-design-text-token="mono-xs">FLAC 16/44 • ~910 kbps</span>
+                  </span>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">24 tracks • 640 MB</span>
+                </div>
+                <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Download album from lossless_jp" class="inline-flex items-center justify-center w-9 h-9 rounded bg-primary text-on-primary hover:opacity-90 shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                </button>
+              </div>
+
+              <!-- Mobile Inline Expanded File Tree for Row 1 -->
+              <div class="mt-gutter-xs border-l-2 border-primary pl-gutter-sm py-gutter-xs bg-surface rounded-r flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between border-b border-outline-subtle pb-gutter-xs pr-gutter-xs">
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">4 files selected</span>
+                  <button type="button" class="font-label text-label-sm text-primary">
+                    <span data-design-text-token="label-sm">Enqueue Selected</span>
+                  </button>
+                </div>
+                <label class="flex items-center justify-between pr-gutter-xs py-0.5 font-mono text-mono-xs tabular-nums">
+                  <span class="flex items-center gap-gutter-xs text-on-surface min-w-0">
+                    <input type="checkbox" checked class="w-3.5 h-3.5 rounded-sm bg-surface-container border-outline text-primary focus:ring-0">
+                    <span data-design-text-token="mono-xs" class="truncate">01. Birthday.flac</span>
+                  </span>
+                  <span data-design-text-token="mono-xs" class="text-on-surface-muted shrink-0">918k • 24.8 MB</span>
+                </label>
+                <label class="flex items-center justify-between pr-gutter-xs py-0.5 font-mono text-mono-xs tabular-nums">
+                  <span class="flex items-center gap-gutter-xs text-on-surface min-w-0">
+                    <input type="checkbox" checked class="w-3.5 h-3.5 rounded-sm bg-surface-container border-outline text-primary focus:ring-0">
+                    <span data-design-text-token="mono-xs" class="truncate">02. 25 Hours a Day.flac</span>
+                  </span>
+                  <span data-design-text-token="mono-xs" class="text-on-surface-muted shrink-0">904k • 28.1 MB</span>
+                </label>
+                <label class="flex items-center justify-between pr-gutter-xs py-0.5 font-mono text-mono-xs tabular-nums">
+                  <span class="flex items-center gap-gutter-xs text-on-surface min-w-0">
+                    <input type="checkbox" checked class="w-3.5 h-3.5 rounded-sm bg-surface-container border-outline text-primary focus:ring-0">
+                    <span data-design-text-token="mono-xs" class="truncate">03. Brand New Days.flac</span>
+                  </span>
+                  <span data-design-text-token="mono-xs" class="text-on-surface-muted shrink-0">912k • 26.4 MB</span>
+                </label>
+                <label class="flex items-center justify-between pr-gutter-xs py-0.5 font-mono text-mono-xs tabular-nums">
+                  <span class="flex items-center gap-gutter-xs text-on-surface-muted min-w-0">
+                    <input type="checkbox" checked class="w-3.5 h-3.5 rounded-sm bg-surface-container border-outline text-primary focus:ring-0">
+                    <span data-design-text-token="mono-xs" class="truncate">cover.jpg</span>
+                  </span>
+                  <span data-design-text-token="mono-xs" class="text-on-surface-muted shrink-0">1.4 MB</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Mobile Row 2 -->
+            <div class="p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">flac_vault_tokyo [95%]</span>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-success tabular-nums">● Free • Q:2</span>
+                </div>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">#2 • 89%</span>
+              </div>
+              <div class="font-body text-body-md text-on-surface">
+                <span data-design-text-token="body-md">Kana Hanazawa - 25 (2014) [Aniplex SVWC-7992] WEB-FLAC</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span class="inline-flex items-center px-gutter-sm py-0.5 rounded bg-success-container border border-success/40 text-success font-mono text-mono-xs tabular-nums">
+                    <span data-design-text-token="mono-xs">FLAC 16/44 • ~885 kbps</span>
+                  </span>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">25 tracks • 668 MB</span>
+                </div>
+                <button type="button" aria-label="Download album from flac_vault_tokyo" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface border border-outline text-on-surface hover:border-primary/50 shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Mobile Row 3 -->
+            <div class="p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">seiyuu_archive [92%]</span>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">○ Busy • Q:14</span>
+                </div>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">#3 • 81%</span>
+              </div>
+              <div class="font-body text-body-md text-on-surface">
+                <span data-design-text-token="body-md">[2014.02.26] 花澤香菜 - 25 [FLAC+CUE+LOG]</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span class="inline-flex items-center px-gutter-sm py-0.5 rounded bg-success-container border border-success/40 text-success font-mono text-mono-xs tabular-nums">
+                    <span data-design-text-token="mono-xs">FLAC 16/44 • ~924 kbps</span>
+                  </span>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">27 files • 692 MB</span>
+                </div>
+                <button type="button" aria-label="Download album from seiyuu_archive" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface border border-outline text-on-surface hover:border-primary/50 shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Mobile Row 4 (Suspect Transcode) -->
+            <div class="p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">anime_rips_99 [74%]</span>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-success tabular-nums">● Free • Q:0</span>
+                </div>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">#4 • 62%</span>
+              </div>
+              <div class="font-body text-body-md text-on-surface">
+                <span data-design-text-token="body-md">Kana Hanazawa - 25 (FLAC)</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span class="inline-flex items-center px-gutter-sm py-0.5 rounded bg-warning-container border border-warning/40 text-warning font-mono text-mono-xs tabular-nums">
+                    <span data-design-text-token="mono-xs">! ~415 kbps Suspect Transcode</span>
+                  </span>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">24 tracks • 298 MB</span>
+                </div>
+                <button type="button" aria-label="Download album from anime_rips_99" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface border border-outline text-on-surface hover:border-primary/50 shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Mobile Row 5 -->
+            <div class="p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">nippon_hi_res [88%]</span>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">○ Busy • Q:8</span>
+                </div>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">#5 • 54%</span>
+              </div>
+              <div class="font-body text-body-md text-on-surface">
+                <span data-design-text-token="body-md">Kana Hanazawa - 25 (Limited Edition) [MP3 320]</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span class="inline-flex items-center px-gutter-sm py-0.5 rounded bg-surface border border-outline text-on-surface-muted font-mono text-mono-xs tabular-nums">
+                    <span data-design-text-token="mono-xs">MP3 320 CBR</span>
+                  </span>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">24 tracks • 194 MB</span>
+                </div>
+                <button type="button" aria-label="Download album from nippon_hi_res" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface border border-outline text-on-surface hover:border-primary/50 shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Mobile Row 6 (Locked) -->
+            <div class="p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">private_ripper [61%]</span>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">○ Busy • Q:23</span>
+                </div>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">#6 • 38%</span>
+              </div>
+              <div class="font-body text-body-md text-on-surface-muted">
+                <span data-design-text-token="body-md">[SVWC-7992] Kana Hanazawa - 25 (2014) [EAC-FLAC]</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span class="inline-flex items-center px-gutter-sm py-0.5 rounded bg-error-container border border-error/40 text-error font-mono text-mono-xs tabular-nums">
+                    <span data-design-text-token="mono-xs">🔒 12 locked</span>
+                  </span>
+                  <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">24 tracks • 651 MB</span>
+                </div>
+                <button type="button" disabled aria-label="Download locked" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface border border-outline text-on-surface-muted opacity-40 cursor-not-allowed shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile / Folded Bottom Navigation Bar (56px height, < 900px) -->
+    <nav aria-label="Mobile navigation" class="min-[900px]:hidden fixed bottom-0 inset-x-0 z-30 h-14 bg-surface-container border-t border-outline grid grid-cols-4">
+      <a href="#jobs" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">layers</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Jobs</span>
+      </a>
+
+      <a href="#search" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 text-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Search</span>
+      </a>
+
+      <a href="#review" class="relative flex flex-col items-center justify-center gap-0.5 text-on-surface-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Review</span>
+        <span class="absolute top-1.5 right-5 inline-flex items-center justify-center px-1 rounded bg-warning-container border border-warning/40 text-warning font-mono text-mono-xs tabular-nums">
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">3</span>
+        </span>
+      </a>
+
+      <a href="#system" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">System</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    function toggleIntentPill(btn) {
+      var isPressed = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', String(!isPressed));
+      if (!isPressed) {
+        btn.classList.remove('bg-surface', 'border-outline', 'text-on-surface-muted');
+        btn.classList.add('bg-primary-container', 'border-primary/50', 'text-on-primary-container');
+      } else {
+        btn.classList.remove('bg-primary-container', 'border-primary/50', 'text-on-primary-container');
+        btn.classList.add('bg-surface', 'border-outline', 'text-on-surface-muted');
+      }
+    }
+
+    function toggleDesktopTree(treeId, rowEl) {
+      var treeRow = document.getElementById(treeId);
+      if (!treeRow) return;
+      var isHidden = treeRow.hasAttribute('hidden');
+      if (isHidden) {
+        treeRow.removeAttribute('hidden');
+        rowEl.setAttribute('aria-expanded', 'true');
+      } else {
+        treeRow.setAttribute('hidden', '');
+        rowEl.setAttribute('aria-expanded', 'false');
+      }
+    }
+  </script>
+
+</body></html>

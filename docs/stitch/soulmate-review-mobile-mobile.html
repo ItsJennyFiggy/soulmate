@@ -1,0 +1,396 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soulmate — Review (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f94c64c475d72aaa===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0F1115',
+        'on-surface': '#E5E7EB',
+        'on-surface-muted': '#9CA3AF',
+        'surface-container': '#161920',
+        'on-surface-container': '#E5E7EB',
+        'surface-container-high': '#1C2029',
+        'on-surface-container-high': '#E5E7EB',
+        'outline': '#262A34',
+        'outline-subtle': '#1E222B',
+        'primary': '#38BDF8',
+        'on-primary': '#001E2C',
+        'primary-container': '#00354A',
+        'on-primary-container': '#C4E7FF',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'error': '#F43F5E',
+        'on-error': '#40000D',
+        'error-container': '#40000D',
+        'on-error-container': '#FFDADB',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '-0.01em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '15px', letterSpacing: '0em', fontWeight: '400' }],
+        'mono-xs': ['10px', { lineHeight: '14px', letterSpacing: '0.01em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'row-expand': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'row-expand': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'row-expand': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary/20 selection:text-on-surface">
+
+  <div class="min-h-screen flex flex-col bg-surface">
+
+    <!-- Compact Top Status Bar (38px height, pinned) -->
+    <header class="sticky top-0 z-30 h-10 bg-surface-container border-b border-outline px-gutter-sm flex items-center justify-between gap-gutter-xs">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-1 shrink-0">
+        <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">album</span>
+        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tracking-tight">Soulmate</span>
+      </div>
+
+      <!-- 3 Condensed Monospace Telemetry Pills (Single Line) -->
+      <div class="flex items-center gap-1 shrink-0" role="status" aria-label="System telemetry">
+        <div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-surface border border-outline font-mono text-mono-xs text-on-surface whitespace-nowrap">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">slskd</span>
+        </div>
+
+        <div class="inline-flex items-center px-1.5 py-0.5 rounded bg-warning-container/40 text-warning font-mono text-mono-xs whitespace-nowrap">
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">DRY RUN</span>
+        </div>
+
+        <div class="inline-flex items-center px-1.5 py-0.5 rounded bg-surface border border-outline font-mono text-mono-xs text-on-surface tabular-nums whitespace-nowrap">
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">$4.12/$25</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Mobile Workspace -->
+    <main class="flex-1 min-w-0 px-gutter-sm pt-gutter-sm pb-20 flex flex-col gap-gutter-sm">
+
+      <!-- Compact Header & Horizontally Scrollable Filter Strip -->
+      <section aria-label="Review queue header" class="flex flex-col gap-gutter-xs">
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+          <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Review Queue</h1>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums whitespace-nowrap">3 pending · 2 jobs</span>
+        </div>
+
+        <nav aria-label="Decision type filters" class="flex items-center gap-gutter-xs overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" aria-pressed="true" onclick="filterMobileCards(&#39;all&#39;, this)" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-surface-container-high border border-primary/50 text-on-surface font-mono text-mono-xs tabular-nums whitespace-nowrap shrink-0">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">All 3</span>
+          </button>
+
+          <button type="button" aria-pressed="false" onclick="filterMobileCards(&#39;metadata&#39;, this)" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-surface-container border border-outline text-on-surface-muted font-mono text-mono-xs tabular-nums whitespace-nowrap shrink-0">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Metadata 1</span>
+          </button>
+
+          <button type="button" aria-pressed="false" onclick="filterMobileCards(&#39;folder&#39;, this)" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-surface-container border border-outline text-on-surface-muted font-mono text-mono-xs tabular-nums whitespace-nowrap shrink-0">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Folder rule 1</span>
+          </button>
+
+          <button type="button" aria-pressed="false" onclick="filterMobileCards(&#39;source&#39;, this)" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded bg-surface-container border border-outline text-on-surface-muted font-mono text-mono-xs tabular-nums whitespace-nowrap shrink-0">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Source 1</span>
+          </button>
+        </nav>
+      </section>
+
+      <!-- Stacked Mobile Decision Triage Cards -->
+      <div class="flex flex-col gap-gutter-md">
+
+        <!-- CARD 1: Metadata match — Hiromi — Sonicbloom {UCCJ-9080} -->
+        <article data-decision-type="metadata" class="bg-surface-container border border-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <!-- Line 1: Category Pill + Threshold Trigger -->
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-component-id="badge-status-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center px-gutter-sm py-0.5 rounded bg-warning-container border border-warning/40 text-warning font-mono text-mono-xs whitespace-nowrap">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Metadata match</span>
+            </span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-warning tabular-nums whitespace-nowrap">60% &lt; 80%</span>
+          </div>
+
+          <!-- Line 2: Bold Job Title + Job Link -->
+          <div class="flex items-baseline justify-between gap-gutter-sm min-w-0">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Hiromi — Sonicbloom {UCCJ-9080}</h2>
+            <a href="#job-39" class="font-mono text-mono-xs text-on-surface-muted hover:text-primary shrink-0 whitespace-nowrap">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Job #39 ›</span>
+            </a>
+          </div>
+
+          <!-- Line 3: Muted Source Hint -->
+          <p data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted text-pretty">
+            Catalog {UCCJ-9080} matched 2 editions · 11 tracks
+          </p>
+
+          <!-- Stacked Tappable Choice Options (min 44px touch height) -->
+          <div class="flex flex-col gap-gutter-xs" role="radiogroup" aria-label="Metadata match choices for Hiromi">
+            <label class="min-h-11 px-gutter-sm py-gutter-sm rounded bg-surface border border-outline flex flex-col gap-1.5 cursor-pointer">
+              <span class="flex items-center gap-gutter-sm min-w-0">
+                <input type="radio" name="m-decision-metadata" value="telarc" class="w-3.5 h-3.5 shrink-0 bg-surface border-outline text-primary focus:ring-0 focus:ring-offset-0">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Time Control (2007, Telarc JP, UCCJ-9080)</span>
+              </span>
+              <span class="flex items-center gap-gutter-sm pl-5">
+                <span class="flex-1 h-1.5 rounded-full bg-surface-container-high overflow-hidden inline-flex" aria-hidden="true">
+                  <span class="h-full bg-on-surface-muted" style="width: 60%;"></span>
+                </span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums shrink-0">60% (3/5)</span>
+              </span>
+            </label>
+
+            <label class="min-h-11 px-gutter-sm py-gutter-sm rounded bg-surface border border-outline flex flex-col gap-1.5 cursor-pointer">
+              <span class="flex items-center gap-gutter-sm min-w-0">
+                <input type="radio" name="m-decision-metadata" value="shmcd" class="w-3.5 h-3.5 shrink-0 bg-surface border-outline text-primary focus:ring-0 focus:ring-offset-0">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Time Control (2007, SHM-CD + DVD)</span>
+              </span>
+              <span class="flex items-center gap-gutter-sm pl-5">
+                <span class="flex-1 h-1.5 rounded-full bg-surface-container-high overflow-hidden inline-flex" aria-hidden="true">
+                  <span class="h-full bg-on-surface-muted" style="width: 40%;"></span>
+                </span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums shrink-0">40% (2/5)</span>
+              </span>
+            </label>
+
+            <label class="min-h-11 px-gutter-sm py-gutter-sm rounded bg-surface border border-outline flex flex-col gap-1.5 cursor-pointer">
+              <span class="flex items-center gap-gutter-sm min-w-0">
+                <input type="radio" name="m-decision-metadata" value="skip" class="w-3.5 h-3.5 shrink-0 bg-surface border-outline text-primary focus:ring-0 focus:ring-offset-0">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Skip MusicBrainz (use file tags)</span>
+              </span>
+              <span class="flex items-center gap-gutter-sm pl-5">
+                <span class="flex-1 h-1.5 rounded-full bg-surface-container-high overflow-hidden inline-flex" aria-hidden="true">
+                  <span class="h-full bg-on-surface-muted" style="width: 0%;"></span>
+                </span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums shrink-0">0% (0/5)</span>
+              </span>
+            </label>
+          </div>
+
+          <!-- Model Note -->
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted truncate">haiku-3.5 • $0.004 • saves override to eval set</span>
+
+          <!-- Full-width 40px Action Button -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" disabled data-apply-btn class="w-full h-10 inline-flex items-center justify-center px-gutter-md rounded bg-surface border border-outline text-on-surface-muted opacity-50 cursor-not-allowed font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Apply &amp; Re-plan</span>
+          </button>
+        </article>
+
+        <!-- CARD 2: Folder rule — Hiromi — Sonicbloom {UCCJ-9080} -->
+        <article data-decision-type="folder" class="bg-surface-container border border-outline rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <!-- Line 1: Category Pill + ABSTAIN Trigger -->
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-component-id="badge-status-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center px-gutter-sm py-0.5 rounded bg-warning-container border border-warning/40 text-warning font-mono text-mono-xs whitespace-nowrap">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Folder rule</span>
+            </span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-warning whitespace-nowrap">ABSTAIN</span>
+          </div>
+
+          <!-- Line 2: Bold Job Title + Job Link -->
+          <div class="flex items-baseline justify-between gap-gutter-sm min-w-0">
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Hiromi — Sonicbloom {UCCJ-9080}</h2>
+            <a href="#job-39" class="font-mono text-mono-xs text-on-surface-muted hover:text-primary shrink-0 whitespace-nowrap">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Job #39 ›</span>
+            </a>
+          </div>
+
+          <!-- Stacked Tappable Choice Options -->
+          <div class="flex flex-col gap-gutter-xs" role="radiogroup" aria-label="Folder rule choices for Hiromi">
+            <label class="min-h-11 px-gutter-sm py-gutter-sm rounded bg-surface border border-outline flex flex-col gap-1.5 cursor-pointer">
+              <span class="flex items-center gap-gutter-sm min-w-0">
+                <input type="radio" name="m-decision-folder" value="artist" class="w-3.5 h-3.5 shrink-0 bg-surface border-outline text-primary focus:ring-0 focus:ring-offset-0">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Artist / Album</span>
+              </span>
+              <span data-design-text-token="mono-sm" class="pl-5 font-mono text-mono-sm text-on-surface-muted break-words">→ /<wbr>music/<wbr>Artist/<wbr>Hiromi&#39;s Sonicbloom/<wbr>Time Control (2007) {UCCJ-9080}/</span>
+              <span class="flex items-center gap-gutter-sm pl-5">
+                <span class="flex-1 h-1.5 rounded-full bg-surface-container-high overflow-hidden inline-flex" aria-hidden="true">
+                  <span class="h-full bg-on-surface-muted" style="width: 40%;"></span>
+                </span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums shrink-0">40% (2/5)</span>
+              </span>
+            </label>
+
+            <label class="min-h-11 px-gutter-sm py-gutter-sm rounded bg-surface border border-outline flex flex-col gap-1.5 cursor-pointer">
+              <span class="flex items-center gap-gutter-sm min-w-0">
+                <input type="radio" name="m-decision-folder" value="compilations" class="w-3.5 h-3.5 shrink-0 bg-surface border-outline text-primary focus:ring-0 focus:ring-offset-0">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Compilations</span>
+              </span>
+              <span data-design-text-token="mono-sm" class="pl-5 font-mono text-mono-sm text-on-surface-muted break-words">→ /<wbr>music/<wbr>Compilations/<wbr>Hiromi&#39;s Sonicbloom - Time Control (2007)/</span>
+              <span class="flex items-center gap-gutter-sm pl-5">
+                <span class="flex-1 h-1.5 rounded-full bg-surface-container-high overflow-hidden inline-flex" aria-hidden="true">
+                  <span class="h-full bg-on-surface-muted" style="width: 20%;"></span>
+                </span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums shrink-0">20% (1/5)</span>
+              </span>
+            </label>
+
+            <div class="min-h-11 px-gutter-sm py-gutter-sm rounded bg-surface/60 border border-outline-subtle flex flex-col gap-1.5">
+              <span class="flex items-center gap-gutter-sm min-w-0">
+                <span class="material-symbols-outlined text-[14px] text-on-surface-muted shrink-0" aria-hidden="true">info</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Model ABSTAIN (ambiguous artist credit)</span>
+              </span>
+              <span class="flex items-center gap-gutter-sm pl-5">
+                <span class="flex-1 h-1.5 rounded-full bg-surface-container-high overflow-hidden inline-flex" aria-hidden="true">
+                  <span class="h-full bg-warning" style="width: 40%;"></span>
+                </span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-warning tabular-nums shrink-0">40% (2/5)</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Full-width 40px Action Button -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" disabled data-apply-btn class="w-full h-10 inline-flex items-center justify-center px-gutter-md rounded bg-surface border border-outline text-on-surface-muted opacity-50 cursor-not-allowed font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Apply &amp; Re-plan</span>
+          </button>
+        </article>
+
+      </div>
+
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar (56px height, 4 tabs) -->
+    <nav aria-label="Mobile navigation" class="fixed bottom-0 inset-x-0 z-30 h-14 bg-surface-container border-t border-outline grid grid-cols-4">
+      <a href="#jobs" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">layers</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Jobs</span>
+      </a>
+
+      <a href="#search" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Search</span>
+      </a>
+
+      <a href="#review" aria-current="page" class="relative flex flex-col items-center justify-center gap-0.5 text-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Review</span>
+        <span class="absolute top-1.5 right-5 inline-flex items-center justify-center px-1 rounded bg-warning-container border border-warning/40 text-warning font-mono text-mono-xs tabular-nums">
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">3</span>
+        </span>
+      </a>
+
+      <a href="#system" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">System</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    function filterMobileCards(filterType, btn) {
+      var buttons = btn.parentElement.querySelectorAll('button');
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].setAttribute('aria-pressed', 'false');
+        buttons[i].classList.remove('bg-surface-container-high', 'border-primary/50', 'text-on-surface');
+        buttons[i].classList.add('bg-surface-container', 'border-outline', 'text-on-surface-muted');
+      }
+      btn.setAttribute('aria-pressed', 'true');
+      btn.classList.remove('bg-surface-container', 'border-outline', 'text-on-surface-muted');
+      btn.classList.add('bg-surface-container-high', 'border-primary/50', 'text-on-surface');
+
+      var cards = document.querySelectorAll('article[data-decision-type]');
+      for (var j = 0; j < cards.length; j++) {
+        if (filterType === 'all' || cards[j].getAttribute('data-decision-type') === filterType) {
+          cards[j].removeAttribute('hidden');
+        } else {
+          cards[j].setAttribute('hidden', '');
+        }
+      }
+    }
+
+    var radios = document.querySelectorAll('input[type="radio"]');
+    for (var k = 0; k < radios.length; k++) {
+      radios[k].addEventListener('change', function () {
+        var group = this.closest('[role="radiogroup"]');
+        if (!group) return;
+        var labels = group.querySelectorAll('label');
+        for (var m = 0; m < labels.length; m++) {
+          labels[m].classList.remove('border-primary/60');
+          labels[m].classList.add('border-outline');
+        }
+        var currentLabel = this.closest('label');
+        if (currentLabel) {
+          currentLabel.classList.remove('border-outline');
+          currentLabel.classList.add('border-primary/60');
+        }
+        var card = this.closest('article');
+        if (card) {
+          var applyBtn = card.querySelector('[data-apply-btn]');
+          if (applyBtn) {
+            applyBtn.removeAttribute('disabled');
+            applyBtn.classList.remove('bg-surface', 'border-outline', 'text-on-surface-muted', 'opacity-50', 'cursor-not-allowed');
+            applyBtn.classList.add('bg-surface-container-high', 'border-primary/50', 'text-on-surface', 'hover:border-primary');
+          }
+        }
+      });
+    }
+  </script>
+
+
+</body></html>

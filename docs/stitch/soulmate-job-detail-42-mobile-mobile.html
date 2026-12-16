@@ -1,0 +1,390 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soulmate — Job Detail (#42, Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f94c64c475d72aaa===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0F1115',
+        'on-surface': '#E5E7EB',
+        'on-surface-muted': '#9CA3AF',
+        'surface-container': '#161920',
+        'on-surface-container': '#E5E7EB',
+        'surface-container-high': '#1C2029',
+        'on-surface-container-high': '#E5E7EB',
+        'outline': '#262A34',
+        'outline-subtle': '#1E222B',
+        'primary': '#38BDF8',
+        'on-primary': '#001E2C',
+        'primary-container': '#00354A',
+        'on-primary-container': '#C4E7FF',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'error': '#F43F5E',
+        'on-error': '#40000D',
+        'error-container': '#40000D',
+        'on-error-container': '#FFDADB',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '-0.01em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '15px', letterSpacing: '0em', fontWeight: '400' }],
+        'mono-xs': ['10px', { lineHeight: '14px', letterSpacing: '0.01em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'row-expand': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'row-expand': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'row-expand': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary/20 selection:text-on-surface">
+
+  <div class="min-h-screen flex flex-col bg-surface">
+
+    <!-- Compact Top Status Bar (pinned) -->
+    <header class="sticky top-0 z-30 h-10 bg-surface-container border-b border-outline px-gutter-sm flex items-center justify-between gap-gutter-xs">
+      <div class="flex items-center gap-1 shrink-0">
+        <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">album</span>
+        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tracking-tight">Soulmate</span>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0" role="status" aria-label="System telemetry">
+        <div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-surface border border-outline font-mono text-mono-xs text-on-surface whitespace-nowrap">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">slskd</span>
+        </div>
+
+        <div class="inline-flex items-center px-1.5 py-0.5 rounded bg-warning-container border border-warning/40 text-warning font-mono text-mono-xs whitespace-nowrap">
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">DRY RUN</span>
+        </div>
+
+        <div class="inline-flex items-center px-1.5 py-0.5 rounded bg-surface border border-outline font-mono text-mono-xs text-on-surface tabular-nums whitespace-nowrap">
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">$4.12/$25</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Mobile Workspace (/jobs/42) -->
+    <main class="flex-1 min-w-0 px-gutter-sm pt-gutter-sm pb-20 flex flex-col gap-gutter-sm">
+
+      <!-- 1. Compact Breadcrumb & Header -->
+      <section aria-label="Job header" class="flex flex-col gap-gutter-xs pb-gutter-sm border-b border-outline">
+        <!-- Top Row: Breadcrumb + Status Pill -->
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <a href="#jobs" class="inline-flex items-center gap-1 font-mono text-mono-xs text-on-surface-muted hover:text-primary">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">← Jobs / #42</span>
+          </a>
+          <span class="inline-flex items-center px-gutter-sm py-0.5 rounded bg-surface border border-success/50 text-success font-mono text-mono-xs whitespace-nowrap">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">Ready (Dry-Run)</span>
+          </span>
+        </div>
+
+        <!-- Release Title (wraps cleanly to 2 lines) -->
+        <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface text-balance">
+          [2014] Kana Hanazawa - 25 {SVWC-7992} [FLAC]
+        </h1>
+
+        <!-- Muted Monospace Metadata Line (no pill clutter) -->
+        <p data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">
+          {SVWC-7992} · 2014 · FLAC 16/44 · from &#39;25 Hours a Day&#39;
+        </p>
+
+        <!-- Full-width 2-button Action Row (35% / 65%, 40px height) -->
+        <div class="grid grid-cols-[35fr_65fr] gap-gutter-xs pt-1">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center h-10 px-gutter-sm rounded bg-surface-container border border-outline text-on-surface font-label text-label-md hover:border-primary/50">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Re-plan</span>
+          </button>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center h-10 px-gutter-md rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Simulate Import</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. Section 1 — Acquisition (Collapsed by default on mobile) -->
+      <section aria-label="Acquisition summary" class="bg-surface-container border border-outline rounded-md overflow-hidden">
+        <button type="button" onclick="toggleMobileSection(&#39;acq-mobile-body&#39;, this)" aria-expanded="false" class="w-full px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm text-left hover:bg-surface-container-high transition-colors duration-state-change">
+          <span class="inline-flex items-center gap-1 min-w-0">
+            <span class="material-symbols-outlined text-[16px] text-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface uppercase tracking-wider">1. Acquisition</span>
+          </span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums shrink-0">lossless_jp [98%] · 24 tracks</span>
+        </button>
+
+        <div id="acq-mobile-body" hidden class="px-gutter-md py-gutter-sm border-t border-outline flex flex-col gap-1.5 bg-surface">
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">&#34;25 Hours a Day by Kana Hanazawa, FLAC album if it exists&#34;</span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-success">Album folder (24 tracks, 640 MB) • 94% haiku-3.5</span>
+        </div>
+      </section>
+
+      <!-- 3. Section 2 — Enrich & Import Plan (Expanded) -->
+      <section aria-label="Enrich and import plan" class="bg-surface-container border border-outline rounded-md overflow-hidden">
+        <!-- Panel Header -->
+        <div class="px-gutter-md py-gutter-sm bg-surface-container-high border-b border-outline flex items-center justify-between gap-gutter-sm">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface uppercase tracking-wider">2. Enrich &amp; Import Plan</span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-warning whitespace-nowrap">Dry-Run Move</span>
+        </div>
+
+        <!-- Stacked Key-Value Summary List (1px hairline dividers) -->
+        <div class="divide-y divide-outline">
+          <div class="px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase">Metadata</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">Kana Hanazawa — 25 (Aniplex, 2014)</span>
+            </div>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-success shrink-0">MB ✓</span>
+          </div>
+
+          <div class="px-gutter-md py-gutter-xs flex flex-col gap-0.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase">Romanization</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">花澤香菜 → Kana Hanazawa (Hepburn)</span>
+          </div>
+
+          <div class="px-gutter-md py-gutter-xs flex flex-col gap-0.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase">Lyrics</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface tabular-nums">22 / 24 tracks matched (LRCLib)</span>
+          </div>
+
+          <div class="px-gutter-md py-gutter-xs flex flex-col gap-0.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase">Destination</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-primary break-all">/music/Artist/Kana Hanazawa/25 (2014)/</span>
+          </div>
+        </div>
+
+        <!-- Collapsible Override Routing Trigger Row -->
+        <div class="border-t border-outline bg-surface-container-high/40">
+          <button type="button" onclick="toggleMobileSection(&#39;override-mobile-form&#39;, this)" aria-expanded="false" class="w-full px-gutter-md py-gutter-xs flex items-center justify-between text-left text-on-surface hover:text-primary transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Override Routing ▾</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">Artist / Album</span>
+          </button>
+
+          <div id="override-mobile-form" hidden class="px-gutter-md pb-gutter-sm pt-1 flex flex-col gap-gutter-xs border-t border-outline-subtle">
+            <select class="w-full px-gutter-sm py-1.5 rounded bg-surface border border-outline text-on-surface font-mono text-mono-xs focus:border-primary focus:ring-0">
+              <option selected>Folder rule: Artist / Album</option>
+              <option>Folder rule: VA / Album</option>
+            </select>
+            <div class="flex items-center gap-gutter-xs">
+              <input type="text" value="Kana Hanazawa" class="flex-1 min-w-0 px-gutter-sm py-1.5 rounded bg-surface border border-outline text-on-surface font-mono text-mono-xs focus:border-primary focus:ring-0">
+              <button type="button" class="px-gutter-sm py-1.5 rounded bg-surface border border-outline text-on-surface font-label text-label-sm whitespace-nowrap">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Re-plan</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stacked Per-File Diff List (3 visible tracks + footer) -->
+        <div class="border-t border-outline divide-y divide-outline-subtle font-mono text-mono-xs">
+          <!-- Track 1 -->
+          <div class="px-gutter-md py-gutter-xs flex flex-col gap-0.5">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted truncate">01. バースデイ.flac</span>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface truncate">→ 01 - Birthday.flac</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-success shrink-0">✓ .lrc</span>
+            </div>
+          </div>
+
+          <!-- Track 2 -->
+          <div class="px-gutter-md py-gutter-xs flex flex-col gap-0.5">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted truncate">02. 25 Hours a Day.flac</span>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface truncate">→ 02 - 25 Hours a Day.flac</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-success shrink-0">✓ .lrc</span>
+            </div>
+          </div>
+
+          <!-- Track 3 -->
+          <div class="px-gutter-md py-gutter-xs flex flex-col gap-0.5">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted truncate">03. Brand New Days.flac</span>
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface truncate">→ 03 - Brand New Days.flac</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted shrink-0">–</span>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="px-gutter-md py-1.5 bg-surface text-on-surface-muted">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">+ 21 more tracks • cover.jpg preserved</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Section 3 — Tabbed Footer Panel -->
+      <section aria-label="Decisions and event log" class="bg-surface-container border border-outline rounded-md overflow-hidden">
+        <div class="px-gutter-sm py-gutter-xs bg-surface-container-high border-b border-outline flex items-center gap-gutter-xs" role="tablist">
+          <button type="button" role="tab" aria-selected="true" onclick="switchMobileBottomTab(&#39;decisions&#39;, this)" class="px-gutter-sm py-1 rounded bg-surface border border-outline text-on-surface font-label text-label-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">AI Decisions (5)</span>
+          </button>
+
+          <button type="button" role="tab" aria-selected="false" onclick="switchMobileBottomTab(&#39;events&#39;, this)" class="px-gutter-sm py-1 rounded border border-surface-container-high text-on-surface-muted font-label text-label-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Event Log (12)</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: Decisions (2 compact stacked rows) -->
+        <div id="mobile-decisions-panel" class="divide-y divide-outline-subtle">
+          <div class="px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Source selection • 94% Accepted</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted truncate">Album folder (lossless_jp) • $0.004</span>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
+          </div>
+
+          <div class="px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">Metadata match • Cached</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted truncate">SVWC-7992 (Aniplex, 2014) • $0.000</span>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-on-surface-muted shrink-0" aria-hidden="true">chevron_right</span>
+          </div>
+        </div>
+
+        <!-- Tab 2: Event Log (Hidden by default) -->
+        <div id="mobile-events-panel" hidden class="divide-y divide-outline-subtle font-mono text-mono-xs">
+          <div class="px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface truncate">import.plan_ready • 24 tracks</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums shrink-0">01:32:14</span>
+          </div>
+          <div class="px-gutter-md py-gutter-xs flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted truncate">enrich.lrclib • 22/24 matched</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums shrink-0">01:32:12</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar (56px height, 4 tabs) -->
+    <nav aria-label="Mobile navigation" class="fixed bottom-0 inset-x-0 z-30 h-14 bg-surface-container border-t border-outline grid grid-cols-4">
+      <a href="#jobs" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 text-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">layers</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Jobs</span>
+      </a>
+
+      <a href="#search" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Search</span>
+      </a>
+
+      <a href="#review" class="relative flex flex-col items-center justify-center gap-0.5 text-on-surface-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Review</span>
+        <span class="absolute top-1.5 right-5 inline-flex items-center justify-center px-1 rounded bg-warning-container border border-warning/40 text-warning font-mono text-mono-xs tabular-nums">
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">3</span>
+        </span>
+      </a>
+
+      <a href="#system" class="flex flex-col items-center justify-center gap-0.5 text-on-surface-muted hover:text-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">System</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    function toggleMobileSection(id, btn) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var isExpanded = btn.getAttribute('aria-expanded') === 'true';
+      if (isExpanded) {
+        el.setAttribute('hidden', '');
+        btn.setAttribute('aria-expanded', 'false');
+      } else {
+        el.removeAttribute('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    }
+
+    function switchMobileBottomTab(tabName, btn) {
+      var tabs = btn.parentElement.querySelectorAll('button');
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].setAttribute('aria-selected', 'false');
+        tabs[i].classList.remove('bg-surface', 'border-outline', 'text-on-surface');
+        tabs[i].classList.add('border-surface-container-high', 'text-on-surface-muted');
+      }
+      btn.setAttribute('aria-selected', 'true');
+      btn.classList.remove('border-surface-container-high', 'text-on-surface-muted');
+      btn.classList.add('bg-surface', 'border-outline', 'text-on-surface');
+
+      var decPanel = document.getElementById('mobile-decisions-panel');
+      var evtPanel = document.getElementById('mobile-events-panel');
+      if (tabName === 'decisions') {
+        decPanel.removeAttribute('hidden');
+        evtPanel.setAttribute('hidden', '');
+      } else {
+        decPanel.setAttribute('hidden', '');
+        evtPanel.removeAttribute('hidden');
+      }
+    }
+  </script>
+
+
+</body></html>

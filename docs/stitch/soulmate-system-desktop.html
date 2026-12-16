@@ -1,0 +1,540 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soulmate — System (/system)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f94c64c475d72aaa===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0F1115',
+        'on-surface': '#E5E7EB',
+        'on-surface-muted': '#9CA3AF',
+        'surface-container': '#161920',
+        'on-surface-container': '#E5E7EB',
+        'surface-container-high': '#1C2029',
+        'on-surface-container-high': '#E5E7EB',
+        'outline': '#262A34',
+        'outline-subtle': '#1E222B',
+        'primary': '#38BDF8',
+        'on-primary': '#001E2C',
+        'primary-container': '#00354A',
+        'on-primary-container': '#C4E7FF',
+        'success': '#10B981',
+        'on-success': '#002113',
+        'success-container': '#003824',
+        'on-success-container': '#6FFBBE',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'error': '#F43F5E',
+        'on-error': '#40000D',
+        'error-container': '#40000D',
+        'on-error-container': '#FFDADB',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'headline-sm': ['15px', { lineHeight: '20px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '-0.01em', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '15px', letterSpacing: '0em', fontWeight: '400' }],
+        'mono-xs': ['10px', { lineHeight: '14px', letterSpacing: '0.01em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'row-expand': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'row-expand': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'row-expand': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary/20 selection:text-on-surface">
+
+  <div class="min-h-screen flex flex-col bg-surface">
+
+    <!-- Top Status Bar (40px height on desktop, pinned) -->
+    <header class="sticky top-0 z-30 min-h-[40px] bg-surface-container border-b border-outline px-gutter-md min-[900px]:px-gutter-lg py-gutter-xs min-[900px]:py-0 flex flex-wrap items-center justify-between gap-gutter-sm">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">album</span>
+        <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tracking-tight">Soulmate</span>
+      </div>
+
+      <!-- 4 Compact Monospace Telemetry Pills -->
+      <div class="flex flex-wrap items-center gap-gutter-sm" role="status" aria-label="System telemetry">
+        <!-- 1. slskd status -->
+        <div data-component-id="telemetry-slskd" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded bg-surface border border-outline font-mono text-mono-xs text-on-surface whitespace-nowrap">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">slskd: Connected</span>
+        </div>
+
+        <!-- 2. Safety mode badge (flat low-contrast amber tint, no button border) -->
+        <div data-component-id="badge-status-warning" data-component-type="badge" data-component-variant="warning" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded bg-warning-container/40 text-warning font-mono text-mono-xs whitespace-nowrap">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">DRY RUN MODE</span>
+        </div>
+
+        <!-- 3. Monthly LLM budget meter -->
+        <div data-component-id="telemetry-budget" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-gutter-sm px-gutter-sm py-0.5 rounded bg-surface border border-outline font-mono text-mono-xs text-on-surface tabular-nums whitespace-nowrap">
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">$4.12 / $25.00</span>
+          <span class="w-10 h-1.5 rounded-full bg-surface-container-high overflow-hidden inline-flex" aria-hidden="true">
+            <span class="h-full bg-primary" style="width: 16.5%;"></span>
+          </span>
+        </div>
+
+        <!-- 4. Active decision model -->
+        <div data-component-id="telemetry-model" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-gutter-sm py-0.5 rounded bg-surface border border-outline font-mono text-mono-xs text-on-surface-muted whitespace-nowrap">
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">haiku-3.5</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- App Body: Sidebar (>= 900px) + Main Workspace -->
+    <div class="flex flex-1 min-h-0">
+
+      <!-- Desktop Left Sidebar (210px wide) -->
+      <aside class="hidden min-[900px]:flex flex-col w-[210px] shrink-0 bg-surface-container border-r border-outline min-h-[calc(100vh-40px)] p-gutter-sm justify-between">
+        <nav aria-label="Primary navigation" class="flex flex-col gap-gutter-xs">
+          <a href="#jobs" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">layers</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Jobs</span>
+            </span>
+          </a>
+
+          <a href="#search" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Search</span>
+            </span>
+          </a>
+
+          <a href="#review" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Review</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center px-gutter-xs py-0.5 rounded bg-warning-container border border-warning/40 text-warning font-mono text-mono-xs tabular-nums">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs">3</span>
+            </span>
+          </a>
+
+          <a href="#system" aria-current="page" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded bg-surface-container-high border border-outline text-primary transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">System</span>
+            </span>
+          </a>
+        </nav>
+
+        <!-- Compact Daemon Footer Telemetry -->
+        <div class="border-t border-outline pt-gutter-sm px-gutter-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">slskd queue</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface tabular-nums">1 active</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">soulmate</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">v0.9.4</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace (/system) -->
+      <main class="flex-1 min-w-0 p-gutter-md min-[900px]:p-gutter-lg flex flex-col gap-gutter-md">
+
+        <!-- 1. Header & Sub-Tab Strip -->
+        <section aria-label="System header" class="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline pb-gutter-sm">
+          <div class="flex items-center gap-gutter-lg">
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">System</h1>
+            <nav aria-label="System sections" class="flex items-center gap-gutter-xs">
+              <button type="button" aria-current="page" class="px-gutter-sm py-gutter-xs rounded bg-primary-container/50 border border-primary/40 text-primary font-label text-label-md whitespace-nowrap">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Config &amp; Budget</span>
+              </button>
+              <button type="button" class="px-gutter-sm py-gutter-xs rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-md whitespace-nowrap">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Event Log</span>
+              </button>
+            </nav>
+          </div>
+          <div class="flex items-center">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">rules.yaml · v4 (cache key active)</span>
+          </div>
+        </section>
+
+        <!-- 2. Runtime & Services Strip (Compact 4-column hairline summary bar) -->
+        <section aria-label="Runtime and services" class="bg-surface-container border border-outline rounded-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-outline">
+          <!-- WRITE MODE -->
+          <div class="px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted uppercase">WRITE MODE</span>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-warning">Dry-Run (preview only)</span>
+            </div>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">Import mode: Move</span>
+          </div>
+
+          <!-- SLSKD API -->
+          <div class="px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted uppercase">SLSKD API</span>
+            <div class="flex items-center gap-gutter-xs">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+              <span data-design-text-token="mono-md" class="font-mono text-mono-md text-success">Connected</span>
+            </div>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">http://slskd:5030 · 42ms</span>
+          </div>
+
+          <!-- DEBUG LOGGING -->
+          <div class="px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted uppercase">DEBUG LOGGING</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-muted">Off (prompt hashes only)</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">SOULMATE_DEBUG=false</span>
+          </div>
+
+          <!-- DECISION SAMPLING -->
+          <div class="px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted uppercase">DECISION SAMPLING</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">N = 5 votes · Cache ON</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">Bumping rules v4 clears cache</span>
+          </div>
+        </section>
+
+        <!-- 3. Two-Column Balanced Middle Row (12px gap) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-stretch">
+
+          <!-- Left Panel — LLM BUDGET & PROVIDERS -->
+          <section aria-label="LLM budget and providers" class="bg-surface-container border border-outline rounded-md flex flex-col justify-between h-full">
+            <div>
+              <!-- Panel Header -->
+              <div class="px-gutter-md py-gutter-sm border-b border-outline flex items-center justify-between gap-gutter-sm">
+                <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase">LLM BUDGET &amp; PROVIDERS</h2>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted tabular-nums">16.5% used</span>
+              </div>
+
+              <!-- Budget Progress Section -->
+              <div class="p-gutter-md border-b border-outline flex flex-col gap-gutter-sm">
+                <div class="flex items-baseline justify-between gap-gutter-sm">
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">$4.12 spent</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">$20.88 remaining of $25.00 / mo</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden" role="progressbar" aria-valuenow="16.5" aria-valuemin="0" aria-valuemax="100" aria-label="Monthly LLM budget usage">
+                  <div class="h-full bg-primary" style="width: 16.5%;"></div>
+                </div>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">At $25.00 cap: paid providers pause and decisions route to Review.</p>
+              </div>
+
+              <!-- Provider Fallback Order Table -->
+              <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-left">
+                  <thead>
+                    <tr class="border-b border-outline bg-surface-container-high">
+                      <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-sm text-on-surface-muted uppercase w-14">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm">ORDER</span>
+                      </th>
+                      <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-sm text-on-surface-muted uppercase">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm">PROVIDER &amp; MODEL</span>
+                      </th>
+                      <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-sm text-on-surface-muted uppercase">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm">STATUS</span>
+                      </th>
+                      <th scope="col" class="px-gutter-md py-gutter-xs font-label text-label-sm text-on-surface-muted uppercase text-right whitespace-nowrap">
+                        <span data-design-text-token="label-sm" class="font-label text-label-sm">COST MTD</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-outline">
+                    <tr class="h-9">
+                      <td class="px-gutter-md py-gutter-xs">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">#1</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-xs">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">Anthropic · claude-3-5-haiku</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-xs">
+                        <span data-design-text-token="mono-xs" class="inline-flex items-center gap-gutter-xs px-gutter-xs py-0.5 rounded bg-success-container/50 text-success font-mono text-mono-xs">Active</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-xs text-right">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">$4.12</span>
+                      </td>
+                    </tr>
+                    <tr class="h-9">
+                      <td class="px-gutter-md py-gutter-xs">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">#2</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-xs">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted">Local · /v1/systemone (Ollama)</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-xs">
+                        <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">Not configured</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-xs text-right">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">$0.00</span>
+                      </td>
+                    </tr>
+                    <tr class="h-9">
+                      <td class="px-gutter-md py-gutter-xs">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">#3</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-xs">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted">Fallback · Route to Review</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-xs">
+                        <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">Always on</span>
+                      </td>
+                      <td class="px-gutter-md py-gutter-xs text-right">
+                        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">—</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Panel Footer Strip -->
+            <div class="px-gutter-md py-gutter-sm border-t border-outline bg-surface-container-high/40 flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">47 review overrides recorded</span>
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-surface-container border border-outline text-on-surface font-label text-label-md hover:bg-surface-container-high hover:border-primary/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Export Eval Set (.jsonl)</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Right Panel — PATHS & SAFETY ALLOWLIST -->
+          <section aria-label="Paths and safety allowlist" class="bg-surface-container border border-outline rounded-md flex flex-col h-full">
+            <!-- Panel Header -->
+            <div class="px-gutter-md py-gutter-sm border-b border-outline flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase">PATHS &amp; SAFETY ALLOWLIST</h2>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-success">Boundary verified</span>
+            </div>
+
+            <!-- Key-Value Rows -->
+            <dl class="divide-y divide-outline">
+              <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                <dt data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted shrink-0">Library Root</dt>
+                <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface text-right">/music</dd>
+              </div>
+
+              <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                <dt data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted shrink-0">slskd Complete Dir</dt>
+                <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface text-right">/slskd/complete</dd>
+              </div>
+
+              <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                <dt data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted shrink-0">Write Allowlist</dt>
+                <dd class="flex items-center justify-end gap-gutter-sm flex-wrap">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">/music, /music/.quarantine</span>
+                  <span data-design-text-token="mono-xs" class="inline-flex items-center px-gutter-xs py-0.5 rounded bg-success-container/50 text-success font-mono text-mono-xs">Enforced</span>
+                </dd>
+              </div>
+
+              <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                <dt data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted shrink-0">Conflict Policy</dt>
+                <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface text-right">Quarantine (never overwrite or delete)</dd>
+              </div>
+
+              <div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md">
+                <dt data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted shrink-0">Path Sanitization</dt>
+                <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface text-right">Active (traversal blocked)</dd>
+              </div>
+            </dl>
+          </section>
+
+        </div>
+
+        <!-- 4. Bottom Panel — ROUTING RULES (config/rules.yaml · v4) -->
+        <section aria-label="Routing rules" class="bg-surface-container border border-outline rounded-md overflow-hidden">
+          <!-- Panel Header -->
+          <div class="px-gutter-md py-gutter-sm border-b border-outline flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex flex-wrap items-baseline gap-gutter-md">
+              <h2 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase">ROUTING RULES</h2>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">Read-only · edit config/rules.yaml and bump version to invalidate cache</span>
+            </div>
+            <button id="toggle-yaml-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" onclick="toggleYaml()" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-surface-container border border-outline text-on-surface font-label text-label-md hover:bg-surface-container-high hover:border-primary/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-md" class="font-label text-label-md">View Raw YAML</span>
+            </button>
+          </div>
+
+          <!-- High-Density Routing Rules Table (36px row height) -->
+          <div data-component-id="table-compact" data-component-type="table" data-component-variant="compact" class="w-full overflow-x-auto">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="border-b border-outline bg-surface-container-high">
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-muted uppercase w-[18%]">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">RULE NAME</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-muted uppercase w-[44%]">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">DESTINATION TEMPLATE</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-muted uppercase w-[24%]">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">EXTRACTION</span>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm text-on-surface-muted uppercase text-right w-[14%] whitespace-nowrap">
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm">CONFIDENCE THRESHOLD</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline">
+                <tr class="h-9 hover:bg-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-xs">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Artist / Album</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-xs">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">/music/Artist/{artist}/{album} ({year})/</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-xs">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Metadata + Romanize</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-xs text-right">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">80%</span>
+                  </td>
+                </tr>
+
+                <tr class="h-9 hover:bg-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-xs">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Anime</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-xs">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">/music/Anime/{name}/{album} ({year})/</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-xs">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Folder name + Romanize</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-xs text-right">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">85%</span>
+                  </td>
+                </tr>
+
+                <tr class="h-9 hover:bg-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-xs">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Game OST</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-xs">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">/music/Game OSTs/{name}/{album}/</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-xs">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Folder name</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-xs text-right">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">85%</span>
+                  </td>
+                </tr>
+
+                <tr class="h-9 hover:bg-surface-container-high transition-colors duration-state-change">
+                  <td class="px-gutter-md py-gutter-xs">
+                    <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Compilations</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-xs">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">/music/Compilations/{album} ({year})/</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-xs">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Metadata</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-xs text-right">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums">80%</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Optional Raw YAML Drawer (hidden on load) -->
+          <div id="raw-yaml-drawer" hidden class="border-t border-outline bg-surface p-gutter-md">
+            <pre data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted overflow-x-auto">version: 4
+rules:
+  - name: Artist / Album
+    template: &#34;/music/Artist/{artist}/{album} ({year})/&#34;
+    extraction: metadata_romanize
+    min_confidence: 0.80
+  - name: Anime
+    template: &#34;/music/Anime/{name}/{album} ({year})/&#34;
+    extraction: folder_romanize
+    min_confidence: 0.85
+  - name: Game OST
+    template: &#34;/music/Game OSTs/{name}/{album}/&#34;
+    extraction: folder_name
+    min_confidence: 0.85
+  - name: Compilations
+    template: &#34;/music/Compilations/{album} ({year})/&#34;
+    extraction: metadata
+    min_confidence: 0.80</pre>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleYaml() {
+      var drawer = document.getElementById('raw-yaml-drawer');
+      var btn = document.getElementById('toggle-yaml-btn');
+      if (!drawer || !btn) return;
+      var isHidden = drawer.hasAttribute('hidden');
+      if (isHidden) {
+        drawer.removeAttribute('hidden');
+        btn.querySelector('span').textContent = 'Hide Raw YAML';
+      } else {
+        drawer.setAttribute('hidden', '');
+        btn.querySelector('span').textContent = 'View Raw YAML';
+      }
+    }
+  </script>
+
+
+</body></html>
