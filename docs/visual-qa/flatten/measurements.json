@@ -1,68 +1,164 @@
 {
   "probe": {
-    "rule": "inside each .section-body and header.detail-head, no descendant element may have computed border-width > 0 AND border-radius > 0 AND a non-transparent background; the section panel itself is not a descendant",
+    "rule": "inside every .section-body, no layout container may have computed border-width > 0 AND border-radius > 0 AND a non-transparent background. Layout containers are div / section / table elements, plus any direct child of .section-body. Content and controls are excluded from the count: input, select, textarea, button, pre, .btn, .badge, .play-btn, .json",
+    "header": "header.detail-head is scanned with the same filter and reported separately",
     "viewports": {
       "desktop": "1280x900",
       "mobile": "390x844"
     },
     "method": "playwright chromium, page.evaluate over every descendant",
-    "mock": "SOULMATE_MOCK=1 uv run python scripts/preview_ui.py --port 8099",
-    "live": "http://192.168.86.32:8091 (deployed build)"
+    "baseline_app": "git worktree at e5aecbc, SOULMATE_MOCK=1 scripts/preview_ui.py --port 8098",
+    "branch_app": "this worktree, SOULMATE_MOCK=1 scripts/preview_ui.py --port 8099",
+    "live": "http://192.168.86.32:8091 (deployed build, main @ e5aecbc)"
   },
   "mock_preview": {
     "before": {
       "job1-desktop": {
-        "nested_boxes": 18,
-        "elements_scanned": 177,
+        "layout_boxes": 3,
+        "elements_scanned": 32,
+        "per_section": {
+          "Enrich & Import Plan": 2,
+          "Decisions & Events": 1
+        },
+        "offenders": [
+          "div.kv-grid",
+          "form.override-bar",
+          "div.table log-table job-events"
+        ],
+        "header_boxes": 1,
         "overflow": false,
         "scrollWidth": 1280,
         "viewportWidth": 1280
       },
       "job3-desktop": {
-        "nested_boxes": 23,
-        "elements_scanned": 206,
+        "layout_boxes": 3,
+        "elements_scanned": 37,
+        "per_section": {
+          "Enrich & Import Plan": 2,
+          "Decisions & Events": 1
+        },
+        "offenders": [
+          "div.kv-grid",
+          "form.override-bar",
+          "div.table log-table job-events"
+        ],
+        "header_boxes": 1,
         "overflow": false,
         "scrollWidth": 1280,
         "viewportWidth": 1280
       },
       "job6-desktop": {
-        "nested_boxes": 16,
-        "elements_scanned": 145,
+        "layout_boxes": 3,
+        "elements_scanned": 32,
+        "per_section": {
+          "Acquisition": 0,
+          "Enrich & Import Plan": 2,
+          "Decisions & Events": 1
+        },
+        "offenders": [
+          "div.kv-grid",
+          "form.override-bar",
+          "div.table log-table job-events"
+        ],
+        "header_boxes": 1,
         "overflow": false,
         "scrollWidth": 1280,
         "viewportWidth": 1280
       },
       "job10-desktop": {
-        "nested_boxes": 33,
-        "elements_scanned": 405,
+        "layout_boxes": 3,
+        "elements_scanned": 58,
+        "per_section": {
+          "Acquisition": 0,
+          "Enrich & Import Plan": 2,
+          "Decisions & Events": 1
+        },
+        "offenders": [
+          "div.kv-grid",
+          "form.override-bar",
+          "div.table log-table job-events"
+        ],
+        "header_boxes": 1,
         "overflow": false,
         "scrollWidth": 1280,
         "viewportWidth": 1280
       },
       "job1-mobile": {
-        "nested_boxes": 20,
-        "elements_scanned": 177,
+        "layout_boxes": 5,
+        "elements_scanned": 32,
+        "per_section": {
+          "Enrich & Import Plan": 2,
+          "Decisions & Events": 3
+        },
+        "offenders": [
+          "div.kv-grid",
+          "form.override-bar",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item"
+        ],
+        "header_boxes": 1,
         "overflow": false,
         "scrollWidth": 390,
         "viewportWidth": 390
       },
       "job3-mobile": {
-        "nested_boxes": 24,
-        "elements_scanned": 206,
+        "layout_boxes": 4,
+        "elements_scanned": 37,
+        "per_section": {
+          "Enrich & Import Plan": 2,
+          "Decisions & Events": 2
+        },
+        "offenders": [
+          "div.kv-grid",
+          "form.override-bar",
+          "div.log-item",
+          "div.log-item"
+        ],
+        "header_boxes": 1,
         "overflow": false,
         "scrollWidth": 390,
         "viewportWidth": 390
       },
       "job6-mobile": {
-        "nested_boxes": 16,
-        "elements_scanned": 145,
+        "layout_boxes": 3,
+        "elements_scanned": 32,
+        "per_section": {
+          "Acquisition": 0,
+          "Enrich & Import Plan": 2,
+          "Decisions & Events": 1
+        },
+        "offenders": [
+          "div.kv-grid",
+          "form.override-bar",
+          "div.log-item"
+        ],
+        "header_boxes": 1,
         "overflow": false,
         "scrollWidth": 390,
         "viewportWidth": 390
       },
       "job10-mobile": {
-        "nested_boxes": 40,
-        "elements_scanned": 405,
+        "layout_boxes": 10,
+        "elements_scanned": 58,
+        "per_section": {
+          "Acquisition": 0,
+          "Enrich & Import Plan": 2,
+          "Decisions & Events": 8
+        },
+        "offenders": [
+          "div.kv-grid",
+          "form.override-bar",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item"
+        ],
+        "header_boxes": 1,
         "overflow": false,
         "scrollWidth": 390,
         "viewportWidth": 390
@@ -70,57 +166,109 @@
     },
     "after": {
       "job1-desktop": {
-        "nested_boxes": 0,
-        "elements_scanned": 212,
+        "layout_boxes": 0,
+        "elements_scanned": 26,
+        "per_section": {
+          "Enrich & Import Plan": 0,
+          "Decisions & Events": 0
+        },
+        "offenders": [],
+        "header_boxes": 0,
         "overflow": false,
         "scrollWidth": 1280,
         "viewportWidth": 1280
       },
       "job3-desktop": {
-        "nested_boxes": 0,
-        "elements_scanned": 233,
+        "layout_boxes": 0,
+        "elements_scanned": 33,
+        "per_section": {
+          "Enrich & Import Plan": 0,
+          "Decisions & Events": 0
+        },
+        "offenders": [],
+        "header_boxes": 0,
         "overflow": false,
         "scrollWidth": 1280,
         "viewportWidth": 1280
       },
       "job6-desktop": {
-        "nested_boxes": 0,
-        "elements_scanned": 166,
+        "layout_boxes": 0,
+        "elements_scanned": 29,
+        "per_section": {
+          "Acquisition": 0,
+          "Enrich & Import Plan": 0,
+          "Decisions & Events": 0
+        },
+        "offenders": [],
+        "header_boxes": 0,
         "overflow": false,
         "scrollWidth": 1280,
         "viewportWidth": 1280
       },
       "job10-desktop": {
-        "nested_boxes": 0,
-        "elements_scanned": 429,
+        "layout_boxes": 0,
+        "elements_scanned": 55,
+        "per_section": {
+          "Acquisition": 0,
+          "Enrich & Import Plan": 0,
+          "Decisions & Events": 0
+        },
+        "offenders": [],
+        "header_boxes": 0,
         "overflow": false,
         "scrollWidth": 1280,
         "viewportWidth": 1280
       },
       "job1-mobile": {
-        "nested_boxes": 0,
-        "elements_scanned": 212,
+        "layout_boxes": 0,
+        "elements_scanned": 26,
+        "per_section": {
+          "Enrich & Import Plan": 0,
+          "Decisions & Events": 0
+        },
+        "offenders": [],
+        "header_boxes": 0,
         "overflow": false,
         "scrollWidth": 390,
         "viewportWidth": 390
       },
       "job3-mobile": {
-        "nested_boxes": 0,
-        "elements_scanned": 233,
+        "layout_boxes": 0,
+        "elements_scanned": 33,
+        "per_section": {
+          "Enrich & Import Plan": 0,
+          "Decisions & Events": 0
+        },
+        "offenders": [],
+        "header_boxes": 0,
         "overflow": false,
         "scrollWidth": 390,
         "viewportWidth": 390
       },
       "job6-mobile": {
-        "nested_boxes": 0,
-        "elements_scanned": 166,
+        "layout_boxes": 0,
+        "elements_scanned": 29,
+        "per_section": {
+          "Acquisition": 0,
+          "Enrich & Import Plan": 0,
+          "Decisions & Events": 0
+        },
+        "offenders": [],
+        "header_boxes": 0,
         "overflow": false,
         "scrollWidth": 390,
         "viewportWidth": 390
       },
       "job10-mobile": {
-        "nested_boxes": 0,
-        "elements_scanned": 429,
+        "layout_boxes": 0,
+        "elements_scanned": 55,
+        "per_section": {
+          "Acquisition": 0,
+          "Enrich & Import Plan": 0,
+          "Decisions & Events": 0
+        },
+        "offenders": [],
+        "header_boxes": 0,
         "overflow": false,
         "scrollWidth": 390,
         "viewportWidth": 390
@@ -131,71 +279,261 @@
     "note": "the host serves the deployed build, so its template is the pre-change one: 'before' is the deployed page as is; 'after_css_only' re-serves this branch's v2.css through request interception against the same live markup and data",
     "before": {
       "job1-desktop": {
-        "nested_boxes": 244,
-        "elements_scanned": 3020,
+        "layout_boxes": 3,
+        "elements_scanned": 403,
+        "per_section": {
+          "Enrich & Import Plan": 2,
+          "Decisions & Events": 1
+        },
+        "offenders": [
+          "div.kv-grid",
+          "form.override-bar",
+          "div.table log-table job-events"
+        ],
+        "header_boxes": 1,
         "overflow": false,
         "scrollWidth": 1280,
         "viewportWidth": 1280
       },
       "job2-desktop": {
-        "nested_boxes": 47,
-        "elements_scanned": 597,
+        "layout_boxes": 3,
+        "elements_scanned": 82,
+        "per_section": {
+          "Enrich & Import Plan": 2,
+          "Decisions & Events": 1
+        },
+        "offenders": [
+          "div.kv-grid",
+          "form.override-bar",
+          "div.table log-table job-events"
+        ],
+        "header_boxes": 1,
         "overflow": false,
         "scrollWidth": 1280,
         "viewportWidth": 1280
       },
       "job3-desktop": {
-        "nested_boxes": 108,
-        "elements_scanned": 1368,
+        "layout_boxes": 3,
+        "elements_scanned": 173,
+        "per_section": {
+          "Enrich & Import Plan": 2,
+          "Decisions & Events": 1
+        },
+        "offenders": [
+          "div.kv-grid",
+          "form.override-bar",
+          "div.table log-table job-events"
+        ],
+        "header_boxes": 1,
         "overflow": false,
         "scrollWidth": 1280,
         "viewportWidth": 1280
       },
       "job4-desktop": {
-        "nested_boxes": 67,
-        "elements_scanned": 856,
+        "layout_boxes": 3,
+        "elements_scanned": 108,
+        "per_section": {
+          "Enrich & Import Plan": 2,
+          "Decisions & Events": 1
+        },
+        "offenders": [
+          "div.kv-grid",
+          "form.override-bar",
+          "div.table log-table job-events"
+        ],
+        "header_boxes": 1,
         "overflow": false,
         "scrollWidth": 1280,
         "viewportWidth": 1280
       },
       "job5-desktop": {
-        "nested_boxes": 91,
-        "elements_scanned": 1214,
+        "layout_boxes": 3,
+        "elements_scanned": 144,
+        "per_section": {
+          "Enrich & Import Plan": 2,
+          "Decisions & Events": 1
+        },
+        "offenders": [
+          "div.kv-grid",
+          "form.override-bar",
+          "div.table log-table job-events"
+        ],
+        "header_boxes": 1,
         "overflow": false,
         "scrollWidth": 1280,
         "viewportWidth": 1280
       },
       "job1-mobile": {
-        "nested_boxes": 341,
-        "elements_scanned": 3020,
+        "layout_boxes": 100,
+        "elements_scanned": 403,
+        "per_section": {
+          "Enrich & Import Plan": 2,
+          "Decisions & Events": 98
+        },
+        "offenders": [
+          "div.kv-grid",
+          "form.override-bar",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item"
+        ],
+        "header_boxes": 1,
         "overflow": false,
         "scrollWidth": 390,
         "viewportWidth": 390
       },
       "job2-mobile": {
-        "nested_boxes": 61,
-        "elements_scanned": 597,
+        "layout_boxes": 17,
+        "elements_scanned": 82,
+        "per_section": {
+          "Enrich & Import Plan": 2,
+          "Decisions & Events": 15
+        },
+        "offenders": [
+          "div.kv-grid",
+          "form.override-bar",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item"
+        ],
+        "header_boxes": 1,
         "overflow": false,
         "scrollWidth": 390,
         "viewportWidth": 390
       },
       "job3-mobile": {
-        "nested_boxes": 146,
-        "elements_scanned": 1368,
+        "layout_boxes": 41,
+        "elements_scanned": 173,
+        "per_section": {
+          "Enrich & Import Plan": 2,
+          "Decisions & Events": 39
+        },
+        "offenders": [
+          "div.kv-grid",
+          "form.override-bar",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item"
+        ],
+        "header_boxes": 1,
         "overflow": false,
         "scrollWidth": 390,
         "viewportWidth": 390
       },
       "job4-mobile": {
-        "nested_boxes": 90,
-        "elements_scanned": 856,
+        "layout_boxes": 26,
+        "elements_scanned": 108,
+        "per_section": {
+          "Enrich & Import Plan": 2,
+          "Decisions & Events": 24
+        },
+        "offenders": [
+          "div.kv-grid",
+          "form.override-bar",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item"
+        ],
+        "header_boxes": 1,
         "overflow": false,
         "scrollWidth": 390,
         "viewportWidth": 390
       },
       "job5-mobile": {
-        "nested_boxes": 120,
-        "elements_scanned": 1214,
+        "layout_boxes": 32,
+        "elements_scanned": 144,
+        "per_section": {
+          "Enrich & Import Plan": 2,
+          "Decisions & Events": 30
+        },
+        "offenders": [
+          "div.kv-grid",
+          "form.override-bar",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item",
+          "div.log-item"
+        ],
+        "header_boxes": 1,
         "overflow": false,
         "scrollWidth": 390,
         "viewportWidth": 390
@@ -203,71 +541,131 @@
     },
     "after_css_only": {
       "job1-desktop": {
-        "nested_boxes": 0,
-        "elements_scanned": 3020,
+        "layout_boxes": 0,
+        "elements_scanned": 403,
+        "per_section": {
+          "Enrich & Import Plan": 0,
+          "Decisions & Events": 0
+        },
+        "offenders": [],
+        "header_boxes": 0,
         "overflow": false,
         "scrollWidth": 1280,
         "viewportWidth": 1280
       },
       "job2-desktop": {
-        "nested_boxes": 0,
-        "elements_scanned": 597,
+        "layout_boxes": 0,
+        "elements_scanned": 82,
+        "per_section": {
+          "Enrich & Import Plan": 0,
+          "Decisions & Events": 0
+        },
+        "offenders": [],
+        "header_boxes": 0,
         "overflow": false,
         "scrollWidth": 1280,
         "viewportWidth": 1280
       },
       "job3-desktop": {
-        "nested_boxes": 0,
-        "elements_scanned": 1368,
+        "layout_boxes": 0,
+        "elements_scanned": 173,
+        "per_section": {
+          "Enrich & Import Plan": 0,
+          "Decisions & Events": 0
+        },
+        "offenders": [],
+        "header_boxes": 0,
         "overflow": false,
         "scrollWidth": 1280,
         "viewportWidth": 1280
       },
       "job4-desktop": {
-        "nested_boxes": 0,
-        "elements_scanned": 856,
+        "layout_boxes": 0,
+        "elements_scanned": 108,
+        "per_section": {
+          "Enrich & Import Plan": 0,
+          "Decisions & Events": 0
+        },
+        "offenders": [],
+        "header_boxes": 0,
         "overflow": false,
         "scrollWidth": 1280,
         "viewportWidth": 1280
       },
       "job5-desktop": {
-        "nested_boxes": 0,
-        "elements_scanned": 1214,
+        "layout_boxes": 0,
+        "elements_scanned": 144,
+        "per_section": {
+          "Enrich & Import Plan": 0,
+          "Decisions & Events": 0
+        },
+        "offenders": [],
+        "header_boxes": 0,
         "overflow": false,
         "scrollWidth": 1280,
         "viewportWidth": 1280
       },
       "job1-mobile": {
-        "nested_boxes": 0,
-        "elements_scanned": 3020,
+        "layout_boxes": 0,
+        "elements_scanned": 403,
+        "per_section": {
+          "Enrich & Import Plan": 0,
+          "Decisions & Events": 0
+        },
+        "offenders": [],
+        "header_boxes": 0,
         "overflow": false,
         "scrollWidth": 390,
         "viewportWidth": 390
       },
       "job2-mobile": {
-        "nested_boxes": 0,
-        "elements_scanned": 597,
+        "layout_boxes": 0,
+        "elements_scanned": 82,
+        "per_section": {
+          "Enrich & Import Plan": 0,
+          "Decisions & Events": 0
+        },
+        "offenders": [],
+        "header_boxes": 0,
         "overflow": false,
         "scrollWidth": 390,
         "viewportWidth": 390
       },
       "job3-mobile": {
-        "nested_boxes": 0,
-        "elements_scanned": 1368,
+        "layout_boxes": 0,
+        "elements_scanned": 173,
+        "per_section": {
+          "Enrich & Import Plan": 0,
+          "Decisions & Events": 0
+        },
+        "offenders": [],
+        "header_boxes": 0,
         "overflow": false,
         "scrollWidth": 390,
         "viewportWidth": 390
       },
       "job4-mobile": {
-        "nested_boxes": 0,
-        "elements_scanned": 856,
+        "layout_boxes": 0,
+        "elements_scanned": 108,
+        "per_section": {
+          "Enrich & Import Plan": 0,
+          "Decisions & Events": 0
+        },
+        "offenders": [],
+        "header_boxes": 0,
         "overflow": false,
         "scrollWidth": 390,
         "viewportWidth": 390
       },
       "job5-mobile": {
-        "nested_boxes": 0,
-        "elements_scanned": 1214,
+        "layout_boxes": 0,
+        "elements_scanned": 144,
+        "per_section": {
+          "Enrich & Import Plan": 0,
+          "Decisions & Events": 0
+        },
+        "offenders": [],
+        "header_boxes": 0,
         "overflow": false,
         "scrollWidth": 390,
         "viewportWidth": 390
@@ -288,12 +686,16 @@
         "borderLeftWidth": "0px",
         "borderRightWidth": "0px",
         "borderTopLeftRadius": "0px",
-        "backgroundColor": "rgba(0, 0, 0, 0)"
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderTopStyle": "none"
       },
-      "kvGridTemplate": "257px 257px 257px 257px",
       "kvStacked": false,
-      "kvCellBorderTop": "0px",
-      "kvCellBorderRight": "1px",
+      "kvCellFirst": {
+        "tag": "div",
+        "borderTopWidth": "0px",
+        "borderRightWidth": "1px",
+        "borderRadius": "0px"
+      },
       "overrideBar": {
         "tag": "form",
         "borderTopWidth": "0px",
@@ -301,10 +703,12 @@
         "borderLeftWidth": "0px",
         "borderRightWidth": "0px",
         "borderTopLeftRadius": "0px",
-        "backgroundColor": "rgb(28, 32, 41)"
+        "backgroundColor": "rgb(28, 32, 41)",
+        "borderTopStyle": "none"
       },
       "filePlan": {
         "tag": "table",
+        "layout": "fixed",
         "border": "0px",
         "radius": "0px",
         "bg": "rgba(0, 0, 0, 0)",
@@ -317,20 +721,29 @@
           "Lyrics"
         ]
       },
-      "modeLineInSummary": null,
-      "firstBodyChild": "kv-grid",
+      "modeLineInSummary": true,
       "tablist": {
         "tag": "div",
         "backgroundColor": "rgb(28, 32, 41)",
         "borderBottomWidth": "1px",
-        "borderTopWidth": "0px"
+        "borderTopWidth": "0px",
+        "borderTopLeftRadius": "0px"
       },
-      "tabpanelTable": "details.decision",
-      "acquisitionRows": null,
       "eventsTable": {
-        "border": "0px",
-        "radius": "0px",
-        "bg": "rgba(0, 0, 0, 0)"
+        "tag": "div",
+        "borderTopWidth": "0px",
+        "borderTopLeftRadius": "0px",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "jsonPreIsBoxed": {
+        "border": "1px",
+        "radius": "4px",
+        "bg": "rgb(18, 21, 27)"
+      },
+      "badgeIsBoxed": {
+        "border": "1px",
+        "radius": "4px",
+        "bg": "rgba(56, 189, 248, 0.1)"
       }
     },
     "job6-desktop": {
@@ -346,12 +759,16 @@
         "borderLeftWidth": "0px",
         "borderRightWidth": "0px",
         "borderTopLeftRadius": "0px",
-        "backgroundColor": "rgba(0, 0, 0, 0)"
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderTopStyle": "none"
       },
-      "kvGridTemplate": "257px 257px 257px 257px",
       "kvStacked": false,
-      "kvCellBorderTop": "0px",
-      "kvCellBorderRight": "1px",
+      "kvCellFirst": {
+        "tag": "div",
+        "borderTopWidth": "0px",
+        "borderRightWidth": "1px",
+        "borderRadius": "0px"
+      },
       "overrideBar": {
         "tag": "form",
         "borderTopWidth": "0px",
@@ -359,31 +776,33 @@
         "borderLeftWidth": "0px",
         "borderRightWidth": "0px",
         "borderTopLeftRadius": "0px",
-        "backgroundColor": "rgb(28, 32, 41)"
+        "backgroundColor": "rgb(28, 32, 41)",
+        "borderTopStyle": "none"
       },
       "filePlan": null,
-      "modeLineInSummary": null,
-      "firstBodyChild": "kv-grid",
+      "modeLineInSummary": true,
       "tablist": {
         "tag": "div",
         "backgroundColor": "rgb(28, 32, 41)",
         "borderBottomWidth": "1px",
-        "borderTopWidth": "0px"
-      },
-      "tabpanelTable": "details.decision",
-      "acquisitionRows": {
-        "borderTop": "1px",
-        "children": [
-          "div.acq-row",
-          "div.acq-row",
-          "div.acq-row",
-          "div.acq-row"
-        ]
+        "borderTopWidth": "0px",
+        "borderTopLeftRadius": "0px"
       },
       "eventsTable": {
-        "border": "0px",
-        "radius": "0px",
-        "bg": "rgba(0, 0, 0, 0)"
+        "tag": "div",
+        "borderTopWidth": "0px",
+        "borderTopLeftRadius": "0px",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "jsonPreIsBoxed": {
+        "border": "1px",
+        "radius": "4px",
+        "bg": "rgb(18, 21, 27)"
+      },
+      "badgeIsBoxed": {
+        "border": "1px",
+        "radius": "4px",
+        "bg": "rgba(56, 189, 248, 0.1)"
       }
     },
     "job1-mobile": {
@@ -399,12 +818,16 @@
         "borderLeftWidth": "0px",
         "borderRightWidth": "0px",
         "borderTopLeftRadius": "0px",
-        "backgroundColor": "rgba(0, 0, 0, 0)"
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "borderTopStyle": "none"
       },
-      "kvGridTemplate": "364px",
       "kvStacked": true,
-      "kvCellBorderTop": "0px",
-      "kvCellBorderRight": "0px",
+      "kvCellFirst": {
+        "tag": "div",
+        "borderTopWidth": "0px",
+        "borderRightWidth": "0px",
+        "borderRadius": "0px"
+      },
       "overrideBar": {
         "tag": "form",
         "borderTopWidth": "0px",
@@ -412,10 +835,12 @@
         "borderLeftWidth": "0px",
         "borderRightWidth": "0px",
         "borderTopLeftRadius": "0px",
-        "backgroundColor": "rgb(28, 32, 41)"
+        "backgroundColor": "rgb(28, 32, 41)",
+        "borderTopStyle": "none"
       },
       "filePlan": {
         "tag": "table",
+        "layout": "fixed",
         "border": "0px",
         "radius": "0px",
         "bg": "rgba(0, 0, 0, 0)",
@@ -428,20 +853,29 @@
           "Lyrics"
         ]
       },
-      "modeLineInSummary": null,
-      "firstBodyChild": "kv-grid",
+      "modeLineInSummary": true,
       "tablist": {
         "tag": "div",
         "backgroundColor": "rgb(28, 32, 41)",
         "borderBottomWidth": "1px",
-        "borderTopWidth": "0px"
+        "borderTopWidth": "0px",
+        "borderTopLeftRadius": "0px"
       },
-      "tabpanelTable": "details.decision",
-      "acquisitionRows": null,
       "eventsTable": {
-        "border": "0px",
-        "radius": "0px",
-        "bg": "rgba(0, 0, 0, 0)"
+        "tag": "div",
+        "borderTopWidth": "0px",
+        "borderTopLeftRadius": "0px",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "jsonPreIsBoxed": {
+        "border": "1px",
+        "radius": "4px",
+        "bg": "rgb(18, 21, 27)"
+      },
+      "badgeIsBoxed": {
+        "border": "1px",
+        "radius": "4px",
+        "bg": "rgba(56, 189, 248, 0.1)"
       }
     }
   },
