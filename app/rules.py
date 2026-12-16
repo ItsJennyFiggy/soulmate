@@ -1,0 +1,69 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import yaml
+
+
+@dataclass
+class RoutingRule:
+    id: str
+    dir: str
+    description: str = ""
+
+
+@dataclass
+class TaskPolicy:
+    threshold: float = 0.8
+    escalate: bool = True
+    samples: int | None = None
+
+
+@dataclass
+class Rules:
+    version: int
+    library_root: str
+    routing: list[RoutingRule]
+    routing_hints: list[dict]
+    romanization: dict
+    lyrics: dict
+    decisions: dict
+    providers: dict
+    budget_usd_monthly: float
+    path_allowlist: list[str]
+    raw: dict = field(default_factory=dict)
+
+    def routing_choices(self) -> list[dict]:
+        return [{"id": r.id, "label": f"{r.id} -> {r.dir}"} for r in self.routing]
+
+    def task_policy(self, task_type: str, default_samples: int) -> TaskPolicy:
+        t = (self.decisions.get("tasks") or {}).get(task_type, {})
+        base = self.decisions.get("default_threshold", 0.8)
+        return TaskPolicy(
+            threshold=float(t.get("threshold", base)),
+            escalate=bool(t.get("escalate", True)),
+            samples=int(t["samples"]) if t.get("samples") else None or default_samples,
+        )
+
+    def provider_order(self) -> list[str]:
+        return list((self.providers.get("fallback_order") or ["mistral_chat"]))
+
+
+def load_rules(path: Path) -> Rules:
+    data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+    routing = [RoutingRule(id=r["id"], dir=r["dir"], description=r.get("description", ""))
+               for r in data.get("routing", [])]
+    return Rules(
+        version=int(data.get("version", 1)),
+        library_root=str(data.get("library_root", "/data/media/music")),
+        routing=routing,
+        routing_hints=list(data.get("routing_hints", [])),
+        romanization=dict(data.get("romanization", {})),
+        lyrics=dict(data.get("lyrics", {})),
+        decisions=dict(data.get("decisions", {})),
+        providers=dict(data.get("providers", {})),
+        budget_usd_monthly=float(data.get("budget_usd_monthly", 25.0)),
+        path_allowlist=[str(p) for p in data.get("path_allowlist", [])],
+        raw=data,
+    )

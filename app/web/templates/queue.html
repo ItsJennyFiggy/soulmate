@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Queue — slskd search</h2>
+<form method="get" action="/queue">
+  <input type="text" name="q" value="{{ results.q if results else '' }}" placeholder="artist - title" size="40">
+  <button>Search</button>
+</form>
+{% if results and results.error %}<p class="err">{{ results.error }}</p>{% endif %}
+{% if results and results.responses %}
+<table>
+<tr><th>user</th><th>slots</th><th>queue</th><th>files</th><th>action</th></tr>
+{% for r in results.responses %}
+<tr>
+  <td>{{ r.username }}</td><td>{{ r.freeUploadSlots }}</td><td>{{ r.queueLength }}</td>
+  <td>
+    {{ r.audio_count }} audio / {{ r.files | length }} total
+    <details><summary>files</summary><pre>{% for f in r.files %}{{ f.name }} ({{ f.size }}){% if not loop.last %}
+{% endif %}{% endfor %}</pre></details>
+  </td>
+  <td>
+    {% if r.audio_count %}
+    <form method="post" action="/queue/download">
+      <input type="hidden" name="username" value="{{ r.username }}">
+      <input type="hidden" name="files" value='{{ r.files_json }}'>
+      <button>Download folder ({{ r.audio_count }} files)</button>
+    </form>
+    {% endif %}
+  </td>
+</tr>
+{% endfor %}
+</table>
+{% elif results %}<p class="muted">no results</p>{% endif %}
+{% endblock %}

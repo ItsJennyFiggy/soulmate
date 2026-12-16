@@ -1,0 +1,267 @@
+from __future__ import annotations
+
+import json
+import sqlite3
+import threading
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    source_path TEXT NOT NULL UNIQUE,
+    staging_path TEXT,
+    state TEXT NOT NULL DEFAULT 'discovered',
+    hints_json TEXT NOT NULL DEFAULT '{}',
+    overrides_json TEXT NOT NULL DEFAULT '{}',
+    plan_json TEXT,
+    error TEXT,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_items_state ON items(state);
+
+CREATE TABLE IF NOT EXISTS decisions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cache_key TEXT NOT NULL UNIQUE,
+    task_type TEXT NOT NULL,
+    item_id INTEGER REFERENCES items(id),
+    choices_json TEXT NOT NULL,
+    context_json TEXT NOT NULL,
+    result_json TEXT NOT NULL,
+    distribution_json TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    model TEXT NOT NULL,
+    choice TEXT NOT NULL,
+    confidence REAL NOT NULL,
+    status TEXT NOT NULL,               -- auto | review
+    cached INTEGER NOT NULL DEFAULT 0,
+    cost_usd REAL NOT NULL DEFAULT 0,
+    latency_ms INTEGER NOT NULL DEFAULT 0,
+    prompt_sha256 TEXT,
+    prompt_json TEXT,                   -- only populated when debug=true
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_decisions_item ON decisions(item_id);
+CREATE INDEX IF NOT EXISTS idx_decisions_task ON decisions(task_type);
+
+CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts TEXT NOT NULL,
+    item_id INTEGER REFERENCES items(id),
+    stage TEXT NOT NULL,
+    level TEXT NOT NULL,
+    event TEXT NOT NULL,
+    data_json TEXT NOT NULL DEFAULT '{}'
+);
+CREATE INDEX IF NOT EXISTS idx_events_item ON events(item_id);
+CREATE INDEX IF NOT EXISTS idx_events_ts ON events(ts);
+
+CREATE TABLE IF NOT EXISTS mb_cache (
+    key TEXT PRIMARY KEY,
+    payload_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    started_at TEXT NOT NULL,
+    finished_at TEXT,
+    dry_run INTEGER NOT NULL,
+    summary_json TEXT NOT NULL DEFAULT '{}'
+);
+"""
+
+_write_lock = threading.Lock()
+
+
+def now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def connect(db_path: Path) -> sqlite3.Connection:
+    conn = sqlite3.connect(str(db_path), timeout=30)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA foreign_keys=ON")
+    return conn
+
+
+def init_db(db_path: Path) -> None:
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    with connect(db_path) as conn:
+        conn.executescript(SCHEMA)
+
+
+def _dump(obj: Any) -> str:
+    return json.dumps(obj, ensure_ascii=False, default=str)
+
+
+# --- items -----------------------------------------------------------------
+
+def insert_item(db_path: Path, name: str, source_path: str, hints: dict) -> int | None:
+    with _write_lock, connect(db_path) as conn:
+        cur = conn.execute(
+            "INSERT OR IGNORE INTO items (name, source_path, hints_json, created_at, updated_at)"
+            " VALUES (?,?,?,?,?)",
+            (name, source_path, _dump(hints), now_iso(), now_iso()),
+        )
+        return cur.lastrowid if cur.rowcount else None
+
+
+def list_items(db_path: Path, state: str | None = None) -> list[dict]:
+    q = "SELECT * FROM items"
+    args: tuple = ()
+    if state:
+        q += " WHERE state=?"
+        args = (state,)
+    q += " ORDER BY id DESC"
+    with connect(db_path) as conn:
+        return [dict(r) for r in conn.execute(q, args)]
+
+
+def get_item(db_path: Path, item_id: int) -> dict | None:
+    with connect(db_path) as conn:
+        row = conn.execute("SELECT * FROM items WHERE id=?", (item_id,)).fetchone()
+        return dict(row) if row else None
+
+
+def get_item_by_source(db_path: Path, source_path: str) -> dict | None:
+    with connect(db_path) as conn:
+        row = conn.execute("SELECT * FROM items WHERE source_path=?", (source_path,)).fetchone()
+        return dict(row) if row else None
+
+
+def update_item(db_path: Path, item_id: int, **fields: Any) -> None:
+    fields["updated_at"] = now_iso()
+    cols = ", ".join(f"{k}=?" for k in fields)
+    with _write_lock, connect(db_path) as conn:
+        conn.execute(f"UPDATE items SET {cols} WHERE id=?", (*fields.values(), item_id))
+
+
+# --- decisions ---------------------------------------------------------------
+
+def get_decision_by_cache(db_path: Path, cache_key: str) -> dict | None:
+    with connect(db_path) as conn:
+        row = conn.execute("SELECT * FROM decisions WHERE cache_key=?", (cache_key,)).fetchone()
+        return dict(row) if row else None
+
+
+def insert_decision(db_path: Path, rec: dict) -> int:
+    with _write_lock, connect(db_path) as conn:
+        cur = conn.execute(
+            """INSERT INTO decisions
+               (cache_key, task_type, item_id, choices_json, context_json, result_json,
+                distribution_json, provider, model, choice, confidence, status, cached,
+                cost_usd, latency_ms, prompt_sha256, prompt_json, created_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (
+                rec["cache_key"], rec["task_type"], rec.get("item_id"),
+                _dump(rec["choices"]), _dump(rec["context"]), _dump(rec["result"]),
+                _dump(rec["distribution"]), rec["provider"], rec["model"], rec["choice"],
+                rec["confidence"], rec["status"], int(rec.get("cached", False)),
+                rec.get("cost_usd", 0.0), rec.get("latency_ms", 0),
+                rec.get("prompt_sha256"), rec.get("prompt_json"), now_iso(),
+            ),
+        )
+        return cur.lastrowid
+
+
+def list_decisions(db_path: Path, item_id: int | None = None, limit: int = 200) -> list[dict]:
+    q = "SELECT * FROM decisions"
+    args: list = []
+    if item_id is not None:
+        q += " WHERE item_id=?"
+        args.append(item_id)
+    q += " ORDER BY id DESC LIMIT ?"
+    args.append(limit)
+    with connect(db_path) as conn:
+        return [dict(r) for r in conn.execute(q, args)]
+
+
+def month_spend_usd(db_path: Path) -> float:
+    month = now_iso()[:7]
+    with connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT COALESCE(SUM(cost_usd),0) AS s FROM decisions WHERE substr(created_at,1,7)=?",
+            (month,),
+        ).fetchone()
+        return float(row["s"])
+
+
+# --- events (audit log) --------------------------------------------------------
+
+def insert_event(db_path: Path, item_id: int | None, stage: str, level: str, event: str, data: dict) -> int:
+    with _write_lock, connect(db_path) as conn:
+        cur = conn.execute(
+            "INSERT INTO events (ts, item_id, stage, level, event, data_json) VALUES (?,?,?,?,?,?)",
+            (now_iso(), item_id, stage, level, event, _dump(data)),
+        )
+        return cur.lastrowid
+
+
+def list_events(
+    db_path: Path,
+    level: str | None = None,
+    stage: str | None = None,
+    item_id: int | None = None,
+    q: str | None = None,
+    limit: int = 500,
+) -> list[dict]:
+    sql = "SELECT * FROM events"
+    where, args = [], []
+    if level:
+        where.append("level=?")
+        args.append(level.upper())
+    if stage:
+        where.append("stage=?")
+        args.append(stage)
+    if item_id is not None:
+        where.append("item_id=?")
+        args.append(item_id)
+    if q:
+        where.append("(event LIKE ? OR data_json LIKE ?)")
+        args.extend([f"%{q}%", f"%{q}%"])
+    if where:
+        sql += " WHERE " + " AND ".join(where)
+    sql += " ORDER BY id DESC LIMIT ?"
+    args.append(limit)
+    with connect(db_path) as conn:
+        return [dict(r) for r in conn.execute(sql, args)]
+
+
+# --- generic cache -------------------------------------------------------------
+
+def cache_get(db_path: Path, key: str) -> Any | None:
+    with connect(db_path) as conn:
+        row = conn.execute("SELECT payload_json FROM mb_cache WHERE key=?", (key,)).fetchone()
+        return json.loads(row["payload_json"]) if row else None
+
+
+def cache_put(db_path: Path, key: str, payload: Any) -> None:
+    with _write_lock, connect(db_path) as conn:
+        conn.execute(
+            "INSERT OR REPLACE INTO mb_cache (key, payload_json, created_at) VALUES (?,?,?)",
+            (key, _dump(payload), now_iso()),
+        )
+
+
+# --- runs ----------------------------------------------------------------------
+
+def start_run(db_path: Path, dry_run: bool) -> int:
+    with _write_lock, connect(db_path) as conn:
+        cur = conn.execute(
+            "INSERT INTO runs (started_at, dry_run, summary_json) VALUES (?,?, '{}')",
+            (now_iso(), int(dry_run)),
+        )
+        return cur.lastrowid
+
+
+def finish_run(db_path: Path, run_id: int, summary: dict) -> None:
+    with _write_lock, connect(db_path) as conn:
+        conn.execute(
+            "UPDATE runs SET finished_at=?, summary_json=? WHERE id=?",
+            (now_iso(), _dump(summary), run_id),
+        )

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Item #{{ item.id }}: {{ item.name }}</h2>
+<p class="muted">source: {{ item.source_path }} &middot; state: <span class="state {{ item.state }}">{{ item.state }}</span>
+&middot; hints: {{ item.hints }}
+{% if item.error %}<br><span class="err">error: {{ item.error }}</span>{% endif %}</p>
+
+{% if plan %}
+<h3>Plan {% if plan.needs_review %}<span class="warn">(needs review)</span>{% endif %}</h3>
+<p>rule: <b>{{ plan.rule }}</b> &rarr; destination: <code>{{ plan.destination_dir }}</code></p>
+{% if plan.romanized %}<p>romanized: <code>{{ plan.romanized }}</code></p>{% endif %}
+{% if plan.metadata and plan.metadata.release %}<p>MusicBrainz release: <code>{{ plan.metadata.release.title }} ({{ plan.metadata.release.id }})</code></p>{% endif %}
+<table>
+<tr><th>src</th><th>dst (rel)</th><th>tags</th><th>lyrics</th></tr>
+{% for f in plan.files %}
+<tr>
+  <td class="muted">{{ f.src }}</td>
+  <td><code>{{ f.dst_rel }}</code></td>
+  <td class="muted">{{ f.tags }}</td>
+  <td>{% if f.has_lyrics %}<span class="ok">yes</span>{% else %}<span class="muted">no</span>{% endif %}</td>
+</tr>
+{% endfor %}
+</table>
+<h4>Force routing rule</h4>
+<form method="post" action="/items/{{ item.id }}/force_rule">
+  <select name="rule">
+  {% for r in rules.routing %}<option value="{{ r.id }}" {% if plan.rule == r.id %}selected{% endif %}>{{ r.id }} -> {{ r.dir }}</option>{% endfor %}
+  </select>
+  <button class="warn">Override + re-plan</button>
+</form>
+{% else %}
+<p class="muted">no plan yet — press Plan on the inbox.</p>
+{% endif %}
+
+<h3>Decisions</h3>
+<table>
+<tr><th>task</th><th>choice</th><th>conf</th><th>status</th><th>provider/model</th><th>distribution</th></tr>
+{% for d in decisions %}
+<tr>
+  <td>{{ d.task_type }}</td>
+  <td>{{ d.choice }}</td>
+  <td>{{ '%.2f'|format(d.confidence) }}</td>
+  <td>{{ d.status }}{% if d.cached %} (cached){% endif %}</td>
+  <td class="muted">{{ d.provider }} / {{ d.model }}</td>
+  <td><details><summary>dist</summary><pre>{{ d.distribution_json }}</pre></details></td>
+</tr>
+{% else %}<tr><td colspan="6" class="muted">none</td></tr>{% endfor %}
+</table>
+
+<h3>Trace</h3>
+<table>
+<tr><th>ts</th><th>stage</th><th>level</th><th>event</th><th>data</th></tr>
+{% for e in events %}
+<tr>
+  <td class="muted">{{ e.ts }}</td><td>{{ e.stage }}</td>
+  <td class="{{ 'err' if e.level=='ERROR' else ('warn' if e.level=='WARNING' else 'muted') }}">{{ e.level }}</td>
+  <td>{{ e.event }}</td>
+  <td><details><summary>data</summary><pre>{{ e.data_json }}</pre></details></td>
+</tr>
+{% endfor %}
+</table>
+{% endblock %}

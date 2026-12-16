@@ -1,0 +1,85 @@
+# Needle rules — copy to config/rules.yaml and edit.
+# All behavior policy lives here: routing, romanization, lyrics, decision
+# thresholds, provider order, budget. Bump `version` when you change rules:
+# it is part of every decision cache key.
+version: 1
+
+library_root: /data/media/music
+
+# Routing rules. The classifier decision picks exactly one rule id.
+# Directory templates support: {artist} {album} {title} {game_title}
+# {series} {year} {catalog} {format} — filled from item hints and metadata.
+# Keep ids stable; they appear in decision records and cache keys.
+routing:
+  - id: game_nintendo
+    dir: "Nintendo OSTs/{game_title}"
+    description: "Game soundtrack published by Nintendo"
+  - id: game_other
+    dir: "Game OSTs - Non-Nintendo/{game_title}"
+    description: "Game soundtrack not published by Nintendo"
+  - id: game_remix
+    dir: "Game Remixes and Covers/{game_title}"
+    description: "Unofficial remixes/covers of game music"
+  - id: anime
+    dir: "Anime/{series}"
+    description: "Anime series soundtrack / theme collection"
+  - id: compilations
+    dir: "Compilations/{album}"
+    description: "Various-artists compilation"
+  - id: artist_album
+    dir: "{artist}/{album}"
+    description: "Regular artist album (default)"
+
+# Hints used to pre-classify without an LLM call (deterministic fast path).
+# `keywords` are matched case-insensitively against the item/dir name and tags.
+routing_hints:
+  - rule: game_nintendo
+    keywords: ["nintendo", "zelda", "mario", "kirby", "pokemon", "metroid", "smash bros"]
+  - rule: anime
+    keywords: ["ost", "soundtrack", "anime", "gekiban", "ongakushuu"]
+
+romanization:
+  style: hepburn
+  # keep the original script in tags; romanized form goes to title/dir names
+  keep_original_tag: true
+  original_tag_field: comment
+
+lyrics:
+  provider: lrclib
+  sidecar_template: "{track_basename}.lrc"
+  min_confidence: 0.6
+
+# Per-task decision policy. threshold = min top-probability to auto-accept.
+# escalate = retry once with the strong/reasoning model before review.
+decisions:
+  samples: 5
+  default_threshold: 0.8
+  tasks:
+    classify:
+      threshold: 0.8
+      escalate: true
+    pick_release:
+      threshold: 0.7
+      escalate: true
+    romanize:
+      threshold: 0.85
+      escalate: true
+    rank_search:
+      threshold: 0.6
+      escalate: false
+    lyrics_match:
+      threshold: 0.75
+      escalate: false
+
+# Provider fallback order; first configured provider that answers wins.
+providers:
+  fallback_order: [mistral_chat, systemone, jev]
+
+budget_usd_monthly: 25
+
+# Write operations are only allowed under these roots.
+path_allowlist:
+  - /data/slskd/complete
+  - /data/needle/staging
+  - /data/needle/quarantine
+  - /data/media/music

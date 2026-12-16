@@ -1,0 +1,49 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+secrets/
+credentials/
+*token*
+*secret*
+*password*
+
+# Local state and runtime data
+/data/
+/storage/
+/quarantine/
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.log
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.uv/
+uv.lock.override
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+*~
+
+# Misc
+*.tmp
+tmp/

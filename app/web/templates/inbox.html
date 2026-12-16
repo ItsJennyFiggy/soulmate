@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Inbox</h2>
+<form class="inline" method="post" action="/scan"><button>Scan slskd complete dir</button></form>
+{% if request.query_params.get('scanned') %}<p class="ok">scanned: {{ request.query_params.get('scanned') }} new item(s)</p>{% endif %}
+<table>
+<tr><th>id</th><th>name</th><th>hints</th><th>state</th><th>actions</th></tr>
+{% for it in items %}
+<tr>
+  <td>{{ it.id }}</td>
+  <td><a href="/items/{{ it.id }}">{{ it.name }}</a></td>
+  <td class="muted">{{ it.hints }}</td>
+  <td><span class="state {{ it.state }}">{{ it.state }}</span></td>
+  <td>
+    <form class="inline" method="post" action="/items/{{ it.id }}/run"><button>Plan</button></form>
+    <form class="inline" method="post" action="/items/{{ it.id }}/import"><button class="warn">Import</button></form>
+  </td>
+</tr>
+{% else %}
+<tr><td colspan="5" class="muted">no items yet — scan the slskd complete dir</td></tr>
+{% endfor %}
+</table>
+{% endblock %}

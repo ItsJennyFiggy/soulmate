@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Review queue</h2>
+{% if not items and not decisions %}<p class="ok">nothing needs review.</p>{% endif %}
+{% if items %}
+<h3>Items needing review</h3>
+<table>
+<tr><th>id</th><th>name</th><th>state</th></tr>
+{% for it in items %}<tr><td>{{ it.id }}</td><td><a href="/items/{{ it.id }}">{{ it.name }}</a></td><td>{{ it.state }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% if decisions %}
+<h3>Low-confidence decisions</h3>
+<table>
+<tr><th>id</th><th>item</th><th>task</th><th>choice</th><th>conf</th><th>distribution</th><th>model</th></tr>
+{% for d in decisions %}
+<tr>
+  <td>{{ d.id }}</td><td><a href="/items/{{ d.item_id }}">{{ d.item_id }}</a></td><td>{{ d.task_type }}</td>
+  <td>{{ d.choice }}</td><td>{{ '%.2f'|format(d.confidence) }}</td>
+  <td><details><summary>dist</summary><pre>{{ d.distribution_json }}</pre></details></td>
+  <td class="muted">{{ d.provider }}/{{ d.model }}</td>
+</tr>
+{% endfor %}
+</table>
+<p class="muted">Open an item to see full context and override the routing rule.</p>
+{% endif %}
+{% endblock %}

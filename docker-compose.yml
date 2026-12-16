@@ -1,0 +1,30 @@
+# Standalone compose for Needle. To run inside an existing stack that also
+# runs slskd, copy the `needle` service into that stack's compose file, join the
+# network containing slskd, and set NEEDLE_SLSKD_BASE_URL=http://slskd:5030.
+services:
+  needle:
+    build: .
+    container_name: needle
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-file: "5"
+        max-size: "10m"
+    ports:
+      - "${NEEDLE_PORT:-8091}:8091"
+    env_file:
+      - .env
+    environment:
+      NEEDLE_RULES_PATH: /app/config/rules.yaml
+      NEEDLE_SLSKD_COMPLETE_DIR: /data/slskd/complete
+      NEEDLE_STAGING_DIR: /data/needle/staging
+      NEEDLE_QUARANTINE_DIR: /data/needle/quarantine
+      NEEDLE_LIBRARY_DIR: /data/media/music
+    volumes:
+      - ./config:/app/config:ro
+      - needle_data:/app/data
+      - ${NEEDLE_STORAGE_ROOT:-/data}:/data
+
+volumes:
+  needle_data:

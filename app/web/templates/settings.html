@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Settings</h2>
+<table>
+<tr><th>key</th><th>value</th></tr>
+<tr><td>dry_run</td><td class="{{ 'warn' if info.dry_run else 'ok' }}">{{ info.dry_run }}</td></tr>
+<tr><td>debug (full prompts in audit log)</td><td>{{ info.debug }}</td></tr>
+<tr><td>rules file</td><td>{{ info.rules_path }} (version {{ info.rules_version }})</td></tr>
+<tr><td>library root</td><td><code>{{ info.library_root }}</code></td></tr>
+<tr><td>providers configured</td><td>{{ info.providers_configured }}</td></tr>
+<tr><td>provider fallback order</td><td>{{ info.provider_order }}</td></tr>
+<tr><td>slskd</td><td>{{ info.slskd_base_url }} {% if info.slskd_configured %}<span class="ok">configured</span>{% else %}<span class="warn">no API key</span>{% endif %}</td></tr>
+<tr><td>samples per decision</td><td>{{ info.samples }}</td></tr>
+<tr><td>monthly budget</td><td>${{ info.budget_usd_monthly }} — spent ${{ info.spend_usd_this_month }} this month, ${{ info.budget_remaining_usd }} remaining</td></tr>
+<tr><td>path allowlist</td><td><code>{{ info.path_allowlist }}</code></td></tr>
+</table>
+<h3>Routing rules</h3>
+<table>
+<tr><th>id</th><th>dir template</th></tr>
+{% for r in info.routing %}<tr><td>{{ r.id }}</td><td><code>{{ r.dir }}</code></td></tr>{% endfor %}
+</table>
+<p class="muted">Edit rules in the mounted config file and restart; bump <code>version</code> to invalidate decision caches.</p>
+{% endblock %}
