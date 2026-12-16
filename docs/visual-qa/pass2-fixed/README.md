@@ -12,9 +12,10 @@ Both states were captured against the same recipe: mock preview
 `before/` is the branch as it stood before this pass; `after/` is this branch.
 
 The mock database was reseeded between the two sets, so the *counts* in a chip or
-the event table differ slightly (15 jobs in the before run, 10 in the after run —
-the after run was reseeded clean). Every measured geometry below is independent
-of those counts.
+the event table differ slightly (15 jobs in the before run; the after run was
+reseeded clean to 10 and the delete-flow demo then removed one seeded want job, so
+the final shots show 9). Every measured geometry below is independent of those
+counts.
 
 `measurements.json` holds the after-state DOM probes for all 16 screen states;
 the delete-flow screenshots were taken last, after the demo delete.
