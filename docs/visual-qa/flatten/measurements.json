@@ -1,0 +1,498 @@
+{
+  "probe": {
+    "rule": "inside each .section-body and header.detail-head, no descendant element may have computed border-width > 0 AND border-radius > 0 AND a non-transparent background; the section panel itself is not a descendant",
+    "viewports": {
+      "desktop": "1280x900",
+      "mobile": "390x844"
+    },
+    "method": "playwright chromium, page.evaluate over every descendant",
+    "mock": "SOULMATE_MOCK=1 uv run python scripts/preview_ui.py --port 8099",
+    "live": "http://192.168.86.32:8091 (deployed build)"
+  },
+  "mock_preview": {
+    "before": {
+      "job1-desktop": {
+        "nested_boxes": 18,
+        "elements_scanned": 177,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "job3-desktop": {
+        "nested_boxes": 23,
+        "elements_scanned": 206,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "job6-desktop": {
+        "nested_boxes": 16,
+        "elements_scanned": 145,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "job10-desktop": {
+        "nested_boxes": 33,
+        "elements_scanned": 405,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "job1-mobile": {
+        "nested_boxes": 20,
+        "elements_scanned": 177,
+        "overflow": false,
+        "scrollWidth": 390,
+        "viewportWidth": 390
+      },
+      "job3-mobile": {
+        "nested_boxes": 24,
+        "elements_scanned": 206,
+        "overflow": false,
+        "scrollWidth": 390,
+        "viewportWidth": 390
+      },
+      "job6-mobile": {
+        "nested_boxes": 16,
+        "elements_scanned": 145,
+        "overflow": false,
+        "scrollWidth": 390,
+        "viewportWidth": 390
+      },
+      "job10-mobile": {
+        "nested_boxes": 40,
+        "elements_scanned": 405,
+        "overflow": false,
+        "scrollWidth": 390,
+        "viewportWidth": 390
+      }
+    },
+    "after": {
+      "job1-desktop": {
+        "nested_boxes": 0,
+        "elements_scanned": 212,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "job3-desktop": {
+        "nested_boxes": 0,
+        "elements_scanned": 233,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "job6-desktop": {
+        "nested_boxes": 0,
+        "elements_scanned": 166,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "job10-desktop": {
+        "nested_boxes": 0,
+        "elements_scanned": 429,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "job1-mobile": {
+        "nested_boxes": 0,
+        "elements_scanned": 212,
+        "overflow": false,
+        "scrollWidth": 390,
+        "viewportWidth": 390
+      },
+      "job3-mobile": {
+        "nested_boxes": 0,
+        "elements_scanned": 233,
+        "overflow": false,
+        "scrollWidth": 390,
+        "viewportWidth": 390
+      },
+      "job6-mobile": {
+        "nested_boxes": 0,
+        "elements_scanned": 166,
+        "overflow": false,
+        "scrollWidth": 390,
+        "viewportWidth": 390
+      },
+      "job10-mobile": {
+        "nested_boxes": 0,
+        "elements_scanned": 429,
+        "overflow": false,
+        "scrollWidth": 390,
+        "viewportWidth": 390
+      }
+    }
+  },
+  "live_host": {
+    "note": "the host serves the deployed build, so its template is the pre-change one: 'before' is the deployed page as is; 'after_css_only' re-serves this branch's v2.css through request interception against the same live markup and data",
+    "before": {
+      "job1-desktop": {
+        "nested_boxes": 244,
+        "elements_scanned": 3020,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "job2-desktop": {
+        "nested_boxes": 47,
+        "elements_scanned": 597,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "job3-desktop": {
+        "nested_boxes": 108,
+        "elements_scanned": 1368,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "job4-desktop": {
+        "nested_boxes": 67,
+        "elements_scanned": 856,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "job5-desktop": {
+        "nested_boxes": 91,
+        "elements_scanned": 1214,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "job1-mobile": {
+        "nested_boxes": 341,
+        "elements_scanned": 3020,
+        "overflow": false,
+        "scrollWidth": 390,
+        "viewportWidth": 390
+      },
+      "job2-mobile": {
+        "nested_boxes": 61,
+        "elements_scanned": 597,
+        "overflow": false,
+        "scrollWidth": 390,
+        "viewportWidth": 390
+      },
+      "job3-mobile": {
+        "nested_boxes": 146,
+        "elements_scanned": 1368,
+        "overflow": false,
+        "scrollWidth": 390,
+        "viewportWidth": 390
+      },
+      "job4-mobile": {
+        "nested_boxes": 90,
+        "elements_scanned": 856,
+        "overflow": false,
+        "scrollWidth": 390,
+        "viewportWidth": 390
+      },
+      "job5-mobile": {
+        "nested_boxes": 120,
+        "elements_scanned": 1214,
+        "overflow": false,
+        "scrollWidth": 390,
+        "viewportWidth": 390
+      }
+    },
+    "after_css_only": {
+      "job1-desktop": {
+        "nested_boxes": 0,
+        "elements_scanned": 3020,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "job2-desktop": {
+        "nested_boxes": 0,
+        "elements_scanned": 597,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "job3-desktop": {
+        "nested_boxes": 0,
+        "elements_scanned": 1368,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "job4-desktop": {
+        "nested_boxes": 0,
+        "elements_scanned": 856,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "job5-desktop": {
+        "nested_boxes": 0,
+        "elements_scanned": 1214,
+        "overflow": false,
+        "scrollWidth": 1280,
+        "viewportWidth": 1280
+      },
+      "job1-mobile": {
+        "nested_boxes": 0,
+        "elements_scanned": 3020,
+        "overflow": false,
+        "scrollWidth": 390,
+        "viewportWidth": 390
+      },
+      "job2-mobile": {
+        "nested_boxes": 0,
+        "elements_scanned": 597,
+        "overflow": false,
+        "scrollWidth": 390,
+        "viewportWidth": 390
+      },
+      "job3-mobile": {
+        "nested_boxes": 0,
+        "elements_scanned": 1368,
+        "overflow": false,
+        "scrollWidth": 390,
+        "viewportWidth": 390
+      },
+      "job4-mobile": {
+        "nested_boxes": 0,
+        "elements_scanned": 856,
+        "overflow": false,
+        "scrollWidth": 390,
+        "viewportWidth": 390
+      },
+      "job5-mobile": {
+        "nested_boxes": 0,
+        "elements_scanned": 1214,
+        "overflow": false,
+        "scrollWidth": 390,
+        "viewportWidth": 390
+      }
+    }
+  },
+  "after_structure": {
+    "job1-desktop": {
+      "header": {
+        "tag": "header",
+        "borderBottomWidth": "1px",
+        "borderTopWidth": "0px"
+      },
+      "kvGrid": {
+        "tag": "div",
+        "borderTopWidth": "0px",
+        "borderBottomWidth": "1px",
+        "borderLeftWidth": "0px",
+        "borderRightWidth": "0px",
+        "borderTopLeftRadius": "0px",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "kvGridTemplate": "257px 257px 257px 257px",
+      "kvStacked": false,
+      "kvCellBorderTop": "0px",
+      "kvCellBorderRight": "1px",
+      "overrideBar": {
+        "tag": "form",
+        "borderTopWidth": "0px",
+        "borderBottomWidth": "1px",
+        "borderLeftWidth": "0px",
+        "borderRightWidth": "0px",
+        "borderTopLeftRadius": "0px",
+        "backgroundColor": "rgb(28, 32, 41)"
+      },
+      "filePlan": {
+        "tag": "table",
+        "border": "0px",
+        "radius": "0px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "thead": true,
+        "cols": [
+          "Source file",
+          "\u2192",
+          "Destination filename",
+          "Tags",
+          "Lyrics"
+        ]
+      },
+      "modeLineInSummary": null,
+      "firstBodyChild": "kv-grid",
+      "tablist": {
+        "tag": "div",
+        "backgroundColor": "rgb(28, 32, 41)",
+        "borderBottomWidth": "1px",
+        "borderTopWidth": "0px"
+      },
+      "tabpanelTable": "details.decision",
+      "acquisitionRows": null,
+      "eventsTable": {
+        "border": "0px",
+        "radius": "0px",
+        "bg": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "job6-desktop": {
+      "header": {
+        "tag": "header",
+        "borderBottomWidth": "1px",
+        "borderTopWidth": "0px"
+      },
+      "kvGrid": {
+        "tag": "div",
+        "borderTopWidth": "0px",
+        "borderBottomWidth": "1px",
+        "borderLeftWidth": "0px",
+        "borderRightWidth": "0px",
+        "borderTopLeftRadius": "0px",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "kvGridTemplate": "257px 257px 257px 257px",
+      "kvStacked": false,
+      "kvCellBorderTop": "0px",
+      "kvCellBorderRight": "1px",
+      "overrideBar": {
+        "tag": "form",
+        "borderTopWidth": "0px",
+        "borderBottomWidth": "1px",
+        "borderLeftWidth": "0px",
+        "borderRightWidth": "0px",
+        "borderTopLeftRadius": "0px",
+        "backgroundColor": "rgb(28, 32, 41)"
+      },
+      "filePlan": null,
+      "modeLineInSummary": null,
+      "firstBodyChild": "kv-grid",
+      "tablist": {
+        "tag": "div",
+        "backgroundColor": "rgb(28, 32, 41)",
+        "borderBottomWidth": "1px",
+        "borderTopWidth": "0px"
+      },
+      "tabpanelTable": "details.decision",
+      "acquisitionRows": {
+        "borderTop": "1px",
+        "children": [
+          "div.acq-row",
+          "div.acq-row",
+          "div.acq-row",
+          "div.acq-row"
+        ]
+      },
+      "eventsTable": {
+        "border": "0px",
+        "radius": "0px",
+        "bg": "rgba(0, 0, 0, 0)"
+      }
+    },
+    "job1-mobile": {
+      "header": {
+        "tag": "header",
+        "borderBottomWidth": "1px",
+        "borderTopWidth": "0px"
+      },
+      "kvGrid": {
+        "tag": "div",
+        "borderTopWidth": "0px",
+        "borderBottomWidth": "1px",
+        "borderLeftWidth": "0px",
+        "borderRightWidth": "0px",
+        "borderTopLeftRadius": "0px",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      },
+      "kvGridTemplate": "364px",
+      "kvStacked": true,
+      "kvCellBorderTop": "0px",
+      "kvCellBorderRight": "0px",
+      "overrideBar": {
+        "tag": "form",
+        "borderTopWidth": "0px",
+        "borderBottomWidth": "1px",
+        "borderLeftWidth": "0px",
+        "borderRightWidth": "0px",
+        "borderTopLeftRadius": "0px",
+        "backgroundColor": "rgb(28, 32, 41)"
+      },
+      "filePlan": {
+        "tag": "table",
+        "border": "0px",
+        "radius": "0px",
+        "bg": "rgba(0, 0, 0, 0)",
+        "thead": true,
+        "cols": [
+          "Source file",
+          "\u2192",
+          "Destination filename",
+          "Tags",
+          "Lyrics"
+        ]
+      },
+      "modeLineInSummary": null,
+      "firstBodyChild": "kv-grid",
+      "tablist": {
+        "tag": "div",
+        "backgroundColor": "rgb(28, 32, 41)",
+        "borderBottomWidth": "1px",
+        "borderTopWidth": "0px"
+      },
+      "tabpanelTable": "details.decision",
+      "acquisitionRows": null,
+      "eventsTable": {
+        "border": "0px",
+        "radius": "0px",
+        "bg": "rgba(0, 0, 0, 0)"
+      }
+    }
+  },
+  "after_interactions": {
+    "job1-desktop": {
+      "sections": 2,
+      "collapsed_open": false,
+      "collapsed_body_visible": false,
+      "expanded_open": true,
+      "expanded_body_visible": true,
+      "events_panel_visible": true,
+      "decisions_panel_hidden": true,
+      "decisions_back": true,
+      "override_form": "/jobs/1/force_rule",
+      "play_buttons": 0
+    },
+    "job3-desktop": {
+      "sections": 2,
+      "collapsed_open": false,
+      "collapsed_body_visible": false,
+      "expanded_open": true,
+      "expanded_body_visible": true,
+      "events_panel_visible": true,
+      "decisions_panel_hidden": true,
+      "decisions_back": true,
+      "override_form": "/jobs/3/force_rule",
+      "play_buttons": 0
+    },
+    "job6-desktop": {
+      "sections": 3,
+      "collapsed_open": false,
+      "collapsed_body_visible": false,
+      "expanded_open": true,
+      "expanded_body_visible": true,
+      "events_panel_visible": true,
+      "decisions_panel_hidden": true,
+      "decisions_back": true,
+      "override_form": "/jobs/6/force_rule",
+      "play_buttons": 0
+    },
+    "job10-desktop": {
+      "sections": 3,
+      "collapsed_open": false,
+      "collapsed_body_visible": false,
+      "expanded_open": true,
+      "expanded_body_visible": true,
+      "events_panel_visible": true,
+      "decisions_panel_hidden": true,
+      "decisions_back": true,
+      "override_form": "/jobs/10/force_rule",
+      "play_buttons": 0
+    }
+  }
+}
