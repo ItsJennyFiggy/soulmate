@@ -1,0 +1,27 @@
+<header class="statusbar">
+  <div class="statusbar-inner">
+    <a class="brand" href="/" aria-label="soulmate jobs">
+      <span class="brand-mark" aria-hidden="true">s</span>
+      <span class="brand-word">soulmate</span>
+    </a>
+    <span class="status-sep" aria-hidden="true"></span>
+    <div class="status-item" data-state="{{ slskd_state }}" title="slskd: {{ slskd_label }}">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="status-name">slskd</span>
+      <span class="status-value">{{ slskd_label }}</span>
+    </div>
+    <span class="status-spacer" aria-hidden="true"></span>
+    <span class="badge badge-mode" data-tone="{{ 'bad' if not dry_run else 'warn' }}"
+          title="Write mode is read-only here; configured by SOULMATE_DRY_RUN in the app">
+      {{ "LIVE" if not dry_run else "DRY RUN" }}
+    </span>
+    <div class="status-item budget desktop-only" title="LLM budget ledger this month">
+      <span class="mono status-budget">{{ spend_label }}</span>
+      <span class="mono status-muted">/ {{ cap_label }}</span>
+    </div>
+    <span class="pill pill-model mono desktop-only" title="Active decision model">{{ model }}</span>
+    <a class="icon-btn" href="{{ request.url }}" title="Refresh status" aria-label="Refresh status">
+      {% from "v2/_ui.html" import icon %}{{ icon("refresh", "icon-14") }}
+    </a>
+  </div>
+</header>

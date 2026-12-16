@@ -1,0 +1,9 @@
+{# Expandable pretty-JSON block with a copy button. `text` is pre-serialized
+   by the router so templates never call json.dumps. #}
+<details class="json-block">
+  <summary>JSON</summary>
+  <div class="json-body">
+    <pre class="json mono">{{ text }}</pre>
+    <button type="button" class="btn btn-sm json-copy" data-copy>Copy</button>
+  </div>
+</details>

@@ -1,0 +1,25 @@
+{% from "v2/_ui.html" import pipeline %}
+<div class="tr job-row" role="row" data-state="{{ job.state }}" data-job-id="{{ job.id }}">
+  <div class="cell job-main" role="cell">
+    <a class="job-title row-link" href="/jobs/{{ job.id }}">{{ job.title }}</a>
+    <span class="job-sub">{{ job.subtitle }}</span>
+    {% if job.error %}<span class="job-error" title="{{ job.error }}">{{ job.error }}</span>{% endif %}
+  </div>
+  <div class="cell job-state" role="cell">
+    <span class="badge" data-tone="{{ job.state_tone }}">{{ job.state_label }}</span>
+  </div>
+  <div class="cell job-pipeline" role="cell">
+    {{ pipeline(job.pipeline) }}
+  </div>
+  <div class="cell actions" role="cell">
+    {% if job.action %}
+      {% if job.action.kind == "review" %}
+      <a class="btn btn-sm btn-outline" href="/review">Review</a>
+      {% else %}
+      <button class="btn btn-sm btn-outline" type="button"
+              data-stub="{{ job.action.label }} wires up after merge">{{ job.action.label }}</button>
+      {% endif %}
+    {% endif %}
+  </div>
+  <span class="row-chevron" aria-hidden="true">›</span>
+</div>

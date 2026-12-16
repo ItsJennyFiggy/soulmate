@@ -1,0 +1,15 @@
+<details class="log-item">
+  <summary class="tr log-row">
+    <span class="cell log-time mono" title="{{ e.ts }}">{{ e.time }}</span>
+    <span class="cell"><span class="badge" data-tone="{{ e.level_tone }}">{{ e.level }}</span></span>
+    <span class="cell log-stage mono">{{ e.stage }}</span>
+    <span class="cell log-job mono">{% if e.job %}#{{ e.job }}{% else %}—{% endif %}</span>
+    <span class="cell log-event">{{ e.event }}</span>
+    <span class="cell log-data mono" title="{{ e.summary }}">{{ e.summary }}</span>
+    <span class="log-chev" aria-hidden="true">›</span>
+  </summary>
+  <div class="log-drawer">
+    <pre class="json mono">{{ e.json }}</pre>
+    <button type="button" class="btn btn-sm json-copy" data-copy>Copy JSON</button>
+  </div>
+</details>

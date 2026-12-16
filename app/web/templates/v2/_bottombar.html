@@ -1,0 +1,13 @@
+{% from "v2/_ui.html" import icon %}
+<nav class="bottombar" aria-label="Primary navigation">
+  {% for item in nav_items %}
+  <a class="bottombar-item{{ ' is-active' if item.active }}" href="{{ item.href }}"
+     {% if item.active %}aria-current="page"{% endif %}>
+    <span class="bottombar-icon-wrap">
+      {{ icon(item.icon, "bottombar-icon") }}
+      {% if item.badge %}<span class="bottombar-badge">{{ item.badge }}</span>{% endif %}
+    </span>
+    <span class="bottombar-label">{{ item.label }}</span>
+  </a>
+  {% endfor %}
+</nav>
