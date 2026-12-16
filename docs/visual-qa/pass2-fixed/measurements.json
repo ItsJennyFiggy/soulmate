@@ -1,0 +1,1439 @@
+{
+  "jobs-desktop": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "innerWidth": 1280,
+    "overflow": 0,
+    "statusbar": {
+      "chip": {
+        "x": 704,
+        "y": 10,
+        "w": 130,
+        "h": 20
+      },
+      "chipText": "slskd: Connected",
+      "chipBg": "rgb(15, 17, 21)",
+      "chipBorder": "rgb(38, 42, 52)",
+      "mode": {
+        "x": 841,
+        "y": 10,
+        "w": 64,
+        "h": 20
+      },
+      "budget": {
+        "x": 913,
+        "y": 12,
+        "w": 138,
+        "h": 16
+      },
+      "model": {
+        "x": 1059,
+        "y": 10,
+        "w": 169,
+        "h": 20
+      },
+      "modelTitle": "deepseek-v4-1-flash-1017",
+      "meter": {
+        "x": 1011,
+        "y": 17,
+        "w": 40,
+        "h": 6
+      },
+      "meterFillWidth": 2,
+      "clusterWidth": 524
+    },
+    "filters": {
+      "activeText": "All9",
+      "activeBg": "rgb(28, 32, 41)",
+      "activeCountColor": "rgb(56, 189, 248)",
+      "inactiveCounts": [
+        [
+          "Acquiring5",
+          "rgb(107, 114, 128)"
+        ],
+        [
+          "Needs Review1",
+          "rgb(245, 158, 11)"
+        ],
+        [
+          "Ready to Import1",
+          "rgb(16, 185, 129)"
+        ],
+        [
+          "Failed1",
+          "rgb(244, 63, 94)"
+        ],
+        [
+          "Imported1",
+          "rgb(107, 114, 128)"
+        ]
+      ],
+      "flexWrap": "wrap",
+      "scrollWidth": 1030,
+      "clientWidth": 1030,
+      "scrolls": false
+    },
+    "touch": {
+      "playBtn": null,
+      "btnSm": {
+        "x": 1147,
+        "y": 432,
+        "w": 48,
+        "h": 26
+      },
+      "tab": null,
+      "filter": {
+        "x": 230,
+        "y": 122,
+        "w": 48,
+        "h": 28
+      }
+    },
+    "system": null,
+    "jobDetail": null,
+    "search": null,
+    "review": null,
+    "log": null
+  },
+  "job-1-desktop": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "innerWidth": 1280,
+    "overflow": 0,
+    "statusbar": {
+      "chip": {
+        "x": 704,
+        "y": 10,
+        "w": 130,
+        "h": 20
+      },
+      "chipText": "slskd: Connected",
+      "chipBg": "rgb(15, 17, 21)",
+      "chipBorder": "rgb(38, 42, 52)",
+      "mode": {
+        "x": 841,
+        "y": 10,
+        "w": 64,
+        "h": 20
+      },
+      "budget": {
+        "x": 913,
+        "y": 12,
+        "w": 138,
+        "h": 16
+      },
+      "model": {
+        "x": 1059,
+        "y": 10,
+        "w": 169,
+        "h": 20
+      },
+      "modelTitle": "deepseek-v4-1-flash-1017",
+      "meter": {
+        "x": 1011,
+        "y": 17,
+        "w": 40,
+        "h": 6
+      },
+      "meterFillWidth": 2,
+      "clusterWidth": 524
+    },
+    "filters": null,
+    "touch": {
+      "playBtn": null,
+      "btnSm": {
+        "x": 1194,
+        "y": 824,
+        "w": 45,
+        "h": 22
+      },
+      "tab": {
+        "x": 241,
+        "y": 655,
+        "w": 102,
+        "h": 34
+      },
+      "filter": null
+    },
+    "system": null,
+    "jobDetail": {
+      "kvColumns": "250.5px 250.5px 250.5px 250.5px",
+      "kvCells": [
+        "Metadata match",
+        "Romanization",
+        "Lyrics match",
+        "Destination"
+      ],
+      "metaPairs": [
+        "CatalogUCCJ-9080",
+        "Year2007",
+        "FormatFLAC",
+        "Originakiko"
+      ],
+      "statusLabels": [
+        "Auto-applied"
+      ]
+    },
+    "search": null,
+    "review": null,
+    "log": null
+  },
+  "job-3-desktop": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "innerWidth": 1280,
+    "overflow": 0,
+    "statusbar": {
+      "chip": {
+        "x": 704,
+        "y": 10,
+        "w": 130,
+        "h": 20
+      },
+      "chipText": "slskd: Connected",
+      "chipBg": "rgb(15, 17, 21)",
+      "chipBorder": "rgb(38, 42, 52)",
+      "mode": {
+        "x": 841,
+        "y": 10,
+        "w": 64,
+        "h": 20
+      },
+      "budget": {
+        "x": 913,
+        "y": 12,
+        "w": 138,
+        "h": 16
+      },
+      "model": {
+        "x": 1059,
+        "y": 10,
+        "w": 169,
+        "h": 20
+      },
+      "modelTitle": "deepseek-v4-1-flash-1017",
+      "meter": {
+        "x": 1011,
+        "y": 17,
+        "w": 40,
+        "h": 6
+      },
+      "meterFillWidth": 2,
+      "clusterWidth": 524
+    },
+    "filters": null,
+    "touch": {
+      "playBtn": null,
+      "btnSm": {
+        "x": 1194,
+        "y": 808,
+        "w": 45,
+        "h": 22
+      },
+      "tab": {
+        "x": 241,
+        "y": 597,
+        "w": 102,
+        "h": 34
+      },
+      "filter": null
+    },
+    "system": null,
+    "jobDetail": {
+      "kvColumns": "250.5px 250.5px 250.5px 250.5px",
+      "kvCells": [
+        "Metadata match",
+        "Romanization",
+        "Lyrics match",
+        "Destination"
+      ],
+      "metaPairs": [
+        "Year2026",
+        "FormatFLAC",
+        "Originbt"
+      ],
+      "statusLabels": [
+        "Needs review",
+        "Auto-applied",
+        "Needs review"
+      ]
+    },
+    "search": null,
+    "review": null,
+    "log": null
+  },
+  "job-6-desktop": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "innerWidth": 1280,
+    "overflow": 0,
+    "statusbar": {
+      "chip": {
+        "x": 704,
+        "y": 10,
+        "w": 130,
+        "h": 20
+      },
+      "chipText": "slskd: Connected",
+      "chipBg": "rgb(15, 17, 21)",
+      "chipBorder": "rgb(38, 42, 52)",
+      "mode": {
+        "x": 841,
+        "y": 10,
+        "w": 64,
+        "h": 20
+      },
+      "budget": {
+        "x": 913,
+        "y": 12,
+        "w": 138,
+        "h": 16
+      },
+      "model": {
+        "x": 1059,
+        "y": 10,
+        "w": 169,
+        "h": 20
+      },
+      "modelTitle": "deepseek-v4-1-flash-1017",
+      "meter": {
+        "x": 1011,
+        "y": 17,
+        "w": 40,
+        "h": 6
+      },
+      "meterFillWidth": 2,
+      "clusterWidth": 524
+    },
+    "filters": null,
+    "touch": {
+      "playBtn": null,
+      "btnSm": {
+        "x": 1196,
+        "y": 362,
+        "w": 45,
+        "h": 22
+      },
+      "tab": {
+        "x": 241,
+        "y": 826,
+        "w": 102,
+        "h": 34
+      },
+      "filter": null
+    },
+    "system": null,
+    "jobDetail": {
+      "kvColumns": "250.5px 250.5px 250.5px 250.5px",
+      "kvCells": [
+        "Metadata match",
+        "Romanization",
+        "Lyrics match",
+        "Destination"
+      ],
+      "metaPairs": [
+        "Year2026",
+        "FormatFLAC",
+        "Wantthe new Vaundy album, lossless if possible"
+      ],
+      "statusLabels": [
+        "Auto-applied"
+      ]
+    },
+    "search": null,
+    "review": null,
+    "log": null
+  },
+  "search-desktop": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "innerWidth": 1280,
+    "overflow": 0,
+    "statusbar": {
+      "chip": {
+        "x": 704,
+        "y": 10,
+        "w": 130,
+        "h": 20
+      },
+      "chipText": "slskd: Connected",
+      "chipBg": "rgb(15, 17, 21)",
+      "chipBorder": "rgb(38, 42, 52)",
+      "mode": {
+        "x": 841,
+        "y": 10,
+        "w": 64,
+        "h": 20
+      },
+      "budget": {
+        "x": 913,
+        "y": 12,
+        "w": 138,
+        "h": 16
+      },
+      "model": {
+        "x": 1059,
+        "y": 10,
+        "w": 169,
+        "h": 20
+      },
+      "modelTitle": "deepseek-v4-1-flash-1017",
+      "meter": {
+        "x": 1011,
+        "y": 17,
+        "w": 40,
+        "h": 6
+      },
+      "meterFillWidth": 2,
+      "clusterWidth": 524
+    },
+    "filters": null,
+    "touch": {
+      "playBtn": null,
+      "btnSm": {
+        "x": 1159,
+        "y": 160,
+        "w": 101,
+        "h": 26
+      },
+      "tab": null,
+      "filter": null
+    },
+    "system": null,
+    "jobDetail": null,
+    "search": {
+      "peerNameHeights": [
+        17,
+        17,
+        17
+      ],
+      "peerTrust": [
+        "0%",
+        "new peer",
+        "new peer"
+      ],
+      "trustBars": 1,
+      "filesText": "2 unlocked 79.0 MB",
+      "filesHeight": 30
+    },
+    "review": null,
+    "log": null
+  },
+  "review-desktop": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "innerWidth": 1280,
+    "overflow": 0,
+    "statusbar": {
+      "chip": {
+        "x": 704,
+        "y": 10,
+        "w": 130,
+        "h": 20
+      },
+      "chipText": "slskd: Connected",
+      "chipBg": "rgb(15, 17, 21)",
+      "chipBorder": "rgb(38, 42, 52)",
+      "mode": {
+        "x": 841,
+        "y": 10,
+        "w": 64,
+        "h": 20
+      },
+      "budget": {
+        "x": 913,
+        "y": 12,
+        "w": 138,
+        "h": 16
+      },
+      "model": {
+        "x": 1059,
+        "y": 10,
+        "w": 169,
+        "h": 20
+      },
+      "modelTitle": "deepseek-v4-1-flash-1017",
+      "meter": {
+        "x": 1011,
+        "y": 17,
+        "w": 40,
+        "h": 6
+      },
+      "meterFillWidth": 2,
+      "clusterWidth": 524
+    },
+    "filters": {
+      "activeText": "All decisions3",
+      "activeBg": "rgb(28, 32, 41)",
+      "activeCountColor": "rgb(56, 189, 248)",
+      "inactiveCounts": [
+        [
+          "Folder rule1",
+          "rgb(107, 114, 128)"
+        ],
+        [
+          "Lyrics match1",
+          "rgb(107, 114, 128)"
+        ],
+        [
+          "Romanization1",
+          "rgb(107, 114, 128)"
+        ]
+      ],
+      "flexWrap": "wrap",
+      "scrollWidth": 1030,
+      "clientWidth": 1030,
+      "scrolls": false
+    },
+    "touch": {
+      "playBtn": null,
+      "btnSm": {
+        "x": 1162,
+        "y": 989,
+        "w": 85,
+        "h": 26
+      },
+      "tab": null,
+      "filter": {
+        "x": 230,
+        "y": 117,
+        "w": 103,
+        "h": 28
+      }
+    },
+    "system": null,
+    "jobDetail": null,
+    "search": null,
+    "review": {
+      "metaHeight": 30,
+      "metaText": "60% confidence\u00b7 mock/mock-model\u00b7 $0.0033\u00b7 420 ms",
+      "separators": 9
+    },
+    "log": null
+  },
+  "system-desktop": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "innerWidth": 1280,
+    "overflow": 0,
+    "statusbar": {
+      "chip": {
+        "x": 704,
+        "y": 10,
+        "w": 130,
+        "h": 20
+      },
+      "chipText": "slskd: Connected",
+      "chipBg": "rgb(15, 17, 21)",
+      "chipBorder": "rgb(38, 42, 52)",
+      "mode": {
+        "x": 841,
+        "y": 10,
+        "w": 64,
+        "h": 20
+      },
+      "budget": {
+        "x": 913,
+        "y": 12,
+        "w": 138,
+        "h": 16
+      },
+      "model": {
+        "x": 1059,
+        "y": 10,
+        "w": 169,
+        "h": 20
+      },
+      "modelTitle": "deepseek-v4-1-flash-1017",
+      "meter": {
+        "x": 1011,
+        "y": 17,
+        "w": 40,
+        "h": 6
+      },
+      "meterFillWidth": 2,
+      "clusterWidth": 524
+    },
+    "filters": null,
+    "touch": {
+      "playBtn": null,
+      "btnSm": null,
+      "tab": null,
+      "filter": null
+    },
+    "system": {
+      "panels": [
+        {
+          "x": 230,
+          "y": 183,
+          "w": 510,
+          "h": 346
+        },
+        {
+          "x": 750,
+          "y": 183,
+          "w": 510,
+          "h": 346
+        },
+        {
+          "x": 230,
+          "y": 539,
+          "w": 1030,
+          "h": 410
+        }
+      ],
+      "pctUsed": "0.1% used",
+      "bar": {
+        "x": 243,
+        "y": 268,
+        "w": 484,
+        "h": 8
+      },
+      "fill": {
+        "x": 243,
+        "y": 268,
+        "w": 4,
+        "h": 8
+      },
+      "barRole": "progressbar",
+      "hasCapMarker": true,
+      "headRows": 3,
+      "runtime": [
+        {
+          "height": 66,
+          "text": "Write mode Dry-Run (preview only) Import mode: move"
+        },
+        {
+          "height": 66,
+          "text": "slskd API Mock no network calls"
+        },
+        {
+          "height": 66,
+          "text": "Debug logging Off (prompt hashes only) SOULMATE_DEBUG=false"
+        },
+        {
+          "height": 66,
+          "text": "Decision sampling N = 5 votes \u00b7 Cache ON Bumping rules v1 clears the cache"
+        }
+      ],
+      "subtab": {
+        "x": 309,
+        "y": 58,
+        "w": 116,
+        "h": 28
+      },
+      "subtabRadius": "4px",
+      "subtabBg": "rgba(56, 189, 248, 0.1)"
+    },
+    "jobDetail": null,
+    "search": null,
+    "review": null,
+    "log": null
+  },
+  "event-log-desktop": {
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "innerWidth": 1280,
+    "overflow": 0,
+    "statusbar": {
+      "chip": {
+        "x": 704,
+        "y": 10,
+        "w": 130,
+        "h": 20
+      },
+      "chipText": "slskd: Connected",
+      "chipBg": "rgb(15, 17, 21)",
+      "chipBorder": "rgb(38, 42, 52)",
+      "mode": {
+        "x": 841,
+        "y": 10,
+        "w": 64,
+        "h": 20
+      },
+      "budget": {
+        "x": 913,
+        "y": 12,
+        "w": 138,
+        "h": 16
+      },
+      "model": {
+        "x": 1059,
+        "y": 10,
+        "w": 169,
+        "h": 20
+      },
+      "modelTitle": "deepseek-v4-1-flash-1017",
+      "meter": {
+        "x": 1011,
+        "y": 17,
+        "w": 40,
+        "h": 6
+      },
+      "meterFillWidth": 2,
+      "clusterWidth": 524
+    },
+    "filters": null,
+    "touch": {
+      "playBtn": null,
+      "btnSm": {
+        "x": 1201,
+        "y": 229,
+        "w": 48,
+        "h": 26
+      },
+      "tab": null,
+      "filter": {
+        "x": 230,
+        "y": 157,
+        "w": 54,
+        "h": 28
+      }
+    },
+    "system": null,
+    "jobDetail": null,
+    "search": null,
+    "review": null,
+    "log": {
+      "copyOpacity": "0",
+      "copyIsIcon": true,
+      "tailPill": {
+        "x": 1101,
+        "y": 223,
+        "w": 92,
+        "h": 32
+      },
+      "tailRadius": "999px",
+      "rowHeight": 30
+    }
+  },
+  "jobs-mobile": {
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "innerWidth": 390,
+    "overflow": 0,
+    "statusbar": {
+      "chip": {
+        "x": 51,
+        "y": 10,
+        "w": 108,
+        "h": 18
+      },
+      "chipText": "slskd: Connected",
+      "chipBg": "rgb(15, 17, 21)",
+      "chipBorder": "rgb(38, 42, 52)",
+      "mode": {
+        "x": 163,
+        "y": 10,
+        "w": 55,
+        "h": 17
+      },
+      "budget": {
+        "x": 222,
+        "y": 12,
+        "w": 78,
+        "h": 14
+      },
+      "model": {
+        "x": 304,
+        "y": 10,
+        "w": 76,
+        "h": 18
+      },
+      "modelTitle": "deepseek-v4-1-flash-1017",
+      "meter": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "meterFillWidth": 0,
+      "clusterWidth": 329
+    },
+    "filters": {
+      "activeText": "All9",
+      "activeBg": "rgb(28, 32, 41)",
+      "activeCountColor": "rgb(56, 189, 248)",
+      "inactiveCounts": [
+        [
+          "Acquiring5",
+          "rgb(107, 114, 128)"
+        ],
+        [
+          "Needs Review1",
+          "rgb(245, 158, 11)"
+        ],
+        [
+          "Ready to Import1",
+          "rgb(16, 185, 129)"
+        ],
+        [
+          "Failed1",
+          "rgb(244, 63, 94)"
+        ],
+        [
+          "Imported1",
+          "rgb(107, 114, 128)"
+        ]
+      ],
+      "flexWrap": "nowrap",
+      "scrollWidth": 561,
+      "clientWidth": 390,
+      "scrolls": true
+    },
+    "touch": {
+      "playBtn": null,
+      "btnSm": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "tab": null,
+      "filter": {
+        "x": 12,
+        "y": 112,
+        "w": 48,
+        "h": 36
+      }
+    },
+    "system": null,
+    "jobDetail": null,
+    "search": null,
+    "review": null,
+    "log": null
+  },
+  "job-1-mobile": {
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "innerWidth": 390,
+    "overflow": 0,
+    "statusbar": {
+      "chip": {
+        "x": 51,
+        "y": 10,
+        "w": 108,
+        "h": 18
+      },
+      "chipText": "slskd: Connected",
+      "chipBg": "rgb(15, 17, 21)",
+      "chipBorder": "rgb(38, 42, 52)",
+      "mode": {
+        "x": 163,
+        "y": 10,
+        "w": 55,
+        "h": 17
+      },
+      "budget": {
+        "x": 222,
+        "y": 12,
+        "w": 78,
+        "h": 14
+      },
+      "model": {
+        "x": 304,
+        "y": 10,
+        "w": 76,
+        "h": 18
+      },
+      "modelTitle": "deepseek-v4-1-flash-1017",
+      "meter": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "meterFillWidth": 0,
+      "clusterWidth": 329
+    },
+    "filters": null,
+    "touch": {
+      "playBtn": null,
+      "btnSm": {
+        "x": 312,
+        "y": 1243,
+        "w": 45,
+        "h": 36
+      },
+      "tab": {
+        "x": 23,
+        "y": 1059,
+        "w": 102,
+        "h": 38
+      },
+      "filter": null
+    },
+    "system": null,
+    "jobDetail": {
+      "kvColumns": "342px",
+      "kvCells": [
+        "Metadata match",
+        "Romanization",
+        "Lyrics match",
+        "Destination"
+      ],
+      "metaPairs": [
+        "CatalogUCCJ-9080",
+        "Year2007",
+        "FormatFLAC",
+        "Originakiko"
+      ],
+      "statusLabels": [
+        "Auto-applied"
+      ]
+    },
+    "search": null,
+    "review": null,
+    "log": null
+  },
+  "job-3-mobile": {
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "innerWidth": 390,
+    "overflow": 0,
+    "statusbar": {
+      "chip": {
+        "x": 51,
+        "y": 10,
+        "w": 108,
+        "h": 18
+      },
+      "chipText": "slskd: Connected",
+      "chipBg": "rgb(15, 17, 21)",
+      "chipBorder": "rgb(38, 42, 52)",
+      "mode": {
+        "x": 163,
+        "y": 10,
+        "w": 55,
+        "h": 17
+      },
+      "budget": {
+        "x": 222,
+        "y": 12,
+        "w": 78,
+        "h": 14
+      },
+      "model": {
+        "x": 304,
+        "y": 10,
+        "w": 76,
+        "h": 18
+      },
+      "modelTitle": "deepseek-v4-1-flash-1017",
+      "meter": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "meterFillWidth": 0,
+      "clusterWidth": 329
+    },
+    "filters": null,
+    "touch": {
+      "playBtn": null,
+      "btnSm": {
+        "x": 312,
+        "y": 1194,
+        "w": 45,
+        "h": 36
+      },
+      "tab": {
+        "x": 23,
+        "y": 968,
+        "w": 102,
+        "h": 38
+      },
+      "filter": null
+    },
+    "system": null,
+    "jobDetail": {
+      "kvColumns": "342px",
+      "kvCells": [
+        "Metadata match",
+        "Romanization",
+        "Lyrics match",
+        "Destination"
+      ],
+      "metaPairs": [
+        "Year2026",
+        "FormatFLAC",
+        "Originbt"
+      ],
+      "statusLabels": [
+        "Needs review",
+        "Auto-applied",
+        "Needs review"
+      ]
+    },
+    "search": null,
+    "review": null,
+    "log": null
+  },
+  "job-6-mobile": {
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "innerWidth": 390,
+    "overflow": 0,
+    "statusbar": {
+      "chip": {
+        "x": 51,
+        "y": 10,
+        "w": 108,
+        "h": 18
+      },
+      "chipText": "slskd: Connected",
+      "chipBg": "rgb(15, 17, 21)",
+      "chipBorder": "rgb(38, 42, 52)",
+      "mode": {
+        "x": 163,
+        "y": 10,
+        "w": 55,
+        "h": 17
+      },
+      "budget": {
+        "x": 222,
+        "y": 12,
+        "w": 78,
+        "h": 14
+      },
+      "model": {
+        "x": 304,
+        "y": 10,
+        "w": 76,
+        "h": 18
+      },
+      "modelTitle": "deepseek-v4-1-flash-1017",
+      "meter": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "meterFillWidth": 0,
+      "clusterWidth": 329
+    },
+    "filters": null,
+    "touch": {
+      "playBtn": null,
+      "btnSm": {
+        "x": 316,
+        "y": 421,
+        "w": 45,
+        "h": 36
+      },
+      "tab": {
+        "x": 23,
+        "y": 991,
+        "w": 102,
+        "h": 38
+      },
+      "filter": null
+    },
+    "system": null,
+    "jobDetail": {
+      "kvColumns": "342px",
+      "kvCells": [
+        "Metadata match",
+        "Romanization",
+        "Lyrics match",
+        "Destination"
+      ],
+      "metaPairs": [
+        "Year2026",
+        "FormatFLAC",
+        "Wantthe new Vaundy album, lossless if possible"
+      ],
+      "statusLabels": [
+        "Auto-applied"
+      ]
+    },
+    "search": null,
+    "review": null,
+    "log": null
+  },
+  "search-mobile": {
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "innerWidth": 390,
+    "overflow": 0,
+    "statusbar": {
+      "chip": {
+        "x": 51,
+        "y": 10,
+        "w": 108,
+        "h": 18
+      },
+      "chipText": "slskd: Connected",
+      "chipBg": "rgb(15, 17, 21)",
+      "chipBorder": "rgb(38, 42, 52)",
+      "mode": {
+        "x": 163,
+        "y": 10,
+        "w": 55,
+        "h": 17
+      },
+      "budget": {
+        "x": 222,
+        "y": 12,
+        "w": 78,
+        "h": 14
+      },
+      "model": {
+        "x": 304,
+        "y": 10,
+        "w": 76,
+        "h": 18
+      },
+      "modelTitle": "deepseek-v4-1-flash-1017",
+      "meter": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "meterFillWidth": 0,
+      "clusterWidth": 329
+    },
+    "filters": null,
+    "touch": {
+      "playBtn": null,
+      "btnSm": {
+        "x": 277,
+        "y": 145,
+        "w": 101,
+        "h": 36
+      },
+      "tab": null,
+      "filter": null
+    },
+    "system": null,
+    "jobDetail": null,
+    "search": {
+      "peerNameHeights": [
+        17,
+        17,
+        17
+      ],
+      "peerTrust": [
+        "0%",
+        "new peer",
+        "new peer"
+      ],
+      "trustBars": 1,
+      "filesText": "2 unlocked 79.0 MB",
+      "filesHeight": 15
+    },
+    "review": null,
+    "log": null
+  },
+  "review-mobile": {
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "innerWidth": 390,
+    "overflow": 0,
+    "statusbar": {
+      "chip": {
+        "x": 51,
+        "y": 10,
+        "w": 108,
+        "h": 18
+      },
+      "chipText": "slskd: Connected",
+      "chipBg": "rgb(15, 17, 21)",
+      "chipBorder": "rgb(38, 42, 52)",
+      "mode": {
+        "x": 163,
+        "y": 10,
+        "w": 55,
+        "h": 17
+      },
+      "budget": {
+        "x": 222,
+        "y": 12,
+        "w": 78,
+        "h": 14
+      },
+      "model": {
+        "x": 304,
+        "y": 10,
+        "w": 76,
+        "h": 18
+      },
+      "modelTitle": "deepseek-v4-1-flash-1017",
+      "meter": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "meterFillWidth": 0,
+      "clusterWidth": 329
+    },
+    "filters": {
+      "activeText": "All decisions3",
+      "activeBg": "rgb(28, 32, 41)",
+      "activeCountColor": "rgb(56, 189, 248)",
+      "inactiveCounts": [
+        [
+          "Folder rule1",
+          "rgb(107, 114, 128)"
+        ],
+        [
+          "Lyrics match1",
+          "rgb(107, 114, 128)"
+        ],
+        [
+          "Romanization1",
+          "rgb(107, 114, 128)"
+        ]
+      ],
+      "flexWrap": "nowrap",
+      "scrollWidth": 442,
+      "clientWidth": 390,
+      "scrolls": true
+    },
+    "touch": {
+      "playBtn": null,
+      "btnSm": {
+        "x": 280,
+        "y": 1286,
+        "w": 85,
+        "h": 36
+      },
+      "tab": null,
+      "filter": {
+        "x": 12,
+        "y": 101,
+        "w": 103,
+        "h": 36
+      }
+    },
+    "system": null,
+    "jobDetail": null,
+    "search": null,
+    "review": {
+      "metaHeight": 30,
+      "metaText": "60% confidence\u00b7 mock/mock-model\u00b7 $0.0033\u00b7 420 ms",
+      "separators": 9
+    },
+    "log": null
+  },
+  "system-mobile": {
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "innerWidth": 390,
+    "overflow": 0,
+    "statusbar": {
+      "chip": {
+        "x": 51,
+        "y": 10,
+        "w": 108,
+        "h": 18
+      },
+      "chipText": "slskd: Connected",
+      "chipBg": "rgb(15, 17, 21)",
+      "chipBorder": "rgb(38, 42, 52)",
+      "mode": {
+        "x": 163,
+        "y": 10,
+        "w": 55,
+        "h": 17
+      },
+      "budget": {
+        "x": 222,
+        "y": 12,
+        "w": 78,
+        "h": 14
+      },
+      "model": {
+        "x": 304,
+        "y": 10,
+        "w": 76,
+        "h": 18
+      },
+      "modelTitle": "deepseek-v4-1-flash-1017",
+      "meter": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "meterFillWidth": 0,
+      "clusterWidth": 329
+    },
+    "filters": null,
+    "touch": {
+      "playBtn": null,
+      "btnSm": null,
+      "tab": null,
+      "filter": null
+    },
+    "system": {
+      "panels": [
+        {
+          "x": 12,
+          "y": 316,
+          "w": 366,
+          "h": 381
+        },
+        {
+          "x": 12,
+          "y": 707,
+          "w": 366,
+          "h": 338
+        },
+        {
+          "x": 12,
+          "y": 1055,
+          "w": 366,
+          "h": 487
+        }
+      ],
+      "pctUsed": "0.1% used",
+      "bar": {
+        "x": 25,
+        "y": 409,
+        "w": 340,
+        "h": 8
+      },
+      "fill": {
+        "x": 25,
+        "y": 409,
+        "w": 4,
+        "h": 8
+      },
+      "barRole": "progressbar",
+      "hasCapMarker": true,
+      "headRows": 3,
+      "runtime": [
+        {
+          "height": 81,
+          "text": "Write mode Dry-Run (preview only) Import mode: move"
+        },
+        {
+          "height": 81,
+          "text": "slskd API Mock no network calls"
+        },
+        {
+          "height": 95,
+          "text": "Debug logging Off (prompt hashes only) SOULMATE_DEBUG=false"
+        },
+        {
+          "height": 95,
+          "text": "Decision sampling N = 5 votes \u00b7 Cache ON Bumping rules v1 clears the cache"
+        }
+      ],
+      "subtab": {
+        "x": 78,
+        "y": 50,
+        "w": 116,
+        "h": 36
+      },
+      "subtabRadius": "4px",
+      "subtabBg": "rgba(56, 189, 248, 0.1)"
+    },
+    "jobDetail": null,
+    "search": null,
+    "review": null,
+    "log": null
+  },
+  "event-log-mobile": {
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "innerWidth": 390,
+    "overflow": 0,
+    "statusbar": {
+      "chip": {
+        "x": 51,
+        "y": 10,
+        "w": 108,
+        "h": 18
+      },
+      "chipText": "slskd: Connected",
+      "chipBg": "rgb(15, 17, 21)",
+      "chipBorder": "rgb(38, 42, 52)",
+      "mode": {
+        "x": 163,
+        "y": 10,
+        "w": 55,
+        "h": 17
+      },
+      "budget": {
+        "x": 222,
+        "y": 12,
+        "w": 78,
+        "h": 14
+      },
+      "model": {
+        "x": 304,
+        "y": 10,
+        "w": 76,
+        "h": 18
+      },
+      "modelTitle": "deepseek-v4-1-flash-1017",
+      "meter": {
+        "x": 0,
+        "y": 0,
+        "w": 0,
+        "h": 0
+      },
+      "meterFillWidth": 0,
+      "clusterWidth": 329
+    },
+    "filters": null,
+    "touch": {
+      "playBtn": null,
+      "btnSm": {
+        "x": 319,
+        "y": 331,
+        "w": 48,
+        "h": 36
+      },
+      "tab": null,
+      "filter": {
+        "x": 12,
+        "y": 149,
+        "w": 54,
+        "h": 36
+      }
+    },
+    "system": null,
+    "jobDetail": null,
+    "search": null,
+    "review": null,
+    "log": {
+      "copyOpacity": "1",
+      "copyIsIcon": true,
+      "tailPill": {
+        "x": 87,
+        "y": 331,
+        "w": 224,
+        "h": 36
+      },
+      "tailRadius": "999px",
+      "rowHeight": 64
+    }
+  },
+  "_touch_targets_mobile": {
+    "note": "targeted probe (CSS boxes) on the pages where each control is visible",
+    "before": {
+      "btn-sm": 32,
+      "filter": 34,
+      "tab": 34,
+      "play-btn": 28
+    },
+    "after": {
+      "btn-sm": 36,
+      "filter": 36,
+      "tab": 38,
+      "play-btn": 36
+    }
+  },
+  "_overflow_other_widths": {
+    "note": "scrollWidth - clientWidth for /, /jobs/3, /system",
+    "950": 0,
+    "1024": 0,
+    "1920": 0
+  }
+}
