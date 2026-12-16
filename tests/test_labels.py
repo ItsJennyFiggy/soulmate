@@ -42,3 +42,14 @@ def test_bucket_order_matches_filter_bar():
     assert [b["label"] for b in labels.BUCKETS] == [
         "All", "Acquiring", "Needs Review", "Ready to Import", "Failed", "Imported",
     ]
+
+
+def test_pipeline_status_uses_full_words_in_job_detail():
+    assert labels.pipeline_status("imported") == {"acq": "done", "enr": "done", "imp": "done"}
+    assert labels.pipeline_status("failed") == {"acq": "done", "enr": "failed", "imp": "pending"}
+    assert labels.pipeline_status("discovered") == {"acq": "dim", "enr": "pending", "imp": "pending"}
+    assert labels.pipeline_status("needs_review") == {"acq": "done", "enr": "review", "imp": "pending"}
+    assert labels.pipeline_status(None) == {"acq": "pending", "enr": "pending", "imp": "pending"}
+    assert labels.PIPELINE_WORDS["done"] == "Complete"
+    assert labels.PIPELINE_WORDS["ready"] == "Ready to import"
+

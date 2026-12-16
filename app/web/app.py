@@ -1,14 +1,16 @@
 from __future__ import annotations
 
+import asyncio
 import json
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, Form, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from app import __version__, db, labels, review
+from app import __version__, db, labels, media, review
 from app.decisions.engine import DecisionEngine
 from app.decisions.schemas import ABSTAIN, Choice
 from app.logging_setup import configure_logging
@@ -16,7 +18,7 @@ from app.pipeline import intake, runner
 from app.pipeline.importer import apply_plan, load_plan
 from app.rules import load_rules
 from app.settings import get_settings
-from app.slskd import SlskdClient, rank_results
+from app.slskd import SlskdClient, queue_depth, rank_results
 from app.trust import user_trust
 
 TEMPLATES = Path(__file__).parent / "templates"
@@ -37,7 +39,15 @@ def create_app() -> FastAPI:
         app.mount("/static", StaticFiles(directory=STATIC), name="static")
     templates = Jinja2Templates(directory=TEMPLATES)
     templates.env.globals.update(task_label=labels.task_label, task_labels=labels.TASK_LABELS,
-                                 job_bucket=labels.job_bucket, buckets=labels.BUCKETS)
+                                 job_bucket=labels.job_bucket, buckets=labels.BUCKETS,
+                                 # job detail pipeline strip (Acquire / Enrich / Import)
+                                 pipeline_status=labels.pipeline_status,
+                                 pipeline_words=labels.PIPELINE_WORDS,
+                                 pipeline_tones=labels.PIPELINE_TONES)
+    # durations: tags length_s and slskd length are both plain seconds
+    templates.env.filters["mmss"] = media.format_mmss
+    # event log JSON is pretty-printed server-side, then coloured by v2.js
+    templates.env.filters["pretty_json"] = media.pretty_json
     app.state.settings = settings
     app.state.rules = rules
     app.state.engine = engine
@@ -58,13 +68,37 @@ def create_app() -> FastAPI:
         base.update(extra)
         return base
 
-    def render(request: Request, page: str, names: tuple[str, ...], **extra) -> HTMLResponse:
+    async def render(request: Request, page: str, names: tuple[str, ...], **extra) -> HTMLResponse:
         """Render the first template that exists: v2 screens keep their route
         names, the pre-v2 templates still render until the UI lands."""
+        queue = await queue_active()
         for name in names:
             if (TEMPLATES / name).exists():
-                return templates.TemplateResponse(request, name, ctx(page=page, **extra))
+                return templates.TemplateResponse(
+                    request, name, ctx(page=page, queue_active=queue, **extra))
         raise HTTPException(status_code=500, detail=f"no template for {page}")
+
+    _queue_cache: dict[str, float | int | None] = {"at": -600.0, "value": None}
+
+    async def queue_active() -> int | None:
+        """slskd download queue depth for the sidebar footer.
+
+        Cached for 5s and capped at 2s so a hanging daemon never blocks a page
+        render; any failure falls back to the last known value (or None).
+        """
+        if not slskd.configured():
+            return None
+        now = time.monotonic()
+        cached = _queue_cache["value"]
+        if cached is not None and now - float(_queue_cache["at"] or 0.0) < 5.0:
+            return int(cached)
+        try:
+            downloads = await asyncio.wait_for(slskd.list_downloads(), timeout=2.0)
+            value = queue_depth(downloads)
+        except Exception:
+            return None if cached is None else int(cached)
+        _queue_cache.update(at=now, value=value)
+        return value
 
     def legacy(request: Request, path: str, status_code: int = 307) -> RedirectResponse:
         query = request.url.query
@@ -94,8 +128,8 @@ def create_app() -> FastAPI:
         for job in jobs:
             counts[job["bucket"]] += 1
         counts["all"] = len(jobs)
-        return render(request, "jobs", ("jobs.html", "inbox.html"),
-                      jobs=jobs, items=jobs, counts=counts)
+        return await render(request, "jobs", ("jobs.html", "inbox.html"),
+                            jobs=jobs, items=jobs, counts=counts)
 
     @app.post("/scan")
     async def scan():
@@ -152,24 +186,27 @@ def create_app() -> FastAPI:
             return HTMLResponse("not found", status_code=404)
         job = job_payload(job)
         plan = load_plan(job)
+        for entry in (plan or {}).get("files") or []:
+            # play button targets: only real files under the stream allowlist
+            entry["preview"] = media.previewable(settings, entry.get("src"))
         events = db.list_events(settings.db_path, item_id=job_id, limit=200)
         decisions = [decision_payload(d) for d in db.list_decisions(settings.db_path, item_id=job_id)]
-        return render(request, "job", ("job.html", "item.html"),
-                      job=job, item=job, plan=plan, events=events, decisions=decisions)
+        return await render(request, "job", ("job.html", "item.html"),
+                            job=job, item=job, plan=plan, events=events, decisions=decisions)
 
     # --- review -------------------------------------------------------------
     @app.get("/review", response_class=HTMLResponse)
     async def review_page(request: Request):
-        pending = review.pending_decisions(rules, settings.db_path)
+        pending = review.pending_decisions(rules, settings.db_path, settings=settings)
         jobs = [job_payload(j) for j in db.list_jobs(settings.db_path, state="needs_review")]
         decisions = [decision_payload(d) for d in db.list_decisions(
             settings.db_path, limit=100, status="review")]
-        return render(request, "review", ("review.html",),
-                      pending=pending, decisions=decisions, items=jobs, jobs=jobs)
+        return await render(request, "review", ("review.html",),
+                            pending=pending, decisions=decisions, items=jobs, jobs=jobs)
 
     @app.get("/api/review")
     async def api_review():
-        return {"pending": review.pending_decisions(rules, settings.db_path)}
+        return {"pending": review.pending_decisions(rules, settings.db_path, settings=settings)}
 
     @app.post("/api/decisions/{decision_id}/override")
     async def api_override(decision_id: int, request: Request):
@@ -248,7 +285,7 @@ def create_app() -> FastAPI:
             "samples": settings.samples,
             "override_count": len(db.list_overrides(settings.db_path)),
         }
-        return render(request, "system", ("system.html", "settings.html"), info=info)
+        return await render(request, "system", ("system.html", "settings.html"), info=info)
 
     @app.get("/system/log", response_class=HTMLResponse)
     async def log_page(
@@ -259,9 +296,9 @@ def create_app() -> FastAPI:
         q: str | None = Query(None),
     ):
         events = db.list_events(settings.db_path, level=level, stage=stage, item_id=item_id, q=q)
-        return render(request, "log", ("log.html",),
-                      events=events, f_level=level or "", f_stage=stage or "", f_q=q or "",
-                      f_item=item_id or "")
+        return await render(request, "log", ("log.html",),
+                            events=events, f_level=level or "", f_stage=stage or "", f_q=q or "",
+                            f_item=item_id or "")
 
     # --- search (slskd search + download) -----------------------------------
     @app.get("/search", response_class=HTMLResponse)
@@ -353,7 +390,7 @@ def create_app() -> FastAPI:
                            "trust": {u: t["score"] for u, t in trust.items()}}
             except Exception as exc:
                 results = {"q": q, "error": repr(exc)}
-        return render(request, "search", ("search.html", "queue.html"), results=results)
+        return await render(request, "search", ("search.html", "queue.html"), results=results)
 
     @app.post("/search/download")
     async def search_download(request: Request, username: str = Form(...), files: str = Form(...),
@@ -366,6 +403,22 @@ def create_app() -> FastAPI:
         except Exception as exc:
             return RedirectResponse(f"/search?error={exc}", status_code=303)
 
+    # --- audio preview -------------------------------------------------------
+    @app.get("/preview")
+    async def preview(path: str = Query("")):
+        """Stream one audio file, but only from the slskd complete dir or staging.
+
+        Hard allowlist: anything outside those roots — or any non-audio file
+        inside them — is a 404, never a 403 that confirms the file exists.
+        Mock mode has no real files on disk, so it simply 404s.
+        """
+        resolved = media.previewable(settings, path)
+        mime = media.mime_for(path)
+        if not resolved or not mime:
+            raise HTTPException(status_code=404, detail="not found")
+        return FileResponse(resolved, media_type=mime, filename=Path(resolved).name,
+                            content_disposition_type="inline")
+
     # --- status & live tail --------------------------------------------------
     @app.get("/api/status")
     async def api_status():
@@ -375,6 +428,7 @@ def create_app() -> FastAPI:
         provider, model = engine.active_provider()
         return {
             "version": __version__,
+            "queue": {"active": await queue_active()},
             "dry_run": settings.dry_run,
             "debug": settings.debug,
             "mock": settings.mock,

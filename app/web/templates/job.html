@@ -1,5 +1,5 @@
 {% extends "_v2_base.html" %}
-{% from "_v2_macros.html" import badge, bar, json_drawer, pipeline_strip, state_label, state_tone %}
+{% from "_v2_macros.html" import badge, bar, json_drawer, pipeline_strip, play_button, state_label, state_tone %}
 {% block title %}{{ job.name | truncate(40) }}{% endblock %}
 
 {% set hints = job.hints or {} %}
@@ -164,8 +164,13 @@
         <span role="columnheader">Destination</span>
       </div>
       {% for f in files[:120] %}
+      {% set tags = f.tags or {} %}
       <div class="file-plan-row" role="row">
-        <span class="file-src mono" role="cell" title="{{ f.src }}">{{ f.src.rsplit("/", 1)[-1] }}</span>
+        <span class="file-src-cell" role="cell" title="{{ f.src }}">
+          {{ play_button(f.preview, "Play " ~ f.src.rsplit("/", 1)[-1]) }}
+          <span class="file-src mono">{{ f.src.rsplit("/", 1)[-1] }}</span>
+          {% if tags.get("length_s") %}<span class="file-dur mono">{{ tags.get("length_s") | mmss }}</span>{% endif %}
+        </span>
         <span class="file-arrow" aria-hidden="true">→</span>
         <span class="file-dst mono" role="cell" title="{{ f.dst }}">{{ f.dst_rel or f.dst }}</span>
       </div>
@@ -256,8 +261,7 @@
             <span role="columnheader">Stage</span>
             <span role="columnheader">Job</span>
             <span role="columnheader">Event</span>
-            <span role="columnheader">Data</span>
-            <span aria-hidden="true"></span>
+            <span role="columnheader" class="align-right">JSON</span>
           </div>
           {% for e in events %}{% include "_v2_log_item.html" %}{% endfor %}
         </div>

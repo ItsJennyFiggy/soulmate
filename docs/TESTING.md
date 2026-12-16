@@ -15,7 +15,14 @@ Set `SOULMATE_MOCK=1`:
 - `scripts/seed_mock.py` populates the DB with jobs in every state
   (`imported`, `planned`, `needs_review`, `failed`, `discovered`, plus the
   acquisition stages `planning`/`searching`/`downloading` and a `manual` grab),
-  decisions with distributions/costs, events, and an enqueue with trust history
+  decisions with distributions/costs, events, and an enqueue with trust history.
+  It also seeds the review edge cases: a `lyrics_match` card with two candidate
+  payloads (synced-lyrics snippets + durations) and a generative `romanize`
+  decision with no choices, which renders without radios or an Apply button.
+- `/preview?path=…` returns 404 for everything outside
+  `SOULMATE_SLSKD_COMPLETE_DIR` / `SOULMATE_STAGING_DIR`, so mock mode (no real
+  files on disk) has no play buttons — that is the documented behaviour, not a
+  bug.
 
 ## Run a demo instance
 
@@ -27,12 +34,36 @@ SOULMATE_MOCK=1 SOULMATE_DATA_DIR=./data-mock uv run soulmate serve
 
 ## Visual testing against Stitch screens
 
-1. Export the Stitch screens (desktop 1280px + folded 390px) from the design
-   session into `docs/stitch/` (not committed if large — reference locally).
-2. Run the mock instance, screenshot each route at both widths.
-3. Compare against the Stitch exports; record deltas in the PR description.
+The Stitch exports are committed under `docs/stitch/` (desktop 1280px + folded
+390px, tailwind config in each file is the design-token source of truth).
+
+```bash
+uv run python scripts/preview_ui.py --data-dir ./data-mock-preview   # mock, :8099
+uv pip install playwright && uv run playwright install chromium
+uv run python scripts/shoot.py --out /tmp/soulmate-shots
+```
+
+`scripts/shoot.py` screenshots `/`, `/review`, `/jobs/1` and `/system/log` at
+1280×900 and 390×844, and prints any element wider than the viewport so a
+horizontal-overflow regression fails loudly. Compare the captures with the
+Stitch screens and record deltas in the PR description.
 
 ## Unit/integration tests
 
-`uv run python -m pytest` — 54 tests, no network (external clients are monkeypatched
+`uv run python -m pytest` — 81 tests, no network (external clients are monkeypatched
 in `tests/conftest.py`; add `tests/test_mock.py` coverage for mock mode itself).
+
+Coverage worth knowing about:
+
+- `tests/test_overrides.py` — `decision_overrides` replay in `DecisionEngine`
+  (latest override wins, per job + task, `none` = skip lyrics for
+  `lyrics_match`, overrides survive a re-plan) and the MusicBrainz choice-label
+  builder (no `(None, None, …)`, duplicate labels get an MBID hint).
+- `tests/test_web.py` — `/preview` allowlist (allowed vs. escaped/traversal and
+  non-audio paths) and the `/api/status` queue depth (`null` when slskd is
+  unconfigured, counted from `/transfers/downloads` in mock).
+- `tests/test_ui_v2.py` — shell alignment: optionless review cards render no
+  Apply button, the lyrics card carries snippets + "No lyrics for this track",
+  full job names wrap, the job-detail strip uses Acquire/Enrich/Import, the
+  event-log JSON is pretty-printed and visible, and the sidebar footer shows
+  the queue depth + version (no "Workspace" label, no "data live").

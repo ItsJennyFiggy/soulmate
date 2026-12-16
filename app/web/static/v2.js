@@ -55,6 +55,10 @@
       });
       const item = document.querySelector("[data-status-slskd-item]");
       if (item) item.dataset.state = connected ? (data.mock ? "mock" : "configured") : "unreachable";
+      const active = (data.queue || {}).active;
+      document.querySelectorAll("[data-status-queue]").forEach((el) => {
+        el.textContent = Number.isFinite(Number(active)) ? `${Number(active)} active` : "—";
+      });
     } catch {
       /* offline preview: keep the server-rendered values */
     }
@@ -256,7 +260,7 @@
   document.addEventListener("click", async (event) => {
     const button = event.target.closest("[data-copy]");
     if (!button) return;
-    const scope = button.closest(".json-body, .log-drawer, .json-block") || document;
+    const scope = button.closest(".json-body, .log-item, .json-block") || document;
     const pre = scope.querySelector("pre");
     if (!pre) return;
     try {
@@ -313,4 +317,79 @@
       }
     });
   }
+
+  // Audio previews: one small toggle button per file, one shared playback.
+  let playing = null;
+  function stopPlaying() {
+    if (!playing) return;
+    playing.audio.pause();
+    playing.audio.currentTime = 0;
+    playing.button.classList.remove("is-playing");
+    playing.button.setAttribute("aria-label", playing.label || "Play preview");
+    playing = null;
+  }
+  document.querySelectorAll("[data-audio-toggle]").forEach((button) => {
+    const wrap = button.closest(".audio-preview");
+    const audio = wrap && wrap.querySelector("[data-audio]");
+    if (!audio) return;
+    button.addEventListener("click", async () => {
+      if (playing && playing.audio === audio) {
+        stopPlaying();
+        return;
+      }
+      stopPlaying();
+      try {
+        await audio.play();
+        button.classList.add("is-playing");
+        button.setAttribute("aria-label", "Pause preview");
+        playing = { audio, button, label: button.getAttribute("aria-label") };
+      } catch {
+        toast("Preview unavailable for this file.");
+      }
+    });
+    audio.addEventListener("ended", stopPlaying);
+    audio.addEventListener("error", stopPlaying);
+  });
+
+  // Event log JSON: pretty-printed by the server, coloured here, collapsed on demand.
+  const JSON_TOKEN = /("(?:\\.|[^"\\])*")(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false|null)\b/g;
+  const escapeHtml = (text) => text.replace(/[&<>]/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]
+  ));
+  function highlightJson(text) {
+    let out = "";
+    let last = 0;
+    let match;
+    JSON_TOKEN.lastIndex = 0;
+    while ((match = JSON_TOKEN.exec(text))) {
+      out += escapeHtml(text.slice(last, match.index));
+      if (match[1] !== undefined) {
+        if (match[2]) {
+          out += `<span class="json-key">${escapeHtml(match[1])}</span>`
+            + `<span class="json-punct">${escapeHtml(match[2])}</span>`;
+        } else {
+          out += `<span class="json-str">${escapeHtml(match[1])}</span>`;
+        }
+      } else if (match[3] !== undefined) {
+        out += `<span class="json-num">${escapeHtml(match[3])}</span>`;
+      } else {
+        out += `<span class="json-bool">${escapeHtml(match[4])}</span>`;
+      }
+      last = JSON_TOKEN.lastIndex;
+    }
+    return out + escapeHtml(text.slice(last));
+  }
+  document.querySelectorAll("pre[data-json]").forEach((pre) => {
+    pre.innerHTML = highlightJson(pre.textContent || "");
+  });
+  document.querySelectorAll("[data-json-toggle]").forEach((button) => {
+    const item = button.closest("[data-log-item]");
+    const pre = item && item.querySelector("pre[data-json]");
+    if (!pre) return;
+    button.addEventListener("click", () => {
+      pre.hidden = !pre.hidden;
+      button.textContent = pre.hidden ? "Show" : "Hide";
+      button.setAttribute("aria-expanded", pre.hidden ? "false" : "true");
+    });
+  });
 })();

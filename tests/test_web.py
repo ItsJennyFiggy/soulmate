@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -166,3 +167,90 @@ async def test_force_rule_records_override(client: AsyncClient, dbp, tmp_path):
     overrides = [o for o in db.list_overrides(dbp) if o["job_id"] == job_id]
     assert overrides and overrides[0]["override"] == "anime"
     assert overrides[0]["task_type"] == "classify"
+
+
+async def test_preview_serves_audio_from_the_allowlist(client: AsyncClient, web_app, settings):
+    complete = Path(settings.slskd_complete_dir)
+    complete.mkdir(parents=True, exist_ok=True)
+    track = complete / "album" / "01 - track.flac"
+    track.parent.mkdir(parents=True, exist_ok=True)
+    track.write_bytes(b"fLaC" + b"\x00" * 32)
+
+    allowed = await client.get("/preview", params={"path": str(track)})
+    assert allowed.status_code == 200
+    assert allowed.headers["content-type"].startswith("audio/flac")
+    assert allowed.headers["content-disposition"].startswith("inline")
+    assert allowed.content.startswith(b"fLaC")
+
+    staged = Path(settings.staging_dir) / "song.mp3"
+    staged.parent.mkdir(parents=True, exist_ok=True)
+    staged.write_bytes(b"ID3")
+    staged_resp = await client.get("/preview", params={"path": str(staged)})
+    assert staged_resp.status_code == 200
+    assert staged_resp.headers["content-type"].startswith("audio/mpeg")
+
+
+async def test_preview_refuses_paths_outside_the_allowlist(client: AsyncClient, settings):
+    complete = Path(settings.slskd_complete_dir)
+    complete.mkdir(parents=True, exist_ok=True)
+
+    # a real audio file that lives outside both allowlisted roots
+    escaped = Path(settings.data_dir) / "escaped.flac"
+    escaped.parent.mkdir(parents=True, exist_ok=True)
+    escaped.write_bytes(b"fLaC")
+    assert (await client.get("/preview", params={"path": str(escaped)})).status_code == 404
+
+    # traversal out of the allowlisted root
+    traversal = f"{complete}/../../escaped.flac"
+    assert (await client.get("/preview", params={"path": traversal})).status_code == 404
+
+    # inside the allowlist, but not audio / not there
+    note = complete / "notes.txt"
+    note.write_text("nope")
+    assert (await client.get("/preview", params={"path": str(note)})).status_code == 404
+    assert (await client.get("/preview", params={"path": str(complete / "missing.flac")})).status_code == 404
+    assert (await client.get("/preview", params={"path": ""})).status_code == 404
+    assert (await client.get("/preview", params={"path": "/etc/passwd"})).status_code == 404
+
+
+async def test_api_status_reports_queue_depth_in_mock(client: AsyncClient, web_app, monkeypatch):
+    from app import mock as mockmod
+    from app.slskd import queue_depth
+
+    mockmod.set_enabled(True)
+    try:
+        data = (await client.get("/api/status")).json()
+    finally:
+        mockmod.set_enabled(False)
+    # mock transfers: one InProgress, one Completed
+    assert data["queue"]["active"] == 1 == queue_depth(mockmod.slskd_downloads())
+
+
+async def test_api_status_queue_is_null_without_slskd(client: AsyncClient, web_app):
+    data = (await client.get("/api/status")).json()
+    assert data["queue"]["active"] is None  # not configured -> unknown, not zero
+
+
+async def test_lyrics_none_override_clears_the_card(client: AsyncClient, dbp):
+    job_id = db.insert_job(dbp, "Some Track", str(dbp.parent / "some-track"), {})
+    decision_id = db.insert_decision(dbp, {
+        "cache_key": "review-lyrics-1", "task_type": "lyrics_match", "item_id": job_id,
+        "choices": [{"id": "match_0", "label": "LRCLIB — A — B", "payload": {"duration": 208}},
+                    {"id": "ABSTAIN", "label": "ABSTAIN"}],
+        "context": {"file": "01 - track.flac"}, "result": {"choice": "ABSTAIN", "status": "review",
+                                                           "samples": []},
+        "distribution": {"match_0": 0.2, "ABSTAIN": 0.8},
+        "provider": "chat", "model": "deepseek", "choice": "ABSTAIN", "confidence": 1.0,
+        "status": "review", "cached": False, "cost_usd": 0.001, "latency_ms": 120,
+    })
+    assert any(c["decision_id"] == decision_id
+               for c in (await client.get("/api/review")).json()["pending"])
+
+    resp = await client.post(f"/api/decisions/{decision_id}/override", json={"choice": "none"})
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["override"] == "none"
+    assert db.get_decision(dbp, decision_id)["status"] == "overridden"
+    assert db.latest_override(dbp, job_id, "lyrics_match")["override"] == "none"
+    remaining = (await client.get("/api/review")).json()["pending"]
+    assert all(c["decision_id"] != decision_id for c in remaining)
+

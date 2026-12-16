@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from app.decisions.engine import DecisionEngine
-from app.decisions.schemas import Choice
+from app.decisions.schemas import APPLIED_STATUSES, Choice
 from app.events import audit
 from app.pipeline.state import is_japanese, parse_folder_hints
 
@@ -53,13 +53,13 @@ async def classify_item(
         "routing": [{"id": r.id, "dir": r.dir, "description": r.description} for r in rules.routing],
     }
     res = await engine.decide("classify", choices, context, item_id=item["id"])
-    rule = res.choice if res.status == "auto" else None
+    rule = res.choice if res.status in APPLIED_STATUSES else None
     audit(db_path, "classify", "classified", item_id=item["id"], rule=rule,
           confidence=round(res.confidence, 3), status=res.status,
           distribution={k: round(v, 3) for k, v in res.distribution.items()})
     out = {"rule": rule, "method": "decision", "decision": {
         "task_type": res.task_type, "choice": res.choice, "confidence": round(res.confidence, 3),
         "status": res.status, "distribution": res.distribution}}
-    if res.status != "auto":
+    if res.status not in APPLIED_STATUSES:
         out["needs_review"] = True
     return out

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from app.decisions.engine import DecisionEngine
+from app.decisions.schemas import APPLIED_STATUSES
 from app.events import audit
 from app.pipeline.state import is_japanese, read_tags
 
@@ -41,7 +42,7 @@ async def romanize_titles(
     res = await engine.decide(
         "romanize", None, context, item_id=item["id"], output_schema=ROMANIZE_SCHEMA
     )
-    if res.status == "auto" and res.choice.startswith("GENERATED:"):
+    if res.status in APPLIED_STATUSES and res.choice.startswith("GENERATED:"):
         import json
 
         value = json.loads(res.choice[len("GENERATED:"):])

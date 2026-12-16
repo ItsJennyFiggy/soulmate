@@ -1,7 +1,6 @@
 {% from "_v2_macros.html" import icon %}
 {% set path = request.url.path %}
 <aside class="sidebar" aria-label="Primary navigation">
-  <div class="nav-label">Workspace</div>
   <nav class="nav">
     <a class="nav-item{{ ' is-active' if path == '/' or path.startswith('/jobs') }}" href="/"
        {% if path == '/' or path.startswith('/jobs') %}aria-current="page"{% endif %}>
@@ -22,10 +21,13 @@
     </a>
   </nav>
   <div class="sidebar-footer">
-    <div class="telemetry-row" title="slskd queue depth is not exposed by /api/status">
-      <span class="telemetry-key">slskd queue</span><span class="mono">—</span>
+    <div class="telemetry-row">
+      <span class="telemetry-key">slskd queue</span>
+      <span class="mono" data-status-queue>{{ (queue_active ~ " active") if queue_active is not none else "—" }}</span>
     </div>
-    <div class="telemetry-row"><span class="telemetry-key">version</span><span class="mono">v{{ version }}</span></div>
-    <div class="telemetry-row"><span class="telemetry-key">data</span><span class="mono">{{ "mock" if settings.mock else "live" }}</span></div>
+    <div class="telemetry-row">
+      <span class="telemetry-key">soulmate</span>
+      <span class="mono">v{{ version }}</span>
+    </div>
   </div>
 </aside>

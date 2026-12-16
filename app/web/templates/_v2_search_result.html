@@ -80,7 +80,7 @@
         <input type="hidden" name="q" value="{{ results.q | e }}">
         <input type="hidden" name="files" value="[]" data-files-input>
         <div class="file-row file-head" aria-hidden="true">
-          <span></span><span>File</span><span>Bitrate</span><span>Size</span>
+          <span></span><span>File</span><span>Bitrate</span><span>Time · Size</span>
         </div>
         {% for f in files %}
         <label class="file-row{{ ' is-locked' if f.locked }}">
@@ -91,7 +91,10 @@
             {% if f.locked %}<span class="badge" data-tone="bad">locked</span>{% endif %}
           </span>
           <span class="mono">{{ f.bitrate or 0 }} kbps</span>
-          <span class="mono muted">{{ ((f.size or 0) / 1000000) | round(1) }} MB</span>
+          <span class="mono muted">
+            {%- if f.length %}{{ f.length | mmss }} · {% endif -%}
+            {{ ((f.size or 0) / 1000000) | round(1) }} MB
+          </span>
         </label>
         {% endfor %}
         <div class="drawer-actions">

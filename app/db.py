@@ -323,6 +323,17 @@ def list_overrides(db_path: Path, limit: int = 1000) -> list[dict]:
         )]
 
 
+def latest_override(db_path: Path, job_id: int, task_type: str) -> dict | None:
+    """Most recent human override for this job + task: it wins on every re-plan."""
+    with connect(db_path) as conn:
+        row = conn.execute(
+            "SELECT * FROM decision_overrides WHERE job_id=? AND task_type=?"
+            " ORDER BY id DESC LIMIT 1",
+            (job_id, task_type),
+        ).fetchone()
+        return dict(row) if row else None
+
+
 # --- events (audit log) --------------------------------------------------------
 
 def insert_event(db_path: Path, item_id: int | None, stage: str, level: str, event: str, data: dict) -> int:

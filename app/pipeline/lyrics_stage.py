@@ -3,9 +3,12 @@ from __future__ import annotations
 from pathlib import Path
 
 from app.decisions.engine import DecisionEngine
-from app.decisions.schemas import Choice
+from app.decisions.schemas import APPLIED_STATUSES, Choice
 from app.events import audit
 from app.lyrics import LyricsClient
+
+# Override value that means "this track has no lyrics worth attaching".
+NO_LYRICS = "none"
 
 
 async def fetch_lyrics(
@@ -43,12 +46,16 @@ async def fetch_lyrics(
                        "duration_s": tags.get("length_s"),
                        "candidates": [{k: c[k] for k in ("track", "artist", "album", "duration")} for c in candidates]}
             res = await engine.decide("lyrics_match", choices, context, item_id=item["id"])
-            if res.status == "auto" and res.choice.startswith("match_"):
+            if res.status in APPLIED_STATUSES and res.choice.startswith("match_"):
                 c = candidates[int(res.choice.split("_")[1])]
                 out[str(f)] = {"lrc": c["syncedLyrics"], "source": f"lrclib:{c['id']}",
                                "confidence": round(res.confidence, 3)}
                 audit(db_path, "lyrics", "lyrics_accepted", item_id=item["id"], file=f.name,
-                      source=f"lrclib:{c['id']}", confidence=round(res.confidence, 3))
+                      source=f"lrclib:{c['id']}", confidence=round(res.confidence, 3),
+                      status=res.status)
+            elif res.status == "overridden" and res.choice == NO_LYRICS:
+                audit(db_path, "lyrics", "lyrics_skipped", item_id=item["id"], file=f.name,
+                      reason="human override: no lyrics for this track")
             else:
                 audit(db_path, "lyrics", "lyrics_skipped", item_id=item["id"], file=f.name,
                       confidence=round(res.confidence, 3))

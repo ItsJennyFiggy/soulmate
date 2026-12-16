@@ -6,6 +6,7 @@ from pathlib import Path
 
 from app import db
 from app.decisions.engine import DecisionEngine
+from app.decisions.schemas import APPLIED_STATUSES
 from app.events import audit
 from app.pipeline import classify as classify_mod
 from app.pipeline import lyrics_stage, metadata, romanize
@@ -119,7 +120,7 @@ async def run_item(settings, rules, engine: DecisionEngine, db_path: Path, item:
                 },
                 item_id=item_id, output_schema=ENTITY_SCHEMA,
             )
-            if res.status == "auto" and res.choice.startswith("GENERATED:"):
+            if res.status in APPLIED_STATUSES and res.choice.startswith("GENERATED:"):
                 entity = json.loads(res.choice[len("GENERATED:"):])
                 audit(db_path, "pipeline", "entity_extracted", item_id=item_id,
                       rule=cls["rule"], entity=entity, confidence=round(res.confidence, 3))

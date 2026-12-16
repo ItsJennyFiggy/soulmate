@@ -1,6 +1,6 @@
 {# Shared macros for the v2 screen templates. Markup-only: every data value
    comes from the context app/web/app.py already passes, or from the global
-   task_label/job_bucket/buckets helpers. #}
+   task_label/job_bucket/buckets/pipeline_* helpers. #}
 
 {% macro icon(name, cls="nav-icon") -%}
 <svg class="{{ cls }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
@@ -35,28 +35,31 @@
 {{ (state or "unknown") | replace("_", " ") | title }}
 {%- endmacro %}
 
+{# Play toggle: one small button + a hidden <audio>, so no native player chrome
+   can overflow the 390px layout. data-audio / data-audio-toggle live in v2.js. #}
+{% macro play_button(path, label="Play preview") -%}
+{% if path %}
+<span class="audio-preview">
+  <button type="button" class="play-btn" data-audio-toggle aria-label="{{ label }}" title="{{ label }}">
+    <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M8 5.5v13l11-6.5z" fill="currentColor"/>
+    </svg>
+    <svg class="pause-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor"/>
+    </svg>
+  </button>
+  <audio preload="none" src="/preview?path={{ path | urlencode }}" data-audio></audio>
+</span>
+{% endif %}
+{%- endmacro %}
+
+{# Job-row pipeline: short labels (Acq · Enr · Imp) as dots, per UI spec §4A. #}
 {% macro pipeline(state, compact=false) -%}
-{%- set _ = state or "" -%}
-{%- if state in ("planning", "searching", "decided", "downloading") -%}{% set acq = "active" %}
-{%- elif state in ("staged", "planned", "needs_review", "approved", "imported", "failed", "quarantined") -%}{% set acq = "done" %}
-{%- elif state in ("discovered", "manual") -%}{% set acq = "dim" %}
-{%- else -%}{% set acq = "pending" %}{%- endif -%}
-{%- if state == "staged" -%}{% set enr = "active" %}
-{%- elif state in ("planned", "approved", "imported") -%}{% set enr = "done" %}
-{%- elif state == "needs_review" -%}{% set enr = "review" %}
-{%- elif state in ("failed", "quarantined") -%}{% set enr = "failed" %}
-{%- else -%}{% set enr = "pending" %}{%- endif -%}
-{%- if state == "imported" -%}{% set imp = "done" %}
-{%- elif state in ("planned", "approved") -%}{% set imp = "ready" %}
-{%- else -%}{% set imp = "pending" %}{%- endif -%}
-{%- set tones = {"done": "ok", "active": "info", "review": "warn", "failed": "bad",
-                 "ready": "info", "dim": "muted", "pending": "muted"} -%}
-{%- set titles = {"done": "complete", "active": "in progress", "review": "needs review",
-                  "failed": "failed", "ready": "ready to import", "dim": "not tracked",
-                  "pending": "pending"} -%}
+{%- set stages = pipeline_status(state) -%}
 <div class="pipeline{{ ' is-compact' if compact }}" aria-label="Acquisition, enrichment, import">
-  {%- for label, status in [("Acq", acq), ("Enr", enr), ("Imp", imp)] -%}
-  <span class="pipeline-step" data-tone="{{ tones[status] }}" title="{{ label }}: {{ titles[status] }}">
+  {%- for key, label in [("acq", "Acq"), ("enr", "Enr"), ("imp", "Imp")] -%}
+  {%- set status = stages[key] -%}
+  <span class="pipeline-step" data-tone="{{ pipeline_tones[status] }}" title="{{ label }}: {{ pipeline_words[status] }}">
     <span class="pipeline-dot" aria-hidden="true"></span>
     {%- if not compact %}<span class="pipeline-label">{{ label }}</span>{% endif -%}
   </span>
@@ -65,32 +68,20 @@
 </div>
 {%- endmacro %}
 
+{# Job-detail pipeline strip: full words with the state in parentheses, matching
+   the Stitch screen ("Acquire (Complete) → Enrich (Complete) → Import (...)"). #}
 {% macro pipeline_strip(state) -%}
-{%- if state in ("planning", "searching", "decided", "downloading") -%}{% set acq = "active" %}
-{%- elif state in ("staged", "planned", "needs_review", "approved", "imported", "failed", "quarantined") -%}{% set acq = "done" %}
-{%- elif state in ("discovered", "manual") -%}{% set acq = "dim" %}
-{%- else -%}{% set acq = "pending" %}{%- endif -%}
-{%- if state == "staged" -%}{% set enr = "active" %}
-{%- elif state in ("planned", "approved", "imported") -%}{% set enr = "done" %}
-{%- elif state == "needs_review" -%}{% set enr = "review" %}
-{%- elif state in ("failed", "quarantined") -%}{% set enr = "failed" %}
-{%- else -%}{% set enr = "pending" %}{%- endif -%}
-{%- if state == "imported" -%}{% set imp = "done" %}
-{%- elif state in ("planned", "approved") -%}{% set imp = "ready" %}
-{%- else -%}{% set imp = "pending" %}{%- endif -%}
-{%- set tones = {"done": "ok", "active": "info", "review": "warn", "failed": "bad",
-                 "ready": "info", "dim": "muted", "pending": "muted"} -%}
-{%- set titles = {"done": "complete", "active": "in progress", "review": "needs review",
-                  "failed": "failed", "ready": "ready to import", "dim": "not tracked",
-                  "pending": "pending"} -%}
+{%- set stages = pipeline_status(state) -%}
 <div class="pipeline-strip" aria-label="Pipeline state">
-  {%- for label, status in [("Acq", acq), ("Enr", enr), ("Imp", imp)] -%}
-  <div class="pipeline-card" data-tone="{{ tones[status] }}">
+  {%- for key, label in [("acq", "Acquire"), ("enr", "Enrich"), ("imp", "Import")] -%}
+  {%- set status = stages[key] -%}
+  {%- set word = "Dry-run ready" if status == "ready" and settings.dry_run
+                else ("Ready to import" if status == "ready" else pipeline_words[status]) -%}
+  <span class="pipeline-card" data-tone="{{ pipeline_tones[status] }}" title="{{ label }}: {{ word }}">
     <span class="pipeline-dot-lg" aria-hidden="true"></span>
-    <span class="pipeline-card-label">{{ label }}</span>
-    <span class="pipeline-card-status">{{ titles[status] }}</span>
-  </div>
-  {%- if not loop.last %}<span class="pipeline-connector" aria-hidden="true"></span>{% endif -%}
+    <span class="pipeline-card-label">{{ label }} <span class="pipeline-card-status">({{ word }})</span></span>
+  </span>
+  {%- if not loop.last %}<span class="pipeline-arrow" aria-hidden="true">→</span>{% endif -%}
   {%- endfor -%}
 </div>
 {%- endmacro %}

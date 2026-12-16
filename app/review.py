@@ -7,9 +7,10 @@ dir-template logic the pipeline uses).
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
-from app import db, labels
+from app import db, labels, media
 from app.decisions.schemas import ABSTAIN
 from app.pipeline.importer import load_plan
 from app.pipeline.runner import dir_fields_from_plan, render_rule_destination
@@ -20,6 +21,44 @@ def _loads(value: str | None, default):
         return json.loads(value or "")
     except (json.JSONDecodeError, TypeError):
         return default
+
+
+_LRC_TIME = re.compile(r"^\[\d{1,2}:\d{2}(?:\.\d+)?\]\s*")
+
+
+def lyric_snippet(synced: str | None, lines: int = 2, width: int = 96) -> str:
+    """First lyric lines with the timestamps stripped, for skimming in a card."""
+    picked: list[str] = []
+    for raw in (synced or "").splitlines():
+        text = _LRC_TIME.sub("", raw.strip())
+        if not text:
+            continue
+        picked.append(text)
+        if len(picked) == lines:
+            break
+    joined = " · ".join(picked)
+    return joined if len(joined) <= width else joined[: width - 1].rstrip() + "…"
+
+
+def _lyrics_file(job: dict | None, plan: dict | None, context: dict, settings) -> dict | None:
+    """The source file behind a lyrics_match decision: name, path, duration."""
+    name = (context or {}).get("file")
+    files = (plan or {}).get("files") or []
+    entry = next((f for f in files if Path(str(f.get("src") or "")).name == name), None)
+    src = (entry or {}).get("src")
+    if not src and job:
+        source = Path(str(job.get("source_path") or ""))
+        src = str(source) if source.is_file() else None
+    if not name and src:
+        name = Path(src).name
+    if not name and not src:
+        return None
+    return {
+        "name": name,
+        "path": src,
+        "duration_s": ((entry or {}).get("tags") or {}).get("length_s"),
+        "preview": media.previewable(settings, src) if settings else None,
+    }
 
 
 def _reason(decision: dict, result: dict) -> str:
@@ -43,7 +82,7 @@ def destination_for_choice(rules, job: dict | None, plan: dict | None, task_type
     return (plan or {}).get("destination_dir")
 
 
-def pending_decisions(rules, db_path: Path, limit: int = 200) -> list[dict]:
+def pending_decisions(rules, db_path: Path, limit: int = 200, settings=None) -> list[dict]:
     """Decisions waiting for a human, joined with their job + rendered choices."""
     out: list[dict] = []
     for d in db.list_decisions(db_path, limit=limit, status="review"):
@@ -53,6 +92,7 @@ def pending_decisions(rules, db_path: Path, limit: int = 200) -> list[dict]:
         job = db.get_job(db_path, d["item_id"]) if d.get("item_id") else None
         plan = load_plan(job) if job else {}
         reason = _reason(d, result)
+        is_lyrics = d["task_type"] == "lyrics_match"
         choices = [
             {
                 "id": c.get("id"),
@@ -60,10 +100,14 @@ def pending_decisions(rules, db_path: Path, limit: int = 200) -> list[dict]:
                 "payload": c.get("payload") or {},
                 "probability": round(float(distribution.get(c.get("id"), 0.0)), 3),
                 "destination": destination_for_choice(rules, job, plan, d["task_type"], c),
+                # lyrics candidates are only verifiable against their own text
+                "snippet": lyric_snippet((c.get("payload") or {}).get("syncedLyrics")) if is_lyrics else "",
+                "duration_s": (c.get("payload") or {}).get("duration") if is_lyrics else None,
             }
             for c in choices_raw
             if c.get("id") != ABSTAIN
         ]
+        context = _loads(d.get("context_json"), {})
         out.append({
             "decision_id": d["id"],
             "task_type": d["task_type"],
@@ -82,8 +126,9 @@ def pending_decisions(rules, db_path: Path, limit: int = 200) -> list[dict]:
             "cached": bool(d.get("cached")),
             "rationale": result.get("rationale") or "",
             "created_at": d["created_at"],
-            "context": _loads(d.get("context_json"), {}),
+            "context": context,
             "choices": choices,
+            "lyrics_file": _lyrics_file(job, plan, context, settings) if is_lyrics else None,
             "destination": (plan or {}).get("destination_dir"),
             "destination_fields": dir_fields_from_plan(job, plan) if job else None,
             "job": {
@@ -93,6 +138,7 @@ def pending_decisions(rules, db_path: Path, limit: int = 200) -> list[dict]:
                 "prompt": job.get("prompt"),
                 "source_path": job["source_path"],
                 "hints": _loads(job.get("hints_json"), {}),
+                "track_count": len((plan or {}).get("files") or []),
                 "error": job.get("error"),
             } if job else None,
         })

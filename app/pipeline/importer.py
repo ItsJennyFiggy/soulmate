@@ -8,6 +8,7 @@ from pathlib import Path
 from app import db
 from app.events import audit
 from app.pipeline.state import safe_join, write_tags
+from app.rules import path_under
 
 
 def _place(src: Path, dst: Path, mode: str) -> str:
@@ -33,8 +34,7 @@ def apply_plan(settings, rules, db_path: Path, item: dict, plan: dict) -> dict:
     allow = [Path(p) for p in rules.path_allowlist] + [Path(settings.staging_dir), Path(settings.quarantine_dir)]
 
     def allowed(p: Path) -> bool:
-        rp = p.resolve()
-        return any(rp == a.resolve() or a.resolve() in rp.parents for a in allow)
+        return path_under(p, allow)
 
     if settings.dry_run:
         audit(db_path, "import", "dry_run_preview", item_id=item_id, level="warning",

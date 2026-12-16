@@ -86,6 +86,13 @@ class DecisionEngine:
             item_id=item_id,
             output_schema=output_schema,
         )
+        # a human override always wins: re-plans must not re-ask the provider,
+        # fall back on the cached answer, or get blocked by the budget gate.
+        if item_id is not None:
+            override = db.latest_override(self.db_path, item_id, task_type)
+            if override:
+                return self._overridden(req, override)
+
         policy = self.rules.task_policy(task_type, self.settings.samples)
         samples_n = policy.samples or self.settings.samples
 
@@ -192,6 +199,34 @@ class DecisionEngine:
             audit(self.db_path, "decisions", "decision_escalate", item_id=req.item_id,
                   task_type=req.task_type, confidence=round(conf, 3), threshold=policy.threshold)
         return None
+
+    def _overridden(self, req: DecisionRequest, override: dict) -> DecisionResult:
+        """Replay a recorded human choice instead of asking the model."""
+        choice = str(override["override"])
+        audit(self.db_path, "decisions", "decision_override_applied", item_id=req.item_id,
+              task_type=req.task_type, choice=choice,
+              original_choice=override.get("original_choice"),
+              override_id=override.get("id"))
+        return DecisionResult(
+            task_type=req.task_type,
+            choice=choice,
+            confidence=1.0,
+            distribution={choice: 1.0},
+            status="overridden",
+            provider="human",
+            model="",
+            samples=[],
+            rationale=f"Human override of {override.get('original_choice') or 'the model answer'}",
+            cost_usd=0.0,
+            latency_ms=0,
+            cached=False,
+            cache_key="",
+            item_id=req.item_id,
+            context=req.context,
+            choices=[c.as_dict() for c in req.choices] if req.choices else [],
+            prompt_sha256="",
+            prompt=None,
+        )
 
     def _mk(self, req, choice, dist, conf, status, provider, model, samples, cost, latency_ms,
             cached, cache_key, prompt, pkey) -> DecisionResult:

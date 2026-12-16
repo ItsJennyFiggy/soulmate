@@ -125,3 +125,25 @@ async def test_ping_reports_unreachable_slskd(tmp_path):
     assert out["connected"] is False
     assert "error" in out
     await client.close()
+
+
+def test_queue_depth_counts_active_and_queued_only():
+    from app.slskd import queue_depth
+
+    payload = [
+        {"username": "peer-a", "files": [
+            {"filename": "a.flac", "state": "InProgress"},
+            {"filename": "b.flac", "state": "Queued"},
+            {"filename": "c.flac", "state": "Completed"},
+        ]},
+        {"username": "peer-b", "files": [
+            {"filename": "d.flac", "state": "Errored"},
+        ]},
+        {"username": "peer-c", "files": []},  # no files recorded
+    ]
+    assert queue_depth(payload) == 2
+    assert queue_depth([]) == 0
+    assert queue_depth(None) == 0
+    # user-level state (the mock payload shape) also counts
+    assert queue_depth([{"username": "peer-d", "state": "Queued", "files": []}]) == 1
+

@@ -7,6 +7,10 @@ from typing import Any
 
 ABSTAIN = "ABSTAIN"
 
+# Statuses whose answer the pipeline applies: "auto" = the model cleared the
+# threshold, "overridden" = a human picked the answer (always wins).
+APPLIED_STATUSES = frozenset({"auto", "overridden"})
+
 
 @dataclass
 class Choice:

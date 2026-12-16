@@ -90,3 +90,56 @@ def test_v2_templates_are_in_place():
     for name in ("jobs.html", "job.html", "search.html", "review.html", "system.html", "log.html"):
         assert (templates / name).is_file(), name
     assert (REPO / "app" / "web" / "static" / "v2.css").is_file()
+
+
+async def test_review_optionless_cards_have_no_apply(client: AsyncClient):
+    review = await client.get("/review")
+    html = review.text
+    assert "No fixed options — see job detail" in html
+    card = html.split('data-task="romanize"', 1)[1].split("</article>", 1)[0]
+    assert "data-apply" not in card
+    assert "Choose an option to apply" not in card
+    assert 'href="/jobs/3"' in card
+
+
+async def test_review_lyrics_card_has_snippet_and_opt_out(client: AsyncClient):
+    html = (await client.get("/review")).text
+    card = html.split('data-task="lyrics_match"', 1)[1].split("</article>", 1)[0]
+    assert 'value="none"' in card
+    assert "No lyrics for this track" in card
+    assert "mock synced lyric line" in card      # snippet from the stored payload
+    assert "3:28" in card                         # candidate duration (208s)
+    assert "01. Groooovy.flac" in card            # the track being matched
+
+
+async def test_review_card_shows_the_full_job_name(client: AsyncClient):
+    html = (await client.get("/review")).text
+    full = "[2026.07.03] BLACK TORCH ED Groooovy [FLAC 48kHz/24bit]"
+    assert full in html
+    assert "[2026.07.03] BLACK TORCH ED Groooovy…" not in html
+
+
+async def test_job_detail_pipeline_uses_full_words_and_durations(client: AsyncClient):
+    html = (await client.get("/jobs/1")).text
+    assert "Acquire <span" in html and "Enrich <span" in html and "Import <span" in html
+    assert "(Complete)" in html
+    assert "Acq ·" not in html.split('class="pipeline-strip"', 1)[1].split("</div>", 1)[0]
+    assert "3:17" in html  # tags length_s 197 -> m:ss in the file table
+
+
+async def test_event_log_json_is_pretty_printed_and_visible(client: AsyncClient):
+    html = (await client.get("/system/log")).text
+    assert "<pre class=\"json log-json mono\" data-json>" in html
+    assert "data-json-toggle" in html
+    # pretty-printed: newline + two-space indent, not one long JSON line
+    assert '\n  &#34;' in html or '\n  "' in html
+
+
+async def test_sidebar_footer_reports_queue_and_version(client: AsyncClient):
+    html = (await client.get("/")).text
+    assert "slskd queue" in html
+    assert "data-status-queue" in html
+    assert "v0.1.0" in html
+    assert "Workspace" not in html
+    assert "data live" not in html
+

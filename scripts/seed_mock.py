@@ -36,7 +36,8 @@ def seed(db_path: Path) -> None:
         "destination_dir": "/data/media/music/Akiko/Vida", "needs_review": False,
         "files": [{"src": f"/data/slskd/complete/akiko/0{i} - track.flac",
                    "dst_rel": f"Akiko/Vida/0{i} - track.flac", "dst": f"/data/media/music/Akiko/Vida/0{i} - track.flac",
-                   "tags": {"title": f"Track {i}", "artist": "Akiko", "album": "Vida"}, "has_lyrics": False}
+                   "tags": {"title": f"Track {i}", "artist": "Akiko", "album": "Vida",
+                            "length_s": 180 + i * 17}, "has_lyrics": False}
                   for i in range(1, 4)],
         "lyrics": {}, "metadata": {"release": {"id": "mock-mbid-1", "title": "Vida", "date": "2007-04-25"}},
         "decisions": [{"task_type": "pick_release", "choice": "mock-mbid-1", "confidence": 1.0, "status": "auto"}],
@@ -51,7 +52,7 @@ def seed(db_path: Path) -> None:
         "files": [{"src": "/data/slskd/complete/mario/01 - Main Theme.flac",
                    "dst_rel": "Nintendo OSTs/Super Mario Galaxy/01 - Main Theme.flac",
                    "dst": "/data/media/music/Nintendo OSTs/Super Mario Galaxy/01 - Main Theme.flac",
-                   "tags": {"title": "Main Theme"}, "has_lyrics": False}],
+                   "tags": {"title": "Main Theme", "length_s": 214}, "has_lyrics": False}],
         "lyrics": {}, "metadata": {"release": None},
         "decisions": [{"task_type": "classify", "choice": "game_nintendo", "confidence": 0.8, "status": "auto"}],
     }
@@ -68,7 +69,8 @@ def seed(db_path: Path) -> None:
         "files": [{"src": "/data/slskd/complete/bt/01. Groooovy.flac",
                    "dst_rel": "Anime/BLACK TORCH/01. Groooovy.flac",
                    "dst": "/data/media/music/Anime/BLACK TORCH/01. Groooovy.flac",
-                   "tags": {"title": "Groooovy", "artist": "I Don't Like Mondays."}, "has_lyrics": False}],
+                   "tags": {"title": "Groooovy", "artist": "I Don't Like Mondays.", "length_s": 208},
+                   "has_lyrics": False}],
         "lyrics": {}, "metadata": {"release": {"id": "b56970ea", "title": "Groooovy"}},
         "decisions": [{"task_type": "lyrics_match", "choice": "ABSTAIN", "confidence": 1.0, "status": "review"}],
     }
@@ -96,10 +98,11 @@ def seed(db_path: Path) -> None:
              "/data/slskd/complete/boc", "manual", {"year": "1998", "format": "FLAC"})
 
     # decisions with distributions
-    def dec(task, item, choice, conf, status, dist, cost=0.003):
+    def dec(task, item, choice, conf, status, dist, cost=0.003, choices=None, context=None):
         return db.insert_decision(db_path, {
             "cache_key": f"mock-{task}-{item}-{choice}", "task_type": task, "item_id": item,
-            "choices": [{"id": c, "label": c} for c in dist], "context": {"mock": True},
+            "choices": choices if choices is not None else [{"id": c, "label": c} for c in dist],
+            "context": context or {"mock": True},
             "result": {"choice": choice, "status": status, "rationale": "mock rationale",
                        "samples": [{"choice": choice, "self_confidence": conf, "rationale": "mock"}]},
             "distribution": dist, "provider": "mock", "model": "mock-model", "choice": choice,
@@ -110,11 +113,28 @@ def seed(db_path: Path) -> None:
     dec("pick_release", j1, "mock-mbid-1", 1.0, "auto", {"mock-mbid-1": 1.0, "ABSTAIN": 0.0})
     dec("classify", j2, "game_nintendo", 0.8, "auto",
         {"game_nintendo": 0.8, "game_other": 0.2, "ABSTAIN": 0.0})
-    dec("name_entity", j2, "GENERATED", 0.8, "auto", {"generated": 0.8})
+    dec("name_entity", j2, "GENERATED", 0.8, "auto", {"generated": 0.8},
+        choices=[{"id": "generated", "label": "generated", "payload": {}}])
+    # generative decision in review: no fixed options, so no radios and no Apply
+    dec("romanize", j3, "GENERATED", 0.4, "review", {"generated": 0.4}, choices=[])
     dec("classify", j3, "anime", 1.0, "auto",
         {"anime": 1.0, "artist_album": 0.0, "ABSTAIN": 0.0})
+    # lyrics_match with real candidates: the card can show a synced-lyrics
+    # snippet, the track duration and the "No lyrics for this track" opt-out.
     dec("lyrics_match", j3, "ABSTAIN", 1.0, "review",
-        {"match_0": 0.0, "match_1": 0.2, "ABSTAIN": 0.8})
+        {"match_0": 0.0, "match_1": 0.2, "ABSTAIN": 0.8},
+        choices=[
+            {"id": "match_0", "label": "LRCLIB — I Don't Like Mondays. — Groooovy",
+             "payload": {"id": 88011, "artist": "I Don't Like Mondays.", "track": "Groooovy",
+                         "album": "BLACK TORCH ED", "duration": 208,
+                         "syncedLyrics": "[00:12.40] mock synced lyric line\n[00:16.80] second line\n"}},
+            {"id": "match_1", "label": "LRCLIB — I Don't Like Mondays. — Groooovy (live)",
+             "payload": {"id": 88042, "artist": "I Don't Like Mondays.", "track": "Groooovy",
+                         "album": "BLACK TORCH ED (live)", "duration": 214,
+                         "syncedLyrics": "[00:11.02] live take, different words\n[00:15.66] second live line\n"}},
+        ],
+        context={"file": "01. Groooovy.flac", "artist": "I Don't Like Mondays.",
+                 "title": "Groooovy", "duration_s": 208})
     dec("classify", j4, "ABSTAIN", 0.6, "review",
         {"artist_album": 0.4, "ABSTAIN": 0.6}, cost=0.0033)
     pick = dec("pick_download", j6, "r0", 0.9, "auto", {"r0": 0.9, "r1": 0.1, "ABSTAIN": 0.0})

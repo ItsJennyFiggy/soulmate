@@ -49,6 +49,41 @@ REVIEW_REASONS = {
     "no_provider": "No provider",
 }
 
+# Pipeline strip (job detail + job rows): acquisition → enrich → import.
+# One status per step; the templates turn them into dots and words.
+PIPELINE_STATUS = {
+    "planning": ("active", "pending", "pending"),
+    "searching": ("active", "pending", "pending"),
+    "decided": ("active", "pending", "pending"),
+    "downloading": ("active", "pending", "pending"),
+    "discovered": ("dim", "pending", "pending"),
+    "manual": ("dim", "pending", "pending"),
+    "staged": ("done", "active", "pending"),
+    "needs_review": ("done", "review", "pending"),
+    "planned": ("done", "done", "ready"),
+    "approved": ("done", "done", "ready"),
+    "imported": ("done", "done", "done"),
+    "failed": ("done", "failed", "pending"),
+    "quarantined": ("done", "failed", "pending"),
+}
+
+PIPELINE_TONES = {
+    "done": "ok", "active": "info", "review": "warn", "failed": "bad",
+    "ready": "info", "dim": "muted", "pending": "muted",
+}
+
+PIPELINE_WORDS = {
+    "done": "Complete", "active": "In progress", "review": "Needs review",
+    "failed": "Failed", "ready": "Ready to import", "dim": "Not tracked",
+    "pending": "Pending",
+}
+
+
+def pipeline_status(state: str | None) -> dict[str, str]:
+    """{"acq": status, "enr": status, "imp": status} for a job state."""
+    acq, enr, imp = PIPELINE_STATUS.get(state or "", ("pending", "pending", "pending"))
+    return {"acq": acq, "enr": enr, "imp": imp}
+
 
 def task_label(task_type: str | None) -> str:
     if not task_type:

@@ -23,6 +23,7 @@ def _norm_file(f: dict) -> dict:
     return {
         "name": name,
         "size": size,
+        "length": length,
         "bitrate": bitrate,
         "extension": ext,
         "locked": bool(f.get("isLocked")),
@@ -43,6 +44,30 @@ def _norm_response(r: dict) -> dict:
         "locked_file_count": r.get("lockedFileCount", 0),
         "files": files,
     }
+
+
+# Transfer states that still occupy the download queue.
+QUEUE_STATES = {"InProgress", "Queued"}
+
+
+def queue_depth(downloads: list[dict] | None) -> int:
+    """Count active + queued transfers in a /transfers/downloads payload.
+
+    slskd nests transfers per user (`[{username, files: [{state, ...}]}]`); the
+    mock payload also carries a user-level `state`. Both shapes are counted.
+    """
+    active = 0
+    for entry in downloads or []:
+        files = entry.get("files") or []
+        if not files:
+            if entry.get("state") in QUEUE_STATES:
+                active += 1
+            continue
+        for f in files:
+            state = f.get("state") or entry.get("state")
+            if state in QUEUE_STATES:
+                active += 1
+    return active
 
 
 class SlskdClient:

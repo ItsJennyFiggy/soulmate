@@ -58,6 +58,30 @@ class Rules:
 IMPORT_MODES = {"move", "hardlink", "copy"}
 
 
+def path_under(path: str | Path | None, roots: list[str | Path] | tuple[str | Path, ...]) -> bool:
+    """True when `path` resolves to a root or sits inside one.
+
+    The one allowlist rule shared by the importer (where a file may land) and
+    the audio preview endpoint (which files may be streamed).
+    """
+    if not path:
+        return False
+    try:
+        resolved = Path(path).resolve()
+    except OSError:
+        return False
+    for root in roots:
+        if not root:
+            continue
+        try:
+            base = Path(root).resolve()
+        except OSError:
+            continue
+        if resolved == base or base in resolved.parents:
+            return True
+    return False
+
+
 def load_rules(path: Path) -> Rules:
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
     import_mode = str(data.get("import_mode", "move")).lower()

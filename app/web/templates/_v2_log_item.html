@@ -1,17 +1,18 @@
-{% from "_v2_macros.html" import json_drawer %}
 {% set level = (e.level or "INFO") | upper %}
 {% set tone = "bad" if level == "ERROR" else ("warn" if level in ("WARNING", "WARN") else ("muted" if level == "DEBUG" else "info")) %}
-<details class="log-item">
-  <summary class="tr log-row">
+{# The JSON payload is server-side pretty-printed, visible by default and
+   collapsible with one button — no nested chevrons. v2.js adds the colouring. #}
+<div class="log-item" data-log-item data-tone="{{ tone }}">
+  <div class="log-row">
     <span class="cell log-time mono" title="{{ e.ts }}">{{ e.ts[5:19] | replace("T", " ") }}</span>
     <span class="cell"><span class="badge" data-tone="{{ tone }}">{{ level }}</span></span>
     <span class="cell log-stage mono">{{ e.stage }}</span>
     <span class="cell log-job mono">{% if e.item_id %}#{{ e.item_id }}{% else %}—{% endif %}</span>
     <span class="cell log-event">{{ e.event }}</span>
-    <span class="cell log-data mono" title="{{ e.data_json }}">{{ e.data_json | truncate(52) }}</span>
-    <span class="log-chev" aria-hidden="true">›</span>
-  </summary>
-  <div class="log-drawer">
-    {{ json_drawer(e.data_json, "Event JSON") }}
+    <span class="cell log-json-actions mono">
+      <button type="button" class="log-toggle" data-json-toggle aria-expanded="true">Hide</button>
+      <button type="button" class="log-toggle" data-copy title="Copy this JSON">Copy</button>
+    </span>
   </div>
-</details>
+  <pre class="json log-json mono" data-json>{{ e.data_json | pretty_json }}</pre>
+</div>
