@@ -22,6 +22,7 @@ acquisition stages run ahead of the enrich/import pipeline in runner.py:
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import re
@@ -182,16 +183,21 @@ async def search_stage(settings, rules, slskd: SlskdClient, engine: DecisionEngi
     queries = plan.get("queries") or fallback_queries(plan.get("prompt") or job["name"])
     merged: dict[tuple[str, str], dict] = {}
     hits: dict[str, int] = {}
-    for q in queries:
+
+    async def _one(q: str):
         try:
             raw = await slskd.search(q)
         except Exception as exc:
             audit(db_path, "want", "search_failed", item_id=job["id"], level="warning",
                   query=q, error=repr(exc))
-            hits[q] = 0
-            continue
+            return q, 0, []
         responses = raw.get("responses", [])
-        hits[q] = sum(len(r.get("files", [])) for r in responses)
+        return q, sum(len(r.get("files", [])) for r in responses), responses
+
+    # queries run concurrently: slskd handles parallel searches, and sequential
+    # 45s polls would make a 6-query plan take minutes
+    for q, n, responses in await asyncio.gather(*[_one(q) for q in queries]):
+        hits[q] = n
         for resp in responses:
             user = resp.get("username") or ""
             for f in resp.get("files", []):
