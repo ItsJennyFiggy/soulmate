@@ -164,6 +164,7 @@ def test_build_pick_choices_offers_folder_file_and_manual():
 
 
 async def test_pick_download_enqueues_chosen_files_with_job_link(settings, rules, dbp, engine, mock_provider):
+    settings.dry_run = False  # live mode: auto-enqueue allowed
     script_engine(engine, mock_provider, {
         "plan_queries": [[RawSample(None, {"queries": ["q1"]}, 0.95, "ok")]],
         "pick_download": [[RawSample("folder_0", None, 0.95, "best folder")]],
@@ -187,6 +188,30 @@ async def test_pick_download_enqueues_chosen_files_with_job_link(settings, rules
     assert "ABSTAIN" in json.loads(dec["distribution_json"])  # mandatory ABSTAIN
     choice_ids = [c["id"] for c in json.loads(dec["choices_json"])]
     assert "folder_0" in choice_ids and "manual" in choice_ids
+
+
+async def test_pick_download_dry_run_skips_enqueue_until_live(settings, rules, dbp, engine, mock_provider):
+    assert settings.dry_run and not settings.mock
+    script_engine(engine, mock_provider, {
+        "plan_queries": [[RawSample(None, {"queries": ["q1"]}, 0.95, "ok")]],
+        "pick_download": [[RawSample("folder_0", None, 0.95, "best folder")]],
+    })
+    slskd = FakeSlskd(by_query={"q1": [_resp("u1", [_file("a\\f1.flac"), _file("a\\f2.flac")])]})
+    job_id = make_job(dbp)
+    job = await want.run_want_job(settings, rules, engine, slskd, dbp, job_id)
+
+    # dry-run: pick recorded, but nothing enqueued to slskd
+    assert job["state"] == "decided"
+    assert slskd.enqueued == []
+    assert not [e for e in db.list_enqueues(dbp) if e["job_id"] == job_id]
+    assert job["pick_decision_id"]
+
+    # flipping to live and re-running applies the same pick and enqueues
+    settings.dry_run = False
+    job = await want.run_want_job(settings, rules, engine, slskd, dbp, job_id)
+    assert job["state"] == "downloading"
+    assert slskd.enqueued == [("u1", [{"name": "a\\f1.flac", "size": 10_000_000},
+                                       {"name": "a\\f2.flac", "size": 10_000_000}])]
 
 
 async def test_pick_below_threshold_goes_to_review(settings, rules, dbp, engine, mock_provider):
@@ -393,7 +418,8 @@ async def test_mark_manual_override_marks_want_job_manual(client, dbp):
     assert db.get_decision(dbp, dec_id)["status"] == "overridden"
 
 
-async def test_pick_download_override_enqueues_choice_with_job_link(client, dbp):
+async def test_pick_download_override_enqueues_choice_with_job_link(client, dbp, settings):
+    settings.dry_run = False  # live mode: auto-enqueue allowed
     job_id = make_job(dbp, prompt="want x", state="needs_review")
     dec_id = _insert_pick_decision(dbp, job_id)
     db.update_job(dbp, job_id, pick_decision_id=dec_id)

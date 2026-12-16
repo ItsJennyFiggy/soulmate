@@ -350,6 +350,13 @@ async def apply_pick(settings, slskd: SlskdClient, db_path: Path, job: dict,
         return db.get_job(db_path, job["id"])
 
     username = payload.get("username") or ""
+    if settings.dry_run and not settings.mock:
+        # dry-run never starts real peer downloads on its own: the pick stays
+        # "decided" and is enqueued once the app runs live (or via a deliberate
+        # manual Download on /search)
+        audit(db_path, "want", "enqueue_dry_run_skipped", item_id=job["id"],
+              level="warning", username=username, files=len(files), choice=choice_id)
+        return db.get_job(db_path, job["id"])
     try:
         await slskd.enqueue_downloads(username, files)
     except Exception as exc:
@@ -484,6 +491,14 @@ async def run_want_job(settings, rules, engine: DecisionEngine, slskd: SlskdClie
             job = await plan_queries_stage(settings, rules, engine, db_path, job)
         if job["state"] == "searching":
             job = await search_stage(settings, rules, slskd, engine, db_path, job)
+        if job["state"] == "decided" and (settings.mock or not settings.dry_run):
+            # a pick was applied while dry-run (enqueue skipped): apply it now
+            dec = None
+            if job.get("pick_decision_id"):
+                dec = db.get_decision(db_path, job["pick_decision_id"])
+            if dec:
+                job = await apply_pick(settings, slskd, db_path,
+                                       db.get_job(db_path, job_id), dec, dec["choice"])
         if job["state"] in ("decided", "downloading"):
             job = await refresh_download_state(settings, slskd, db_path, job)
     except Exception as exc:
