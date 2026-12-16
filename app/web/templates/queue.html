@@ -8,10 +8,12 @@
 {% if results and results.error %}<p class="err">{{ results.error }}</p>{% endif %}
 {% if results and results.responses %}
 <table>
-<tr><th>user</th><th>slots</th><th>queue</th><th>files</th><th>action</th></tr>
+<tr><th>user</th><th>free slot</th><th>queue</th><th>files</th><th>action</th></tr>
 {% for r in results.responses %}
 <tr>
-  <td>{{ r.username }}</td><td>{{ r.freeUploadSlots }}</td><td>{{ r.queueLength }}</td>
+  <td>{{ r.username }}</td>
+  <td>{% if r.free_upload_slot %}<span class="ok">yes</span>{% else %}no{% endif %}</td>
+  <td>{{ r.queue_length }}{% if r.locked_file_count %} <span class="warn" title="folder locked">(locked: {{ r.locked_file_count }})</span>{% endif %}</td>
   <td>
     {{ r.audio_count }} audio / {{ r.files | length }} total
     <details><summary>files</summary><pre>{% for f in r.files %}{{ f.name }} ({{ f.size }}){% if not loop.last %}

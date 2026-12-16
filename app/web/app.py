@@ -154,15 +154,18 @@ def create_app() -> FastAPI:
                 flat = []
                 for resp in raw.get("responses", []):
                     files = resp.get("files", [])
-                    audio = [f for f in files if str(f.get("name", "")).lower().endswith(
-                        (".flac", ".mp3", ".ogg", ".opus", ".m4a", ".wav", ".wma", ".aac"))]
+                    audio = [f for f in files
+                             if f.get("extension", "").lstrip(".") in
+                             {"flac", "mp3", "ogg", "opus", "m4a", "wav", "wma", "aac"}
+                             and not f.get("locked")]
                     flat.append({
                         "username": resp.get("username"),
-                        "freeUploadSlots": resp.get("freeUploadSlots"),
-                        "queueLength": resp.get("queueLength"),
+                        "free_upload_slot": resp.get("free_upload_slot"),
+                        "queue_length": resp.get("queue_length"),
+                        "locked_file_count": resp.get("locked_file_count", 0),
                         "files": files,
                         "audio_count": len(audio),
-                        "files_json": json.dumps([{"name": f.get("name"), "size": f.get("size")} for f in audio]),
+                        "files_json": json.dumps([{"name": f["name"], "size": f.get("size", 0)} for f in audio]),
                     })
                 results = {"q": q, "responses": rank_results(flat)}
             except Exception as exc:
