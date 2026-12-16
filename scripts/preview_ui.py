@@ -52,6 +52,31 @@ def main() -> int:
     if not db.list_jobs(settings.db_path):
         seed(settings.db_path)
 
+    # Demonstrate the full want lifecycle end-to-end in mock mode: create one
+    # want job and run it through planning -> searching -> decided ->
+    # downloading -> discovered (canned slskd transfers report Completed).
+    import asyncio
+
+    from app.decisions.engine import DecisionEngine
+    from app.pipeline import want as want_mod
+    from app.rules import load_rules
+    from app.slskd import SlskdClient
+
+    rules_path = settings.rules_path if settings.rules_path.exists() else Path("config/rules.example.yaml")
+    rules = load_rules(rules_path)
+    engine = DecisionEngine(settings, rules, settings.db_path)
+    slskd = SlskdClient(settings)
+    demo_prompt = "Vaundy fly away way out 2026 single"
+    if not any(j.get("prompt") == demo_prompt for j in db.list_jobs(settings.db_path)):
+        job_id = db.insert_job(
+            settings.db_path, "Vaundy - fly away / way out (2026 single)",
+            str(Path(settings.slskd_complete_dir) / "incoming" / "preview-want"),
+            {}, prompt=demo_prompt, state="planning",
+        )
+        final = asyncio.run(want_mod.run_want_job(settings, rules, engine, slskd,
+                                                   settings.db_path, job_id))
+        print(f"  want demo: job #{job_id} ran planning -> ... -> {final['state']}")
+
     app = create_app()
 
     print("soulmate v2 preview — mock mode")

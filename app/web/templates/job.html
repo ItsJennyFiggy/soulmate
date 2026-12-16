@@ -64,9 +64,12 @@
       </div>
     </div>
 
-    <div class="subhead-row"><span class="subhead">Planned queries</span></div>
+    <div class="subhead-row">
+      <span class="subhead">Planned queries</span>
+      {% if query_plan %}<span class="mono muted">{{ query_plan.candidate_count or 0 }} candidates</span>{% endif %}
+    </div>
     {% if job.query_plan_json %}
-    <div class="variant-list" data-query-variants data-query-plan="{{ job.query_plan_json | e }}">
+    <div class="variant-list" data-query-variants data-query-plan="{{ query_plan_slim | tojson | e }}">
       <noscript><p class="empty-inline">Query plan recorded; enable JavaScript to expand the variant pills.</p></noscript>
     </div>
     {{ json_drawer(job.query_plan_json, "Query plan JSON") }}
@@ -82,6 +85,15 @@
     </p>
     {% else %}
     <p class="empty-inline">No source-selection decision recorded for this job.</p>
+    {% endif %}
+    {% if progress %}
+    <div class="kv-row">
+      <span class="kv-key">Download progress</span>
+      <span class="kv-val mono">
+        {{ progress.completed }}/{{ progress.files }} files · {{ (progress.pct * 100) | round | int }}%
+        {% if progress.error %} · {{ progress.error }}{% endif %}
+      </span>
+    </div>
     {% endif %}
   </div>
 </details>
@@ -146,8 +158,8 @@
       </label>
       <label class="field field-grow">
         <span class="field-label">Folder name</span>
-        <input class="input mono" value="{{ dest_name }}"
-               title="Folder-name overrides need a backend route; the rule select is live." readonly>
+        <input class="input mono" name="name" value="{{ dest_name }}"
+               placeholder="Override the folder name (Folder name decision)">
       </label>
       <button class="btn btn-outline" type="submit" data-rule-submit
               {{ "disabled" if not plan.get("rule") }}>Override &amp; Re-plan</button>

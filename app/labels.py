@@ -8,6 +8,7 @@ from __future__ import annotations
 TASK_LABELS = {
     "rank_search": "Search pick",
     "pick_download": "Source selection",
+    "plan_queries": "Query planning",
     "pick_release": "Metadata match",
     "classify": "Folder rule",
     "name_entity": "Folder name",

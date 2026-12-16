@@ -124,6 +124,11 @@ async def run_item(settings, rules, engine: DecisionEngine, db_path: Path, item:
                 entity = json.loads(res.choice[len("GENERATED:"):])
                 audit(db_path, "pipeline", "entity_extracted", item_id=item_id,
                       rule=cls["rule"], entity=entity, confidence=round(res.confidence, 3))
+            elif res.status == "overridden":
+                # a human folder-name override replays as the raw value, not GENERATED:
+                entity = {"entity": res.choice, "entity_en": None}
+                audit(db_path, "pipeline", "entity_overridden", item_id=item_id,
+                      rule=cls["rule"], entity=entity)
             else:
                 entity_review = True
                 audit(db_path, "pipeline", "entity_needs_review", item_id=item_id,

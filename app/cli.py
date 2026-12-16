@@ -51,19 +51,30 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.cmd == "run":
-        from app.pipeline import runner
+        from app.pipeline import runner, want
+        from app.slskd import SlskdClient
+
+        slskd = SlskdClient(settings)
 
         async def go():
             if args.job_id:
                 job = db.get_job(settings.db_path, args.job_id)
+                if job["state"] in want.ACQUISITION_STATES:
+                    await want.run_want_job(settings, rules, engine, slskd, settings.db_path, job["id"])
+                    return [{"item_id": job["id"],
+                             "state": db.get_job(settings.db_path, job["id"])["state"]}]
                 plans = [await runner.run_item(settings, rules, engine, settings.db_path, job)]
             else:
                 plans = await runner.run_all(settings, rules, engine, settings.db_path)
             for p in plans:
-                print(json.dumps({"job_id": p["item_id"], "destination": p["destination_dir"],
-                                  "files": len(p["files"]), "needs_review": p["needs_review"]}, indent=2))
+                print(json.dumps({"job_id": p["item_id"], "destination": p.get("destination_dir"),
+                                  "files": len(p.get("files") or []),
+                                  "needs_review": p.get("needs_review")}, indent=2))
 
-        asyncio.run(go())
+        try:
+            asyncio.run(go())
+        finally:
+            asyncio.run(slskd.close())
         return 0
 
     if args.cmd == "import":

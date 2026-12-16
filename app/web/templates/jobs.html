@@ -4,9 +4,9 @@
 {% block content %}
 <div class="intake-wrap">
   <div class="intake">
-    <form class="intake-main" data-stub-form="Read-only shell: creating a job from a prompt is not wired on this branch.">
+    <form class="intake-main" method="post" action="/jobs">
       <label class="sr-only" for="new-job-prompt">Describe the release you want</label>
-      <input class="input intake-input" id="new-job-prompt" name="prompt" type="text"
+      <input class="input intake-input" id="new-job-prompt" name="prompt" type="text" required
              placeholder="Track or album title, artist if you know it" autocomplete="off">
       <button class="btn btn-primary" type="submit">+ New Job</button>
     </form>

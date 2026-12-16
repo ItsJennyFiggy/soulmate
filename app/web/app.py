@@ -6,15 +6,16 @@ import time
 from pathlib import Path
 
 from fastapi import FastAPI, Form, HTTPException, Query, Request
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app import __version__, db, labels, media, review
 from app.decisions.engine import DecisionEngine
 from app.decisions.schemas import ABSTAIN, Choice
+from app.events import audit
 from app.logging_setup import configure_logging
-from app.pipeline import intake, runner
+from app.pipeline import intake, runner, want
 from app.pipeline.importer import apply_plan, load_plan
 from app.rules import load_rules
 from app.settings import get_settings
@@ -53,6 +54,21 @@ def create_app() -> FastAPI:
     app.state.engine = engine
     app.state.slskd = slskd
     app.state.logger = logger
+
+    # background want-flow tasks (POST /jobs kicks these; kept referenced so the
+    # event loop does not garbage-collect them mid-run)
+    _bg_tasks: set[asyncio.Task] = set()
+
+    def kick_want_job(job_id: int) -> None:
+        async def _run() -> None:
+            try:
+                await want.run_want_job(settings, rules, engine, slskd, settings.db_path, job_id)
+            except Exception as exc:
+                audit(settings.db_path, "want", "want_bg_failed", item_id=job_id,
+                      level="error", error=repr(exc))
+        task = asyncio.create_task(_run())
+        _bg_tasks.add(task)
+        task.add_done_callback(_bg_tasks.discard)
 
     def ctx(**extra):
         base = {
@@ -128,20 +144,87 @@ def create_app() -> FastAPI:
         for job in jobs:
             counts[job["bucket"]] += 1
         counts["all"] = len(jobs)
+        # download progress for acquiring jobs, from one slskd transfers call
+        progress: dict[int, dict] = {}
+        if slskd.configured() and any(j["state"] in ("decided", "downloading") for j in jobs):
+            try:
+                downloads = await slskd.list_downloads()
+                for job in jobs:
+                    p = want.compute_progress(settings.db_path, downloads, job)
+                    if p:
+                        progress[job["id"]] = p
+            except Exception:
+                progress = {}
         return await render(request, "jobs", ("jobs.html", "inbox.html"),
-                            jobs=jobs, items=jobs, counts=counts)
+                            jobs=jobs, items=jobs, counts=counts, progress=progress)
 
     @app.post("/scan")
     async def scan():
         new = intake.scan_source(settings, settings.db_path)
         return RedirectResponse(f"/?scanned={len(new)}", status_code=303)
 
+    # --- want flow: create a job from a plain-language prompt ---------------
+    @app.post("/api/jobs")
+    async def api_create_job(request: Request, wait: bool = Query(False)):
+        """Create a want job from {prompt} and kick the pipeline
+        (planning -> searching -> decided -> downloading). `wait=1` runs it inline
+        (used by tests and the mock preview); otherwise it runs in the background."""
+        data = await request_payload(request)
+        prompt = str(data.get("prompt") or "").strip()
+        if not prompt:
+            raise HTTPException(status_code=400, detail="prompt is required")
+        job = want.create_want_job(settings, settings.db_path, prompt)
+        if wait:
+            job = await want.run_want_job(settings, rules, engine, slskd, settings.db_path, job["id"])
+        else:
+            kick_want_job(job["id"])
+        return JSONResponse(status_code=201, content={"ok": True, "job": job_payload(job)})
+
+    @app.post("/jobs")
+    async def create_job_form(prompt: str = Form(...), wait: bool = Form(False)):
+        """HTML intake (+ New Job on Jobs, Track as Job on Search)."""
+        prompt = (prompt or "").strip()
+        if not prompt:
+            return RedirectResponse("/search?error=empty+prompt", status_code=303)
+        job = want.create_want_job(settings, settings.db_path, prompt)
+        if wait:
+            await want.run_want_job(settings, rules, engine, slskd, settings.db_path, job["id"])
+        else:
+            kick_want_job(job["id"])
+        return RedirectResponse(f"/jobs/{job['id']}", status_code=303)
+
+    @app.get("/api/jobs/{job_id}")
+    async def api_job(job_id: int):
+        """Job detail payload for the want flow: query plan pills, merged
+        candidates, pick decision and slskd download progress."""
+        job = db.get_job(settings.db_path, job_id)
+        if not job:
+            raise HTTPException(status_code=404, detail="job not found")
+        job = job_payload(job)
+        plan = json.loads(job.get("query_plan_json") or "{}")
+        progress = await want.download_progress(settings, slskd, settings.db_path, job)
+        pick = None
+        if job.get("pick_decision_id"):
+            d = db.get_decision(settings.db_path, job["pick_decision_id"])
+            if d:
+                pick = decision_payload(d)
+        return {
+            "job": job,
+            "query_plan": plan,
+            "candidates": plan.get("candidates", []),
+            "progress": progress,
+            "pick_decision": pick,
+        }
+
     @app.post("/jobs/{job_id}/run")
     async def run_job(job_id: int):
         job = db.get_job(settings.db_path, job_id)
         if not job:
             raise HTTPException(status_code=404, detail="job not found")
-        await runner.run_item(settings, rules, engine, settings.db_path, job)
+        if job["state"] in want.ACQUISITION_STATES:
+            await want.run_want_job(settings, rules, engine, slskd, settings.db_path, job_id)
+        else:
+            await runner.run_item(settings, rules, engine, settings.db_path, job)
         return RedirectResponse(f"/jobs/{job_id}", status_code=303)
 
     @app.post("/jobs/{job_id}/import")
@@ -156,7 +239,7 @@ def create_app() -> FastAPI:
         return RedirectResponse(f"/jobs/{job_id}", status_code=303)
 
     @app.post("/jobs/{job_id}/force_rule")
-    async def force_rule(job_id: int, rule: str = Form(...)):
+    async def force_rule(job_id: int, rule: str = Form(...), name: str = Form("")):
         job = db.get_job(settings.db_path, job_id)
         if not job:
             raise HTTPException(status_code=404, detail="job not found")
@@ -175,6 +258,21 @@ def create_app() -> FastAPI:
         )
         if previous:
             db.set_decision_status(settings.db_path, previous["id"], "overridden")
+        # the "Folder name" input overrides the name_entity decision; the engine
+        # replays it on re-plan instead of asking the provider again
+        name = (name or "").strip()
+        if name:
+            prev_entity = db.latest_decision(settings.db_path, job_id, "name_entity")
+            db.insert_override(
+                settings.db_path,
+                decision_id=prev_entity["id"] if prev_entity else None,
+                job_id=job_id,
+                task_type="name_entity",
+                original_choice=prev_entity["choice"] if prev_entity else None,
+                override=name,
+            )
+            if prev_entity:
+                db.set_decision_status(settings.db_path, prev_entity["id"], "overridden")
         await runner.run_item(settings, rules, engine, settings.db_path, db.get_job(settings.db_path, job_id))
         return RedirectResponse(f"/jobs/{job_id}", status_code=303)
 
@@ -191,8 +289,14 @@ def create_app() -> FastAPI:
             entry["preview"] = media.previewable(settings, entry.get("src"))
         events = db.list_events(settings.db_path, item_id=job_id, limit=200)
         decisions = [decision_payload(d) for d in db.list_decisions(settings.db_path, item_id=job_id)]
+        query_plan = json.loads(job.get("query_plan_json") or "{}")
+        # the pill renderer (v2.js) only needs queries + hit counts
+        query_plan_slim = {"queries": query_plan.get("queries", []), "hits": query_plan.get("hits", {})}
+        progress = await want.download_progress(settings, slskd, settings.db_path, job)
         return await render(request, "job", ("job.html", "item.html"),
-                            job=job, item=job, plan=plan, events=events, decisions=decisions)
+                            job=job, item=job, plan=plan, events=events, decisions=decisions,
+                            query_plan=query_plan, query_plan_slim=query_plan_slim,
+                            progress=progress)
 
     # --- review -------------------------------------------------------------
     @app.get("/review", response_class=HTMLResponse)
@@ -215,6 +319,9 @@ def create_app() -> FastAPI:
         if not decision:
             raise HTTPException(status_code=404, detail="unknown decision")
         choice = str(data.get("choice") or data.get("override") or "").strip()
+        # "Mark Manual" on a Source selection card posts mark_manual=1
+        if not choice and str(data.get("mark_manual") or "").lower() in {"1", "true", "yes", "on"}:
+            choice = "manual"
         if not choice:
             raise HTTPException(status_code=400, detail="choice is required")
         if choice == ABSTAIN:
@@ -236,7 +343,10 @@ def create_app() -> FastAPI:
             overrides["classify"] = choice
             db.update_job(settings.db_path, job_id, overrides_json=json.dumps(overrides))
             job = db.get_job(settings.db_path, job_id)
-        if job and str(data.get("replan") or "").lower() in {"1", "true", "yes", "on"}:
+        if job and decision["task_type"] == "pick_download":
+            # apply the human source choice: enqueue it (job-linked) or go manual
+            await want.apply_pick(settings, slskd, settings.db_path, job, decision, choice)
+        elif job and str(data.get("replan") or "").lower() in {"1", "true", "yes", "on"}:
             await runner.run_item(settings, rules, engine, settings.db_path, job)
         if str(data.get("redirect") or "").lower() in {"1", "true", "yes", "on"}:
             target = f"/jobs/{job_id}" if str(data.get("redirect_to")) == "job" and job_id else "/review"

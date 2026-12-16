@@ -8,10 +8,13 @@ traffic, no downloads from real users, no MusicBrainz/LRCLib/LLM calls.
 Set `SOULMATE_MOCK=1`:
 
 - `SlskdClient` returns canned search responses / transfer states
-  (`app/mock.py::MOCK_SEARCHES`) — no Soulseek network traffic, enqueue is a no-op 201
+  (`app/mock.py::MOCK_SEARCHES`) — no Soulseek network traffic, enqueue is a no-op 201;
+  searches are keyed by query substring, so want-flow query variants get different
+  canned responses and per-query hit counts
 - `MusicBrainzClient` / `LyricsClient` return canned payloads
 - `DecisionEngine` swaps in a scripted `MockProvider` (deterministic answers,
-  zero cost) — including a scripted ABSTAIN case so the review queue is visible
+  zero cost) — including a scripted ABSTAIN case so the review queue is visible,
+  a scripted `plan_queries` plan and a scripted `pick_download` (best folder wins)
 - `scripts/seed_mock.py` populates the DB with jobs in every state
   (`imported`, `planned`, `needs_review`, `failed`, `discovered`, plus the
   acquisition stages `planning`/`searching`/`downloading` and a `manual` grab),
@@ -19,6 +22,9 @@ Set `SOULMATE_MOCK=1`:
   It also seeds the review edge cases: a `lyrics_match` card with two candidate
   payloads (synced-lyrics snippets + durations) and a generative `romanize`
   decision with no choices, which renders without radios or an Apply button.
+- `scripts/preview_ui.py` additionally runs one want job end-to-end through the
+  want flow (planning → searching → decided → downloading → discovered), so the
+  preview shows a complete acquisition lifecycle
 - `/preview?path=…` returns 404 for everything outside
   `SOULMATE_SLSKD_COMPLETE_DIR` / `SOULMATE_STAGING_DIR`, so mock mode (no real
   files on disk) has no play buttons — that is the documented behaviour, not a
@@ -50,8 +56,21 @@ Stitch screens and record deltas in the PR description.
 
 ## Unit/integration tests
 
-`uv run python -m pytest` — 81 tests, no network (external clients are monkeypatched
+`uv run python -m pytest` — 102 tests, no network (external clients are monkeypatched
 in `tests/conftest.py`; add `tests/test_mock.py` coverage for mock mode itself).
+
+Coverage worth knowing about:
+
+- `tests/test_want_flow.py` — the want backend: generative `plan_queries` variants
+  (and the non-fatal title-only fallback on provider error/ABSTAIN), per-query
+  searches merged and deduped by (username, filename) with per-query hit counts,
+  `pick_download` fixed choices (folder / single file / manual + mandatory ABSTAIN),
+  enqueue with `enqueues.job_id`, download progress from `/transfers/downloads`,
+  the landed-path update (including the `source_path` UNIQUE clash guard), the
+  `POST /api/jobs` / `POST /jobs` creation routes, `GET /api/jobs/{id}`,
+  Mark Manual / pick overrides, the folder-name override re-plan, and a full
+  mock-mode end-to-end run (planning → searching → decided → downloading →
+  discovered).
 
 Coverage worth knowing about:
 

@@ -90,6 +90,12 @@ decisions:
     rank_search:
       threshold: 0.6
       escalate: true        # low-confidence picks get one reasoning pass
+    pick_download:
+      threshold: 0.6
+      escalate: true        # want acquisition: one reasoning pass before review
+    plan_queries:
+      threshold: 0.7
+      escalate: false       # generative; a failed plan falls back to title-only
     name_entity:
       threshold: 0.8
       escalate: true

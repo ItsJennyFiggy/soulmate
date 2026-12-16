@@ -130,8 +130,10 @@
     <div class="decision-actions">
       <span class="hint muted" data-choice-hint>Choose an option to apply.</span>
       {% if card.task_type == "pick_download" %}
-      <button class="btn btn-sm btn-outline" type="button"
-              data-stub="Mark Manual is not wired on this branch yet.">Mark Manual</button>
+      {# Mark Manual posts the override choice "manual" for this Source
+         selection card; the backend marks the want job manual. #}
+      <button class="btn btn-sm btn-outline" type="submit" name="mark_manual" value="1"
+              title="You search slskd yourself — the want is marked manual">Mark Manual</button>
       {% endif %}
       <button class="btn btn-primary" type="submit" data-apply disabled>Apply &amp; Re-plan</button>
     </div>

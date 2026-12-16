@@ -8,6 +8,7 @@ def test_task_labels_match_the_contract():
     assert labels.TASK_LABELS == {
         "rank_search": "Search pick",
         "pick_download": "Source selection",
+        "plan_queries": "Query planning",
         "pick_release": "Metadata match",
         "classify": "Folder rule",
         "name_entity": "Folder name",

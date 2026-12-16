@@ -9,8 +9,14 @@
     <h1 class="page-title">Search</h1>
     <p class="page-sub">Ad-hoc slskd search · deterministic rank, then the AI pick</p>
   </div>
-  <button class="btn btn-sm btn-outline" type="button"
-          data-stub="Track as Job is not wired on this branch yet.">Track as Job →</button>
+  {% if q %}
+  <form method="post" action="/jobs" class="track-job-form" title="Track this search as a job (want flow)">
+    <input type="hidden" name="prompt" value="{{ q }}">
+    <button class="btn btn-sm btn-outline" type="submit">Track as Job →</button>
+  </form>
+  {% else %}
+  <button class="btn btn-sm btn-outline" type="button" disabled title="Run a search first">Track as Job →</button>
+  {% endif %}
 </div>
 
 <form class="search-form" method="get" action="/search" role="search">
