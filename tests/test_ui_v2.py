@@ -66,12 +66,26 @@ async def test_v2_routes_render(client: AsyncClient):
     assert "data-file-drawer" in search.text
     assert "Enqueue Selected (0)" in search.text
 
+    # pass 2: no heading block, want rows never repeat the prompt (J-8, J-7)
+    assert '<h1 class="page-title">Jobs</h1>' not in jobs.text
+    assert "want · no plan yet" in jobs.text
+
+    # pass 2: one budget+providers panel, % used, cap marker (A-1, A-2, A-3)
     system = await client.get("/system")
     assert "Export Eval Set" in system.text
     assert "systemone" in system.text
+    assert "LLM budget &amp; providers" in system.text
+    assert "% used" in system.text
+    assert 'data-panel="budget"' in system.text
+    assert 'data-panel="paths"' in system.text
+    assert 'data-panel="routing"' in system.text
+    assert "bar-cap" in system.text
+    assert 'class="runtime-dot"' in system.text
 
     log = await client.get("/system/log?level=ERROR&item_id=4")
     assert "run_failed" in log.text
+    assert 'class="tail-toggle"' in log.text          # L-7: status pill
+    assert 'class="log-copy"' in log.text             # L-4b: icon-only copy
     assert (await client.get("/jobs/999")).status_code == 404
 
     css = await client.get("/static/v2.css")
@@ -148,3 +162,32 @@ async def test_sidebar_footer_reports_queue_and_version(client: AsyncClient):
     assert "Workspace" not in html
     assert "data live" not in html
 
+
+
+async def test_job_detail_hides_an_empty_query_plan_drawer(client: AsyncClient, dbp):
+    """NEW-5: planning that found nothing shows a line, not an empty drawer."""
+    import json
+
+    from app import db
+
+    job_id = db.insert_job(dbp, "Vaundy - way out", str(dbp.parent / "incoming" / "w"),
+                           {}, prompt="vaundy way out", state="discovered")
+    db.update_job(dbp, job_id, query_plan_json=json.dumps({"queries": [], "candidates": []}))
+    html = (await client.get(f"/jobs/{job_id}")).text
+    assert "Query plan JSON" not in html
+    assert "Planning found no query variants" in html
+
+
+async def test_job_detail_uses_human_decision_status(client: AsyncClient):
+    """NEW-3: the badge reads a label, never the raw auto/review word."""
+    html = (await client.get("/jobs/1")).text
+    assert "Auto-applied" in html
+    assert '<span class="badge" data-tone="info">auto</span>' not in html
+
+
+async def test_job_events_tab_has_no_job_column(client: AsyncClient):
+    """D-9: the job-scoped log never repeats the job number per row."""
+    html = (await client.get("/jobs/3")).text
+    events = html.split('class="table log-table job-events"', 1)[1].split("</div>", 1)[0]
+    assert "Job" not in events
+    assert 'class="cell log-job' not in events

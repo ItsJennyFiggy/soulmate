@@ -56,9 +56,10 @@
   </label>
   <input type="hidden" name="level" value="{{ f_level }}">
   <button class="btn btn-outline" type="submit">Filter</button>
-  <label class="toggle" title="Poll /api/events and announce new rows">
+  {# status pill, not a bare checkbox (L-7) #}
+  <label class="tail-toggle" title="Poll /api/events and announce new rows">
     <input type="checkbox" data-live-tail data-endpoint="/api/events" data-after-id="{{ max_id }}">
-    Live tail
+    <span class="tail-text">Live tail</span>
   </label>
   <a class="btn btn-sm btn-ghost" href="/system/log">Clear</a>
 </form>

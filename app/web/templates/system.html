@@ -1,5 +1,5 @@
 {% extends "_v2_base.html" %}
-{% from "_v2_macros.html" import badge, bar %}
+{% from "_v2_macros.html" import badge %}
 {% block title %}System{% endblock %}
 
 {% block content %}
@@ -8,133 +8,133 @@
 {% set spend = info.spend_usd_this_month or 0 %}
 {% set pct = (spend / cap * 100) if cap else 0 %}
 {% set provider_names = (info.provider_order or []) + (["systemone"] if "systemone" not in (info.provider_order or []) else []) %}
-<div class="page-head">
-  <div>
-    <h1 class="page-title">System</h1>
-    <p class="page-sub">Configuration, budget and audit</p>
-  </div>
-  <div class="page-meta mono">rules v{{ info.rules_version }}</div>
+{# one bordered header row (h1 + pill sub-tabs + config meta), as Stitch (A-6) #}
+<div class="system-head">
+  <h1 class="page-title">System</h1>
+  <nav class="subtabs" role="navigation" aria-label="System sections">
+    <a class="subtab is-active" href="/system" aria-current="page">Config &amp; Budget</a>
+    <a class="subtab" href="/system/log">Event Log</a>
+  </nav>
+  <span class="system-meta mono">{{ info.rules_file }} · v{{ info.rules_version }} (cache key active)</span>
 </div>
 
-<div class="subtabs" role="navigation" aria-label="System sections">
-  <a class="subtab is-active" href="/system" aria-current="page">Config &amp; Budget</a>
-  <a class="subtab" href="/system/log">Event Log</a>
-</div>
-
+{# runtime strip: status dot + coloured value + sub-label per cell (A-4) #}
 <div class="runtime-strip">
-  <div class="runtime-cell">
+  <div class="runtime-cell" data-tone="{{ 'warn' if info.dry_run else 'bad' }}">
     <span class="runtime-key">Write mode</span>
-    <span class="runtime-val">{{ "DRY RUN" if info.dry_run else "LIVE" }} · {{ info.import_mode }}</span>
+    <span class="runtime-val">
+      <span class="runtime-dot" aria-hidden="true"></span>{{ "Dry-Run (preview only)" if info.dry_run else "Live (files are written)" }}
+    </span>
+    <span class="runtime-sub">Import mode: {{ info.import_mode }}</span>
   </div>
-  <div class="runtime-cell">
-    <span class="runtime-key">slskd latency</span>
-    <span class="runtime-val" data-tone="{{ 'ok' if info.mock or slskd.connected else 'bad' }}">
-      {% if info.mock %}mock · no network
-      {% elif slskd.connected %}{{ slskd.latency_ms or 0 }} ms
-      {% else %}{{ slskd.error or "unreachable" }}{% endif %}
+  <div class="runtime-cell" data-tone="{{ 'ok' if info.mock or slskd.connected else 'bad' }}">
+    <span class="runtime-key">slskd API</span>
+    <span class="runtime-val">
+      <span class="runtime-dot" aria-hidden="true"></span>
+      {% if info.mock %}Mock{% elif slskd.connected %}Connected{% else %}Unreachable{% endif %}
+    </span>
+    <span class="runtime-sub">
+      {% if info.mock %}no network calls
+      {% elif slskd.connected %}{{ info.slskd_base_url }} · {{ slskd.latency_ms or 0 }} ms
+      {% else %}{{ slskd.error or "no API key" }}{% endif %}
     </span>
   </div>
-  <div class="runtime-cell">
-    <span class="runtime-key">Debug</span>
-    <span class="runtime-val">{{ "on" if info.debug else "off" }}</span>
+  <div class="runtime-cell" data-tone="{{ 'warn' if info.debug else 'muted' }}">
+    <span class="runtime-key">Debug logging</span>
+    <span class="runtime-val">
+      <span class="runtime-dot" aria-hidden="true"></span>{{ "On (full prompts)" if info.debug else "Off (prompt hashes only)" }}
+    </span>
+    <span class="runtime-sub">SOULMATE_DEBUG={{ "true" if info.debug else "false" }}</span>
   </div>
-  <div class="runtime-cell">
-    <span class="runtime-key">Sampling N</span>
-    <span class="runtime-val">{{ info.samples }}</span>
+  <div class="runtime-cell" data-tone="info">
+    <span class="runtime-key">Decision sampling</span>
+    <span class="runtime-val">
+      <span class="runtime-dot" aria-hidden="true"></span>N = {{ info.samples }} votes · Cache ON
+    </span>
+    <span class="runtime-sub">Bumping rules v{{ info.rules_version }} clears the cache</span>
   </div>
 </div>
 
+{# row 1: one budget + providers panel (meter, provider table, eval footer) with
+   paths & safety beside it; routing is full width below (A-1 / A-2) #}
 <div class="grid-2">
-  <section class="panel">
+  <section class="panel" data-panel="budget">
     <div class="panel-head">
-      <h2 class="panel-title">LLM budget</h2>
-      <span class="mono muted">${{ "%.2f" | format(cap) }} cap</span>
+      <h2 class="panel-title">LLM budget &amp; providers</h2>
+      <span class="mono muted" data-budget-pct>{{ "%.1f" | format(pct) }}% used</span>
     </div>
-    <div class="panel-body">
+    <div class="budget-body">
       <div class="budget-line">
-        <span class="budget-amount mono">${{ "%.2f" | format(spend) }}</span>
-        <span class="mono muted">of ${{ "%.2f" | format(cap) }}</span>
-        <span class="status-spacer" aria-hidden="true"></span>
-        <span class="mono muted">${{ "%.2f" | format(info.budget_remaining_usd or 0) }} left</span>
+        <span class="budget-amount mono">${{ "%.2f" | format(spend) }} spent</span>
+        <span class="mono muted">${{ "%.2f" | format(info.budget_remaining_usd or 0) }} left of ${{ "%.2f" | format(cap) }} / mo</span>
       </div>
-      <div class="bar bar-lg" data-tone="{{ 'bad' if pct > 90 else 'info' }}">
-        <span style="width: {{ '%.1f' | format(pct) }}%"></span>
+      {# the fill keeps a minimum visible width at real spend (A-3) #}
+      <div class="bar bar-lg" data-tone="{{ 'bad' if pct > 90 else 'info' }}"
+           data-spent="{{ 'true' if spend > 0 else 'false' }}"
+           role="progressbar" aria-label="Monthly LLM budget used"
+           aria-valuenow="{{ '%.1f' | format(pct) }}" aria-valuemin="0" aria-valuemax="100">
+        <span style="width: {{ '%.2f' | format(pct) }}%"></span>
+        <span class="bar-cap" title="Cap ${{ '%.2f' | format(cap) }} / mo — hard stop"></span>
       </div>
       <div class="budget-meta">
-        <span class="muted">Spend from our token-usage ledger</span>
+        <span class="muted">At ${{ "%.2f" | format(cap) }} cap: paid providers pause and decisions route to Review.</span>
         <span class="mono muted">cap policy: hard stop</span>
       </div>
     </div>
-  </section>
 
-  <section class="panel">
-    <div class="panel-head">
-      <h2 class="panel-title">Eval set</h2>
-      <span class="mono muted">overrides → .jsonl</span>
-    </div>
-    <div class="panel-body eval-body">
-      <div class="eval-count">
-        <span class="mono eval-num">{{ info.override_count }}</span>
-        <span class="muted">recorded overrides feed the golden set</span>
+    {# provider fallback: two-line rows so every datum survives the half-width
+       panel (name + role, then model · endpoint, state on the right) #}
+    <div class="provider-list" role="table" aria-label="Provider fallback order">
+      {% for name in provider_names %}
+      {% set configured = name in info.providers_configured %}
+      {% if name == "chat" %}
+        {% set model = settings.chat_model or "unset" %}
+        {% set endpoint = settings.chat_base_url %}
+      {% elif name == "systemone" %}
+        {% set model = settings.systemone_model or "unset" %}
+        {% set endpoint = settings.systemone_base_url or "local /v1/systemone" %}
+      {% else %}
+        {% set model = (settings.jev_model or "unset") if name == "jev" else "—" %}
+        {% set endpoint = settings.jev_base_url %}
+      {% endif %}
+      <div class="provider-row" role="row">
+        <span class="cell provider-name" role="cell">
+          <span class="mono provider-id">{{ name }}</span>
+          <span class="provider-role muted">
+            {% if name == "chat" %}Primary chat
+            {% elif name == "systemone" %}Local slot
+            {% elif name == "jev" %}Hosted judge
+            {% else %}Custom{% endif %}
+          </span>
+        </span>
+        <span class="cell provider-state" role="cell">
+          {% if name == info.active_provider %}
+          {{ badge("active", "ok" if configured else "warn") }}
+          {% elif configured %}
+          {{ badge("configured", "ok") }}
+          {% else %}
+          {{ badge("missing key", "muted") }}
+          {% endif %}
+        </span>
+        <span class="cell provider-detail mono" role="cell">
+          <span class="provider-model" title="{{ model or 'unset' }}">{{ model or "unset" }}</span>
+          <span class="provider-endpoint" title="{{ endpoint }}">· {{ endpoint }}</span>
+        </span>
       </div>
+      {% endfor %}
+    </div>
+
+    {# Export Eval Set is the budget panel's footer, with the override count #}
+    <div class="panel-foot">
+      <span class="muted"><span class="mono eval-num">{{ info.override_count }}</span> review overrides recorded</span>
       <a class="btn btn-outline" href="/api/eval/export">Export Eval Set (.jsonl)</a>
     </div>
   </section>
-</div>
 
-<section class="panel">
-  <div class="panel-head">
-    <h2 class="panel-title">Provider fallback</h2>
-    <span class="mono muted">{{ provider_names | length }} slots · first configured wins</span>
-  </div>
-  <div class="table provider-table" role="table" aria-label="Provider fallback order">
-    <div class="table-head" role="row">
-      <span role="columnheader">Provider</span>
-      <span role="columnheader">Role</span>
-      <span role="columnheader">Model</span>
-      <span role="columnheader">Endpoint</span>
-      <span role="columnheader" class="align-right">State</span>
-    </div>
-    {% for name in provider_names %}
-    {% set configured = name in info.providers_configured %}
-    <div class="tr" role="row">
-      <span class="cell mono" role="cell">{{ name }}</span>
-      <span class="cell" role="cell" data-label="Role">
-        {% if name == "chat" %}Primary chat
-        {% elif name == "systemone" %}Local slot
-        {% elif name == "jev" %}Hosted judge
-        {% else %}Custom{% endif %}
-      </span>
-      <span class="cell mono" role="cell" data-label="Model">
-        {% if name == "chat" %}{{ settings.chat_model or "unset" }}
-        {% elif name == "systemone" %}{{ settings.systemone_model or "unset" }}
-        {% elif name == "jev" %}{{ settings.jev_model or "unset" }}
-        {% else %}—{% endif %}
-      </span>
-      <span class="cell mono muted endpoint" role="cell" data-label="Endpoint" title="{% if name == 'chat' %}{{ settings.chat_base_url }}{% elif name == 'systemone' %}{{ settings.systemone_base_url or 'local /v1/systemone' }}{% else %}{{ settings.jev_base_url }}{% endif %}">
-        {% if name == "chat" %}{{ settings.chat_base_url }}
-        {% elif name == "systemone" %}{{ settings.systemone_base_url or "local /v1/systemone" }}
-        {% else %}{{ settings.jev_base_url }}{% endif %}
-      </span>
-      <span class="cell align-right" role="cell" data-label="State">
-        {% if name == info.active_provider %}
-        {{ badge("active", "ok" if configured else "warn") }}
-        {% elif configured %}
-        {{ badge("configured", "ok") }}
-        {% else %}
-        {{ badge("missing key", "muted") }}
-        {% endif %}
-      </span>
-    </div>
-    {% endfor %}
-  </div>
-</section>
-
-<div class="grid-2">
-  <section class="panel">
+  <section class="panel" data-panel="paths">
     <div class="panel-head"><h2 class="panel-title">Paths &amp; safety</h2></div>
     <div class="panel-body">
-      <dl class="kv">
+      <dl class="kv paths">
         <div class="kv-row">
           <dt class="kv-key">Library root</dt><dd class="kv-val mono">{{ info.library_root }}</dd>
         </div>
@@ -161,31 +161,31 @@
       </ul>
     </div>
   </section>
-
-  <section class="panel">
-    <div class="panel-head">
-      <h2 class="panel-title">Routing rules</h2>
-      <span class="mono muted">read-only · {{ rules.routing | length }} rules · auto-apply ≥ {{ (info.classify_threshold * 100) | round | int }}%</span>
-    </div>
-    <div class="table routing-table" role="table" aria-label="Routing rules">
-      <div class="table-head" role="row">
-        <span role="columnheader">Rule</span>
-        <span role="columnheader">Directory template</span>
-      </div>
-      {% for rule in rules.routing %}
-      <div class="tr" role="row">
-        <span class="cell" role="cell">
-          <span class="rule-id mono">{{ rule.id }}</span>
-          {% if rule.description %}<span class="rule-desc muted">{{ rule.description }}</span>{% endif %}
-        </span>
-        <span class="cell mono" role="cell">{{ rule.dir }}</span>
-      </div>
-      {% endfor %}
-    </div>
-    <details class="raw-yaml">
-      <summary>View Raw YAML · {{ info.rules_file }}</summary>
-      <pre class="json mono">{{ info.rules_text }}</pre>
-    </details>
-  </section>
 </div>
+
+<section class="panel" data-panel="routing">
+  <div class="panel-head">
+    <h2 class="panel-title">Routing rules</h2>
+    <span class="mono muted">read-only · {{ rules.routing | length }} rules · auto-apply ≥ {{ (info.classify_threshold * 100) | round | int }}%</span>
+  </div>
+  <div class="table routing-table" role="table" aria-label="Routing rules">
+    <div class="table-head" role="row">
+      <span role="columnheader">Rule</span>
+      <span role="columnheader">Directory template</span>
+    </div>
+    {% for rule in rules.routing %}
+    <div class="tr" role="row">
+      <span class="cell" role="cell">
+        <span class="rule-id mono">{{ rule.id }}</span>
+        {% if rule.description %}<span class="rule-desc muted">{{ rule.description }}</span>{% endif %}
+      </span>
+      <span class="cell mono" role="cell">{{ rule.dir }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  <details class="raw-yaml">
+    <summary>View Raw YAML · {{ info.rules_file }}</summary>
+    <pre class="json mono">{{ info.rules_text }}</pre>
+  </details>
+</section>
 {% endblock %}
