@@ -1,0 +1,10 @@
+{% extends "_v2_base.html" %}
+{% block title %}Job not found{% endblock %}
+
+{% block content %}
+<div class="empty-state panel not-found">
+  <p class="empty-title">Job #{{ job_id }} not found</p>
+  <p class="muted">This job may have been deleted or never existed in the current database.</p>
+  <a class="btn btn-outline" href="/">← Back to Jobs</a>
+</div>
+{% endblock %}

@@ -4,16 +4,17 @@
 
 {% block content %}
 {% set cards = pending or [] %}
-<div class="page-head">
-  <div>
-    <h1 class="page-title">Review</h1>
-    <p class="page-sub">{{ cards | length }} decision{{ "" if cards | length == 1 else "s" }} pending · the badge counts decisions, not jobs</p>
+<div class="review-head">
+  <div class="review-head-main">
+    <h1 class="page-title">Review Queue</h1>
+    <span class="review-count mono">{{ cards | length }} pending decision{{ "" if cards | length == 1 else "s" }}</span>
   </div>
+  <span class="review-note mono muted">Overrides are recorded for local model evals</span>
 </div>
 
-<div class="filters" role="group" aria-label="Filter decisions by type">
+<div class="filters review-filters" role="group" aria-label="Filter decisions by type">
   <button type="button" class="filter is-active" data-task-filter="all" aria-pressed="true">
-    All decisions<span class="filter-count">{{ cards | length }}</span>
+    All<span class="filter-count">{{ cards | length }}</span>
   </button>
   {% for group in cards | groupby("task_type") %}
   <button type="button" class="filter" data-task-filter="{{ group.grouper }}" aria-pressed="false">

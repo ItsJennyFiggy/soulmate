@@ -7,20 +7,21 @@
 <header class="statusbar">
   <div class="statusbar-inner">
     <a class="brand" href="/" aria-label="soulmate jobs">
-      <span class="brand-mark" aria-hidden="true">s</span>
+      <span class="brand-mark" aria-hidden="true"></span>
       <span class="brand-word">Soulmate</span>
     </a>
-    <span class="status-sep" aria-hidden="true"></span>
     <span class="status-spacer" aria-hidden="true"></span>
-    {# Telemetry cluster: one right-hand group (Stitch groups all four pills), so
-       the bar no longer spreads its contents across the whole window. #}
+    {# Telemetry cluster: one right-hand group matching Stitch (slskd chip,
+       write mode badge, bordered budget pill + meter, rounded-sm model pill).
+       Clicking the slskd chip refreshes /api/status without extra chrome. #}
     <div class="status-cluster" role="status" aria-label="System telemetry">
-      <div class="status-chip status-slskd" data-state="{{ slskd_state }}" data-status-slskd-item
-           title="slskd connection">
+      <button type="button" class="status-chip status-slskd" data-state="{{ slskd_state }}"
+              data-status-slskd-item data-status-refresh
+              title="slskd connection — click to refresh status">
         <span class="dot" aria-hidden="true"></span>
-        <span class="status-chip-text">slskd:
-          <span class="status-value" data-status-slskd>{{ slskd_label }}</span></span>
-      </div>
+        <span class="status-chip-text">slskd<span class="status-slskd-detail">:
+          <span class="status-value" data-status-slskd>{{ slskd_label }}</span></span></span>
+      </button>
       <span class="badge badge-mode" data-tone="{{ 'bad' if not settings.dry_run else 'warn' }}"
             title="Write mode is configured by SOULMATE_DRY_RUN">
         {{ "LIVE" if not settings.dry_run else "DRY RUN" }}
@@ -37,9 +38,5 @@
       <span class="pill pill-model mono" title="{{ settings.chat_model or 'unconfigured' }}"
             data-status-model>{{ settings.chat_model or "unconfigured" }}</span>
     </div>
-    <button type="button" class="icon-btn status-refresh" data-status-refresh
-            title="Refresh status" aria-label="Refresh status">
-      {{ icon("refresh", "icon-14") }}
-    </button>
   </div>
 </header>

@@ -11,7 +11,7 @@
   <div class="log-row" role="row" tabindex="0" data-log-row
        aria-expanded="false" aria-controls="{{ json_id }}">
     <span class="cell log-time mono" title="{{ e.ts }}">{{ e.ts[5:19] | replace("T", " ") }}</span>
-    <span class="cell"><span class="badge" data-tone="{{ tone }}">{{ level }}</span></span>
+    <span class="cell"><span class="badge" data-tone="{{ tone }}">{{ "WARN" if level == "WARNING" else level }}</span></span>
     <span class="cell log-stage mono">{{ e.stage }}</span>
     {% if show_job | default(true) %}
     <span class="cell log-job mono">{% if e.item_id %}#{{ e.item_id }}{% else %}—{% endif %}</span>

@@ -22,9 +22,9 @@
 {% for value in [hints.get("catalog"), hints.get("year"), hints.get("format")] %}
   {% if value %}{% set _ = facts.append(value) %}{% endif %}
 {% endfor %}
-{# One card per pending decision (spec §4C): reason + type + subject on one line,
-   the source context on the next, the options, then a single footer with the
-   rationale and telemetry — so a card scans in one or two thumb heights. #}
+{# One compact card per pending decision: clean 1px border (no left rail),
+   single-line header, track-first context for lyrics_match, deduplicated
+   option rows, and rationale + telemetry folded into the action footer. #}
 <article class="decision-card" data-decision-card data-decision-id="{{ card.decision_id }}"
          data-task="{{ card.task_type }}" data-reason="{{ card.reason }}">
   <header class="decision-head">
@@ -38,7 +38,18 @@
     <span class="decision-reason mono">{{ reason_detail }}</span>
   </header>
 
-  {% if job %}
+  {% if is_lyrics and lyrics_file %}
+  <div class="decision-context decision-file-context mono">
+    {{ play_button(lyrics_file.preview, "Play " ~ lyrics_file.name) }}
+    <span class="decision-file-name" title="{{ lyrics_file.path or lyrics_file.name }}">{{ lyrics_file.name }}</span>
+    {% if lyrics_file.duration_s %}<span class="file-dur">{{ lyrics_file.duration_s | mmss }}</span>{% endif %}
+    {% if job and job.source_path %}
+    <span class="meta-sep">·</span>
+    <span class="decision-source" title="{{ job.source_path }}">{{ job.source_path.rsplit("/", 1)[-1] }}</span>
+    {% endif %}
+    {% for fact in facts %}<span class="meta-sep">·</span><span>{{ fact }}</span>{% endfor %}
+  </div>
+  {% elif job %}
   <div class="decision-context mono">
     <span class="decision-source" title="{{ job.source_path }}">Source: {{ job.source_path }}</span>
     {% if job.track_count %}<span class="meta-sep">·</span><span>{{ job.track_count }} track{{ "" if job.track_count == 1 else "s" }}</span>{% endif %}
@@ -46,33 +57,20 @@
   </div>
   {% endif %}
 
-  {% if is_lyrics and lyrics_file %}
-  <div class="decision-file mono">
-    <span class="decision-file-name" title="{{ lyrics_file.path or lyrics_file.name }}">{{ lyrics_file.name }}</span>
-    {% if lyrics_file.duration_s %}<span class="file-dur">{{ lyrics_file.duration_s | mmss }}</span>{% endif %}
-    {{ play_button(lyrics_file.preview, "Play " ~ lyrics_file.name) }}
-  </div>
-  {% endif %}
-
-  {% if card.rationale %}
-  <p class="rationale" title="{{ card.rationale }}">{{ card.rationale }}</p>
-  {% endif %}
-
-  {# one line of telemetry in normal text flow, so the separators travel with
-     their value and the line wraps cleanly at 390px (NEW-8) #}
-  <p class="decision-meta mono">
-    <span>{{ conf_pct }}% confidence</span><span class="meta-sep">·</span>
-    <span>{{ card.provider }}/{{ card.model }}</span><span class="meta-sep">·</span>
-    <span>${{ "%.4f" | format(card.cost_usd or 0) }}</span><span class="meta-sep">·</span>
-    <span>{{ card.latency_ms or 0 }} ms</span>
-    {% if card.cached %}<span class="meta-sep">·</span>{{ badge("cached", "muted") }}{% endif %}
-  </p>
-
   {% if optionless %}
   {# Generative decisions (romanize, name_entity) have no fixed options: there is
-     nothing to pick, so no radio rows, no hint text and no Apply button. #}
+     nothing to pick, so no radio rows and no Apply button. #}
   <div class="decision-optionless">
-    <span class="decision-optionless-text">No fixed options — see job detail</span>
+    <div class="decision-foot-meta">
+      <span class="decision-optionless-text">No fixed options — see job detail</span>
+      {% if card.rationale %}
+      <span class="decision-foot-rationale" title="{{ card.rationale }}">{{ card.rationale }}</span>
+      {% endif %}
+      <span class="decision-foot-telemetry mono">
+        {{ card.provider }}/{{ card.model }} · ${{ "%.4f" | format(card.cost_usd or 0) }} · {{ card.latency_ms or 0 }} ms
+        {% if card.cached %} · {{ badge("cached", "muted") }}{% endif %}
+      </span>
+    </div>
     {% if job %}<a class="btn btn-sm btn-outline" href="/jobs/{{ job.id }}">Open job #{{ job.id }}</a>{% endif %}
   </div>
   {% else %}
@@ -91,22 +89,22 @@
         <span class="option-label">
           {% if card.task_type == "classify" and matched_rule %}{{ matched_rule.description or choice.label }}
           {% elif is_lyrics and choice.payload.get("track") %}{{ choice.payload.get("artist") or "" }} — {{ choice.payload.get("track") }}
-            <span class="option-album">{{ choice.payload.get("album") or "" }}</span>
+            {% if choice.payload.get("album") %}<span class="option-album">{{ choice.payload.get("album") }}</span>{% endif %}
           {% elif is_lyrics and choice.label.startswith("match_") %}Lyrics candidate {{ (choice.label.split("_")[-1] | int) + 1 }}
           {% else %}{{ choice.label }}{% endif %}
         </span>
-        {% if is_lyrics %}
+        {% if is_lyrics and (choice.duration_s or choice.snippet) %}
         <span class="option-note mono">
           {% if choice.duration_s %}<span class="option-duration">{{ choice.duration_s | mmss }}</span>{% endif %}
           {% if choice.snippet %}<span class="option-snippet">{{ choice.snippet }}</span>{% endif %}
         </span>
         {% endif %}
-        {% if choice.destination %}<span class="option-path mono">{{ choice.destination }}</span>{% endif %}
+        {% if not is_lyrics and choice.destination %}<span class="option-path mono">{{ choice.destination }}</span>{% endif %}
         {% if choice.hint %}<span class="option-hint mono">{{ choice.hint }}</span>{% endif %}
       </span>
       <span class="option-votes">
         <span class="vote-label mono">{{ pct }}% <span class="vote-frac">({{ votes }}/{{ settings.samples }})</span></span>
-        {{ bar(pct if pct > 0 else 1, "warn" if choice.probability < 0.5 else "info") }}
+        {{ bar(pct if pct > 0 else 1, "info" if loop.first and pct > 0 else "muted") }}
       </span>
     </label>
     {% endfor %}
@@ -134,7 +132,15 @@
     {% endif %}
 
     <div class="decision-actions">
-      <span class="hint muted" data-choice-hint>Choose an option to apply.</span>
+      <div class="decision-foot-meta">
+        {% if card.rationale %}
+        <span class="decision-foot-rationale" title="{{ card.rationale }}">{{ card.rationale }}</span>
+        {% endif %}
+        <span class="decision-foot-telemetry mono">
+          {{ card.provider }}/{{ card.model }} · ${{ "%.4f" | format(card.cost_usd or 0) }} · {{ card.latency_ms or 0 }} ms
+          {% if card.cached %} · {{ badge("cached", "muted") }}{% endif %}
+        </span>
+      </div>
       {% if card.task_type == "pick_download" %}
       {# Mark Manual posts the override choice "manual" for this Source
          selection card; the backend marks the want job manual. #}

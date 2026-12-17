@@ -33,7 +33,7 @@
    breadcrumb, title + state pill + actions, labelled meta, pipeline strip. #}
 <header class="detail-head">
   <nav class="breadcrumb" aria-label="Breadcrumb">
-    <a href="/">Jobs</a><span class="crumb-sep" aria-hidden="true">/</span><span class="mono">#{{ job.id }}</span>
+    <a href="/">← Jobs</a><span class="crumb-sep" aria-hidden="true">/</span><span class="mono">#{{ job.id }}</span>
   </nav>
 
   <div class="detail-title-row">
@@ -75,10 +75,10 @@
 {% if job.prompt %}
 <details class="section" data-open-desktop>
   <summary class="section-summary">
-    <span class="section-kicker mono">01</span>
+    <span class="chev" aria-hidden="true">›</span>
+    <span class="section-kicker mono">1.</span>
     <span class="section-title">Acquisition</span>
     <span class="section-hint mono">{{ "prompt" if job.prompt else "manual grab" }}</span>
-    <span class="chev" aria-hidden="true">›</span>
   </summary>
   {# flat rows: hairline between rows only, no inner card (Stitch 42 §1) #}
   <div class="section-body acq-body">
@@ -138,15 +138,16 @@
 
 <details class="section" data-open-desktop data-mobile-open open>
   <summary class="section-summary">
-    <span class="section-kicker mono">{{ "%02d" | format(section_base + 1) }}</span>
+    <span class="chev" aria-hidden="true">›</span>
+    <span class="section-kicker mono">{{ section_base + 1 }}.</span>
     <span class="section-title">Enrich &amp; Import Plan</span>
     {# mode status lives in the summary, as Stitch does: the body starts with the
        key-value strip. The long form needs room, so 390px gets the short one. #}
-    <span class="section-mode mono" data-tone="{{ 'warn' if settings.dry_run else 'bad' }}">
-      <span class="mode-lg">{{ "Dry-Run Move" if settings.dry_run else "Live write" }} · import_mode: {{ rules.import_mode }}{% if settings.dry_run %} · no files written{% else %} · conflicts quarantine{% endif %}</span>
+    <span class="section-mode mono" data-tone="{{ 'warn' if settings.dry_run else 'bad' }}"
+          title="import_mode: {{ rules.import_mode }}">
+      <span class="mode-lg">{{ "Dry-Run Move" if settings.dry_run else "Live write" }}{% if settings.dry_run %} · no files written{% else %} · conflicts quarantine{% endif %}</span>
       <span class="mode-sm">{{ "Dry-run" if settings.dry_run else "Live" }} {{ rules.import_mode }}</span>
     </span>
-    <span class="chev" aria-hidden="true">›</span>
   </summary>
   <div class="section-body flush">
     {# labelled summary cells, as the Stitch 4-column bar (D-7): vertical hairlines
@@ -199,7 +200,7 @@
         <select class="select" name="rule">
           {% if not plan.get("rule") %}<option value="" disabled selected>— no rule yet —</option>{% endif %}
           {% for option in rules.routing %}
-          <option value="{{ option.id }}" {{ "selected" if option.id == plan.get("rule") }}>{{ option.id }}</option>
+          <option value="{{ option.id }}" {{ "selected" if option.id == plan.get("rule") }}>{{ option.description or option.id }}</option>
           {% endfor %}
         </select>
       </label>
@@ -270,15 +271,8 @@
   </div>
 </details>
 
-<details class="section" data-open-desktop data-mobile-open open>
-  <summary class="section-summary">
-    <span class="section-kicker mono">{{ "%02d" | format(section_base + 2) }}</span>
-    <span class="section-title">Decisions &amp; Events</span>
-    <span class="section-hint mono">{{ decisions | length }} decision{{ "" if decisions | length == 1 else "s" }} · {{ events | length }} event{{ "" if events | length == 1 else "s" }}</span>
-    <span class="chev" aria-hidden="true">›</span>
-  </summary>
-  <div class="section-body flush">
-    <div class="tabs" data-tabs>
+<section class="panel detail-tabs-panel">
+  <div class="tabs" data-tabs>
       <div class="tablist" role="tablist" aria-label="Job detail panels">
         <button class="tab is-active" type="button" role="tab" id="tab-decisions"
                 aria-controls="panel-decisions" aria-selected="true" data-tab="decisions">
@@ -389,6 +383,5 @@
         {% endif %}
       </div>
     </div>
-  </div>
-</details>
+</section>
 {% endblock %}

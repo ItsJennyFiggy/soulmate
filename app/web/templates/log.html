@@ -5,64 +5,57 @@
 {% set max_id = (events | map(attribute="id") | max) if events else 0 %}
 {% set shown = events | length %}
 {% set more = total > shown %}
-<div class="page-head">
-  <div>
-    <h1 class="page-title">Event Log</h1>
-    <p class="page-sub">Audit trail · every stage writes here</p>
-  </div>
-  <div class="page-meta mono">
+<div class="system-head">
+  <h1 class="page-title">System</h1>
+  <nav class="subtabs" role="navigation" aria-label="System sections">
+    <a class="subtab" href="/system">Config &amp; Budget</a>
+    <a class="subtab is-active" href="/system/log" aria-current="page">Event Log</a>
+  </nav>
+  <span class="system-meta mono">
+    {%- if rules_file %}{{ rules_file }} · v{{ rules_version }} · {% endif -%}
     {% if more %}showing {{ shown }} of {{ total }}{% else %}{{ total }} event{{ "" if total == 1 else "s" }}{% endif %}
+  </span>
+</div>
+
+<div class="log-toolbar">
+  {# Counts come from the whole filtered set, so a level chip keeps its total while
+     another level is selected. #}
+  <div class="level-chips" role="group" aria-label="Filter by level">
+    {% set all_qs = request.url.remove_query_params("level").query %}
+    <a class="filter{{ ' is-active' if not f_level }}" href="{{ request.url.path }}{{ '?' ~ all_qs if all_qs else '' }}">
+      All<span class="filter-count">{{ level_counts.get("ALL", 0) }}</span>
+    </a>
+    {% for value, label, tone in [("INFO", "Info", "info"), ("WARNING", "Warn", "warn"), ("ERROR", "Error", "bad")] %}
+    {% set qs = request.url.include_query_params(level=value).query %}
+    <a class="filter{{ ' is-active' if f_level == value }}" data-tone="{{ tone }}" href="{{ request.url.path }}?{{ qs }}">
+      {{ label }}<span class="filter-count">{{ level_counts.get(value, 0) }}</span>
+    </a>
+    {% endfor %}
   </div>
-</div>
 
-<div class="subtabs" role="navigation" aria-label="System sections">
-  <a class="subtab" href="/system">Config &amp; Budget</a>
-  <a class="subtab is-active" href="/system/log" aria-current="page">Event Log</a>
-</div>
-
-{# Counts come from the whole filtered set, so a level chip keeps its total while
-   another level is selected. #}
-<div class="level-chips" role="group" aria-label="Filter by level">
-  {% set all_qs = request.url.remove_query_params("level").query %}
-  <a class="filter{{ ' is-active' if not f_level }}" href="{{ request.url.path }}{{ '?' ~ all_qs if all_qs else '' }}">
-    All<span class="filter-count">{{ level_counts.get("ALL", 0) }}</span>
-  </a>
-  {% for value, label, tone in [("INFO", "Info", "info"), ("WARNING", "Warn", "warn"), ("ERROR", "Error", "bad")] %}
-  {% set qs = request.url.include_query_params(level=value).query %}
-  <a class="filter{{ ' is-active' if f_level == value }}" data-tone="{{ tone }}" href="{{ request.url.path }}?{{ qs }}">
-    {{ label }}<span class="filter-count">{{ level_counts.get(value, 0) }}</span>
-  </a>
-  {% endfor %}
-</div>
-
-<form class="log-filter" method="get" action="/system/log" role="search">
-  <label class="field">
-    <span class="field-label">Stage</span>
-    <select class="select" name="stage">
+  <form class="log-filter" method="get" action="/system/log" role="search">
+    <select class="select log-stage-select" name="stage" aria-label="Filter by stage">
       <option value="">All stages</option>
       {% for option in stage_options %}
       <option value="{{ option }}" {{ "selected" if option == f_stage }}>{{ option }}</option>
       {% endfor %}
     </select>
-  </label>
-  <label class="field field-narrow">
-    <span class="field-label">Job #</span>
-    <input class="input mono" name="item_id" type="text" inputmode="numeric" pattern="[0-9]*"
-           placeholder="any" value="{{ f_item }}">
-  </label>
-  <label class="field field-grow">
-    <span class="field-label">Text</span>
-    <input class="input" name="q" type="search" placeholder="event or JSON payload…" value="{{ f_q }}">
-  </label>
-  <input type="hidden" name="level" value="{{ f_level }}">
-  <button class="btn btn-outline" type="submit">Filter</button>
-  {# status pill, not a bare checkbox (L-7) #}
-  <label class="tail-toggle" title="Poll /api/events and announce new rows">
-    <input type="checkbox" data-live-tail data-endpoint="/api/events" data-after-id="{{ max_id }}">
-    <span class="tail-text">Live tail</span>
-  </label>
-  <a class="btn btn-sm btn-ghost" href="/system/log">Clear</a>
-</form>
+    <input class="input mono log-job-input" name="item_id" type="text" inputmode="numeric" pattern="[0-9]*"
+           placeholder="Job #" aria-label="Filter by job ID" value="{{ f_item }}">
+    <input class="input log-query-input" name="q" type="search" placeholder="Search events or JSON…"
+           aria-label="Search event text or JSON payload" value="{{ f_q }}">
+    <input type="hidden" name="level" value="{{ f_level }}">
+    <button class="btn btn-outline" type="submit">Filter</button>
+    {# status pill, not a bare checkbox (L-7) #}
+    <label class="tail-toggle" title="Poll /api/events and announce new rows">
+      <input type="checkbox" data-live-tail data-endpoint="/api/events" data-after-id="{{ max_id }}">
+      <span class="tail-text">Live tail</span>
+    </label>
+    {% if f_level or f_stage or f_item or f_q %}
+    <a class="btn btn-sm btn-ghost" href="/system/log">Clear</a>
+    {% endif %}
+  </form>
+</div>
 
 <div class="tail-status" data-tail-status hidden>
   <a class="btn btn-sm btn-primary" data-tail-reload href="/system/log">New events — reload</a>

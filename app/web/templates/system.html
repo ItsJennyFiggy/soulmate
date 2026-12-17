@@ -78,7 +78,6 @@
       </div>
       <div class="budget-meta">
         <span class="muted">At ${{ "%.2f" | format(cap) }} cap: paid providers pause and decisions route to Review.</span>
-        <span class="mono muted">cap policy: hard stop</span>
       </div>
     </div>
 
@@ -118,7 +117,7 @@
         </span>
         <span class="cell provider-detail mono" role="cell">
           <span class="provider-model" title="{{ model or 'unset' }}">{{ model or "unset" }}</span>
-          <span class="provider-endpoint" title="{{ endpoint }}">· {{ endpoint }}</span>
+          <span class="provider-endpoint" title="{{ endpoint }}">{{ endpoint }}</span>
         </span>
       </div>
       {% endfor %}
@@ -176,8 +175,8 @@
     {% for rule in rules.routing %}
     <div class="tr" role="row">
       <span class="cell" role="cell">
-        <span class="rule-id mono">{{ rule.id }}</span>
-        {% if rule.description %}<span class="rule-desc muted">{{ rule.description }}</span>{% endif %}
+        <span class="rule-name">{{ rule.description or rule.id }}</span>
+        {% if rule.description %}<span class="rule-id mono muted">{{ rule.id }}</span>{% endif %}
       </span>
       <span class="cell mono" role="cell">{{ rule.dir }}</span>
     </div>

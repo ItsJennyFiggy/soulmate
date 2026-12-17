@@ -36,21 +36,19 @@
       <span class="rank-num mono">#{{ rank_index + 1 }}</span>
     </div>
     <div class="cell peer" role="cell">
-      <span class="peer-line">
-        {% if ai_pick %}<span class="badge" data-tone="info">AI PICK{% if results.decision %} · {{ (results.decision.confidence * 100) | round | int }}%{% endif %}</span>{% endif %}
-        {# name + trust stay on one line; the name ellipsizes instead of wrapping
-           the trust cell to a second line (NEW-6) #}
-        <span class="peer-id">
-          <span class="peer-name mono" title="{{ r.username }}">{{ r.username }}</span>
-          {# no grab history -> "new peer" and no zero-width bar (S-8) #}
-          {% if has_history %}
-          <span class="peer-trust mono">{{ trust_pct }}%</span>
-          {% else %}
-          <span class="peer-trust mono" title="No completed grabs from this peer yet">new peer</span>
-          {% endif %}
-        </span>
+      <span class="peer-id">
+        <span class="peer-name mono" title="{{ r.username }}">{{ r.username }}</span>
+        {# no grab history -> "new peer" and no zero-width bar (S-8) #}
+        {% if has_history %}
+        <span class="peer-trust mono">{{ trust_pct }}%</span>
+        {% else %}
+        <span class="peer-trust mono" title="No completed grabs from this peer yet">new peer</span>
+        {% endif %}
       </span>
       {% if has_history %}{{ bar(trust_pct, "ok" if trust_pct >= 80 else "muted") }}{% endif %}
+      {% if ai_pick %}
+      <span class="peer-pick"><span class="badge" data-tone="info">AI PICK{% if results.decision %} · {{ (results.decision.confidence * 100) | round | int }}%{% endif %}</span></span>
+      {% endif %}
     </div>
     <div class="cell slot" role="cell">
       <span class="slot-state mono" data-tone="{{ 'ok' if r.free_upload_slot else 'warn' }}">{{ "FREE" if r.free_upload_slot else "WAIT" }} · Q:{{ r.queue_length }}</span>
@@ -58,12 +56,12 @@
     <div class="cell path" role="cell">
       <button type="button" class="path-toggle" data-drawer-toggle aria-expanded="false"
               aria-controls="{{ drawer_id }}" aria-label="Show the files in this folder">
-        <span class="folder-path mono" title="{{ folder }}">{{ folder or "—" }}</span>
         <span class="path-meta mono" aria-hidden="true"><span class="chev">›</span></span>
+        <span class="folder-path mono" title="{{ folder }}">{{ folder or "—" }}</span>
       </button>
     </div>
     <div class="cell quality" role="cell">
-      <span class="quality-main mono">{{ fmt }}{% if stats.depth %} {{ stats.depth }}/{{ (stats.rate / 1000) | round | int }}{% endif %} · {% if usable %}~{{ avg_kbps }} kbps{% else %}no unlocked audio{% endif %}</span>
+      <span class="quality-main mono"{% if files and stats.flac and not stats.suspect %} data-tone="ok"{% endif %}>{{ fmt }}{% if stats.depth %} {{ stats.depth }}/{{ (stats.rate / 1000) | round | int }}{% endif %} · {% if usable %}~{{ avg_kbps }} kbps{% else %}no unlocked audio{% endif %}</span>
       {% if stats.suspect %}<span class="quality-badge" data-tone="warn">suspect transcode</span>{% endif %}
       {% if stats.low_mp3 %}<span class="quality-badge" data-tone="warn">below {{ cfg.get("min_mp3_kbps", 320) }} kbps</span>{% endif %}
       {% if stats.locked %}<span class="quality-badge" data-tone="bad">{{ stats.locked }} locked</span>{% endif %}

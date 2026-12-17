@@ -94,14 +94,15 @@ def create_app() -> FastAPI:
         base.update(extra)
         return base
 
-    async def render(request: Request, page: str, names: tuple[str, ...], **extra) -> HTMLResponse:
+    async def render(request: Request, page: str, names: tuple[str, ...], status_code: int = 200, **extra) -> HTMLResponse:
         """Render the first template that exists: v2 screens keep their route
         names, the pre-v2 templates still render until the UI lands."""
         queue = await queue_active()
         for name in names:
             if (TEMPLATES / name).exists():
                 return templates.TemplateResponse(
-                    request, name, ctx(page=page, queue_active=queue, **extra))
+                    request, name, ctx(page=page, queue_active=queue, **extra),
+                    status_code=status_code)
         raise HTTPException(status_code=500, detail=f"no template for {page}")
 
     _queue_cache: dict[str, float | int | None] = {"at": -600.0, "value": None}
@@ -317,7 +318,7 @@ def create_app() -> FastAPI:
     async def job_detail(request: Request, job_id: int):
         job = db.get_job(settings.db_path, job_id)
         if not job:
-            return HTMLResponse("not found", status_code=404)
+            return await render(request, "job", ("not_found.html",), status_code=404, job_id=job_id)
         job = job_payload(job)
         plan = load_plan(job)
         for entry in (plan or {}).get("files") or []:
@@ -457,6 +458,7 @@ def create_app() -> FastAPI:
                             events=events, f_level=level or "", f_stage=stage or "", f_q=q or "",
                             f_item=item_id or "", total=total, level_counts=level_counts,
                             stage_options=db.event_stages(settings.db_path),
+                            rules_file=rules_path.name, rules_version=rules.version,
                             limit=limit, page_size=LOG_PAGE_SIZE, max_rows=LOG_MAX_ROWS)
 
     # --- search (slskd search + download) -----------------------------------

@@ -1,42 +1,47 @@
 {% extends "_v2_base.html" %}
-{% from "_v2_macros.html" import badge %}
+{% from "_v2_macros.html" import badge, icon %}
 {% block title %}Search{% endblock %}
 
 {% block content %}
 {% set q = results.q if results else request.query_params.get("q", "") %}
-<div class="page-head">
-  <div>
-    <h1 class="page-title">Search</h1>
-    <p class="page-sub">Ad-hoc slskd search · deterministic rank, then the AI pick</p>
-  </div>
-</div>
-
-<form class="search-form" method="get" action="/search" role="search">
-  <label class="sr-only" for="search-q">Search query</label>
-  <input class="input search-input" id="search-q" name="q" type="search" value="{{ q }}"
-         placeholder="Artist, album, folder…" autocomplete="off" spellcheck="false">
-  <button class="btn btn-primary" type="submit">Search</button>
-</form>
-
-{# Control strip: the two ranking toggles on the left, the Track as Job escape
-   hatch on the right (spec §4D, Stitch puts it under the input). #}
-<div class="search-controls">
-  <label class="toggle" title="Preference forwarded to ranking">
-    <input type="checkbox" checked> Prefer Full Album
-  </label>
-  <label class="toggle" title="Hide non-FLAC candidates">
-    <input type="checkbox" data-search-flac-only> FLAC Only
-  </label>
-  <span class="status-spacer" aria-hidden="true"></span>
-  {% if q %}
-  <form method="post" action="/jobs" class="track-job-form" title="Track this search as a job (want flow)">
-    <input type="hidden" name="prompt" value="{{ q }}">
-    <button class="btn btn-sm btn-outline" type="submit">Track as Job →</button>
+<section class="panel search-panel">
+  <form class="search-form" method="get" action="/search" role="search">
+    <label class="sr-only" for="search-q">Search query</label>
+    <div class="search-field">
+      <span class="search-lead" aria-hidden="true">{{ icon("search", "icon-14") }}</span>
+      <input class="input search-input" id="search-q" name="q" type="search" value="{{ q }}"
+             placeholder="Artist, album, folder…" autocomplete="off" spellcheck="false">
+    </div>
+    <button class="btn btn-primary" type="submit">Search</button>
   </form>
-  {% else %}
-  <button class="btn btn-sm btn-outline" type="button" disabled title="Run a search first">Track as Job →</button>
-  {% endif %}
-</div>
+
+  {# Control strip inside the search panel (Stitch): toggles + inline telemetry
+     on the left, Track as Job cyan link on the right. #}
+  <div class="search-controls">
+    <label class="toggle" title="Preference forwarded to ranking">
+      <input type="checkbox" checked> Prefer Full Album
+    </label>
+    <label class="toggle" title="Hide non-FLAC candidates">
+      <input type="checkbox" data-search-flac-only> FLAC Only
+    </label>
+    {% if results and results.responses %}
+    <span class="search-telemetry mono muted">
+      {{ results.total }} peers · {{ results.responses | sum(attribute="audio_count") }} files
+      {%- if results.elapsed_s is defined %} · {{ results.elapsed_s }}s{% endif -%}
+      {%- if results.total > results.responses | length %} · top {{ results.responses | length }}{% endif -%}
+    </span>
+    {% endif %}
+    <span class="status-spacer" aria-hidden="true"></span>
+    {% if q %}
+    <form method="post" action="/jobs" class="track-job-form" title="Track this search as a job (want flow)">
+      <input type="hidden" name="prompt" value="{{ q }}">
+      <button class="btn-link" type="submit">Track as Job →</button>
+    </form>
+    {% else %}
+    <button class="btn-link" type="button" disabled title="Run a search first">Track as Job →</button>
+    {% endif %}
+  </div>
+</section>
 
 {% if results and results.error %}
 <div class="notice" data-tone="bad">Search failed: {{ results.error }}</div>
@@ -48,21 +53,15 @@
 {% endif %}
 
 {% if results and results.responses %}
+{% if results.decision %}
 <div class="search-status">
-  <span class="mono muted">
-    {{ results.total }} peers matched ·
-    {{ results.responses | sum(attribute="audio_count") }} files ·
-    {% if results.elapsed_s is defined %}{{ results.elapsed_s }}s · {% endif %}
-    {{ "mock mode · deterministic" if settings.mock else "live slskd" }}
-    {% if results.total > results.responses | length %}· showing {{ results.responses | length }} of {{ results.total }} by rank{% endif %}
-  </span>
-  <span class="status-spacer" aria-hidden="true"></span>
-  {% if results.decision %}
   {{ badge(results.decision.task_label ~ " · " ~ (results.decision.confidence * 100) | round | int ~ "%", "info") }}
   {% if results.picked %}<span class="mono muted">#{{ results.chosen + 1 }} {{ results.picked }}</span>{% endif %}
   <span class="mono muted">{{ results.decision.provider }}/{{ results.decision.model }}</span>
-  {% endif %}
+  <span class="status-spacer" aria-hidden="true"></span>
+  <span class="mono muted">{{ "mock mode · deterministic" if settings.mock else "live slskd" }}</span>
 </div>
+{% endif %}
 
 <div class="table search-table" role="table" aria-label="Search results">
   <div class="table-head" role="row">
