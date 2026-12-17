@@ -294,5 +294,7 @@ The live column in §5 is the same probe with
 - `job-N-{desktop,mobile}-decision-open.png` — after only: first decision row
   expanded.
 
-Full-page captures un-fix the 390px bottom bar for the shot (`position: static`
-on `.bottombar`) so it does not paint over the content it covers when scrolled.
+Full-page captures are taken from scroll 0 with the 390px bottom bar un-fixed
+(`position: static` on `.bottombar`): a full-page shot otherwise bakes the
+fixed bottom bar and the sticky status bar in at whatever scroll offset the last
+interaction left the page at, painting them over the content below.
