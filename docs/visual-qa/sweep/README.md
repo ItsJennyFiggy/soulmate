@@ -22,6 +22,16 @@ Branch `feat/visual-sweep-all-routes` (off `origin/main` @ `596e618`). Mock mode
 | 5 | geometry: status bar 40/38, sidebar 210, bottom bar 56, section summary 38, budget meter 40×6; mobile touch targets 36–44px measured as the **effective hit band** (`elementFromPoint`, so a `::after` expansion counts and a checkbox inside its label does not) | `0` under 36px at 390px |
 | 6 | uppercase labels paint `--muted` (#9CA3AF); values paint `--text`. Values and status words (`meta-val`, `kv-cell-val`, `slot-state`, badges, chips, pills) are excluded — they are audited by probe 3 | `0` labels off muted |
 
+### Cross-check against the live app
+
+The same probe ran against the deployed app (`http://192.168.86.32:8091`, which
+serves `main`, i.e. the *unfixed* stylesheet) on 9 of the routes — `/jobs/2` is
+404 there and `/search?q=vaundy` exceeds the request timeout, so those two are
+mock-only. Real data reproduces the same drift: off-palette 6–87 per state,
+sub-floor text 2–113, mobile taps 1–101, labels off muted 0–9. The 30–40px row
+rhythm, 40/38px bar, 210px sidebar and zero overflow also reproduce, so none of
+the fixed findings is a mock artifact.
+
 ## Before → after
 
 | state | overflowX | box-in-box | off-palette | sub-floor text | mobile taps <36 | labels not muted |
