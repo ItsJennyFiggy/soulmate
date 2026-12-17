@@ -233,3 +233,60 @@ async def test_job_detail_query_plan_attribute_is_valid_json(client: AsyncClient
     raw = html.split("data-query-plan='", 1)[1].split("'", 1)[0]
     plan = json.loads(raw)
     assert plan["queries"] == ["Vaundy fly away way out", "Vaundy way out FLAC", "Vaundy 2026"]
+
+
+async def test_job_detail_decisions_are_a_table(client: AsyncClient):
+    """Stitch job detail 42 §3: the decisions panel is a table under the tab
+    strip — header row, one row per decision, the detail in its own row — not a
+    list of accordions with a badge-led summary line."""
+    html = (await client.get("/jobs/3")).text
+
+    assert '<table class="decisions">' in html
+    for label in ("Decision", "Choice", "Confidence", "Status"):
+        assert f'<th scope="col">{label}</th>' in html, label
+    assert 'Model &amp; Cost' in html
+
+    # one expandable row per decision, with the body as a sibling <tr>
+    assert "<tbody>" in html and "<colgroup>" in html
+    assert 'class="dc-row"' in html and 'class="dc-detail"' in html
+    assert html.count("data-decision-row=") == html.count('class="dc-detail"')
+    assert 'aria-controls="decision-body-1"' in html and 'id="decision-body-1"' in html
+    assert 'aria-expanded="false"' in html
+
+    # the accordion list and its per-row summary line are gone
+    assert "<details class=\"decision\">" not in html
+    assert "decision-summary" not in html and "decision-task" not in html
+
+
+async def test_statusbar_shares_one_pill_height():
+    """Every telemetry pill in the bar is the same height (Stitch: 20px), so the
+    slskd chip and the write-mode badge cannot disagree by 2px again."""
+    css = (REPO / "app" / "web" / "static" / "v2.css").read_text(encoding="utf-8")
+
+    assert "--pill-h: 20px;" in css
+    for selector in (".status-chip {", ".pill {"):
+        block = css.split(selector, 1)[1].split("}", 1)[0]
+        assert "height: var(--pill-h);" in block, selector
+    badge_mode = css.split(".badge-mode {", 1)[1].split("}", 1)[0]
+    assert "height: var(--pill-h);" in badge_mode
+    # no per-pill height sneaks back in at 390px
+    mobile = css.split("@media (max-width: 899px)", 1)[1]
+    assert ".status-chip { height: 18px" not in mobile
+    assert ".badge-mode { height: 17px" not in mobile
+
+
+async def test_job_detail_labels_use_the_muted_token():
+    """Stitch writes every table header and strip key as
+    text-on-surface-muted (#9CA3AF) at label-sm (11px) — never the dimmer
+    disabled grey."""
+    css = (REPO / "app" / "web" / "static" / "v2.css").read_text(encoding="utf-8")
+
+    for selector in (".file-plan th {", ".kv-cell-key {", ".decisions th {"):
+        block = css.split(selector, 1)[1].split("}", 1)[0]
+        assert "color: var(--muted);" in block, selector
+        assert "font-size: 11px;" in block, selector
+        assert "text-transform: uppercase;" in block, selector
+
+    # section titles are text-on-surface, not muted
+    title = css.split(".section-title {", 1)[1].split("}", 1)[0]
+    assert "color: var(--text);" in title

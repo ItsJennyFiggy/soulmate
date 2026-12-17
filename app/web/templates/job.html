@@ -291,51 +291,82 @@
       </div>
 
       <div class="tabpanel" id="panel-decisions" role="tabpanel" aria-labelledby="tab-decisions" data-panel="decisions">
-        {% for d in decisions %}
-        {% set dist = d.distribution or {} %}
-        <details class="decision">
-          <summary class="decision-summary">
-            <span class="badge" data-tone="{{ status_tones.get(d.status, 'muted') }}">{{ decision_status_label(d.status) }}</span>
-            <span class="decision-task">{{ d.task_label }}</span>
-            <span class="decision-choice">{{ d.choice_label or ("Unsure" if (d.choice or "") | upper == "ABSTAIN" else d.choice) }}</span>
-            <span class="decision-conf mono">{{ (d.confidence * 100) | round | int }}%</span>
-            <span class="decision-model mono">{{ d.provider }}/{{ d.model }}</span>
-            <span class="decision-cost mono">${{ "%.4f" | format(d.cost_usd or 0) }}</span>
-            <span class="decision-latency mono">{{ d.latency_ms or 0 }} ms</span>
-            {% if d.cached %}{{ badge("cached", "muted") }}{% endif %}
-            <span class="chev" aria-hidden="true">›</span>
-          </summary>
-          <div class="decision-body">
-            {% if d.rationale %}<p class="rationale">{{ d.rationale }}</p>{% endif %}
-            <div class="dist">
-              {% for c in d.choices %}
-              {% set cid = c.id if c is mapping else c %}
-              {% set label = (c.label if c is mapping else c) or cid %}
-              {% if cid | upper != "ABSTAIN" %}
-              {% set pct = (dist.get(cid, 0) * 100) | round | int %}
-              {% set matched_rule = (rules.routing | selectattr("id", "equalto", cid) | list | first) if d.task_type == "classify" else None %}
-              <div class="dist-row">
-                <span class="dist-label">{% if matched_rule %}{{ matched_rule.description or label }}{% else %}{{ label }}{% endif %}</span>
-                <span class="dist-bar">{{ bar(pct if pct > 0 else 1, "info") }}</span>
-                <span class="dist-pct mono">{{ pct }}%</span>
-              </div>
-              {% endif %}
-              {% endfor %}
-              {% set abstain_pct = (dist.get("ABSTAIN", 0) * 100) | round | int %}
-              {% if abstain_pct > 0 %}
-              <div class="dist-row is-abstain">
-                <span class="dist-label">Unsure</span>
-                <span class="dist-bar">{{ bar(abstain_pct, "warn") }}</span>
-                <span class="dist-pct mono">{{ abstain_pct }}%</span>
-              </div>
-              {% endif %}
-            </div>
-            {{ json_drawer(d | tojson(indent=2), "Decision JSON") }}
-          </div>
-        </details>
+        {% if decisions %}
+        {# a real table, as the Stitch job-detail §3 decisions panel: one header
+           row on the tinted strip, then divide-y rows. The distribution, the
+           rationale and the JSON drawer open in a full-width row underneath
+           their own row, so the columns never shift. #}
+        <table class="decisions">
+          <colgroup>
+            <col class="dc-col-task">
+            <col class="dc-col-choice">
+            <col class="dc-col-conf">
+            <col class="dc-col-status">
+            <col class="dc-col-meta">
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Decision</th>
+              <th scope="col">Choice</th>
+              <th scope="col">Confidence</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="is-right">Model &amp; Cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in decisions %}
+            {% set dist = d.distribution or {} %}
+            {% set row_id = "decision-body-" ~ loop.index %}
+            <tr class="dc-row" data-decision-row="{{ row_id }}" aria-controls="{{ row_id }}"
+                aria-expanded="false" tabindex="0">
+              <td class="dc-task">{{ d.task_label }}</td>
+              <td class="dc-choice mono" title="{{ d.choice_label or d.choice }}">{{ d.choice_label or ("Unsure" if (d.choice or "") | upper == "ABSTAIN" else d.choice) }}</td>
+              <td class="dc-conf mono">{{ (d.confidence * 100) | round | int }}%</td>
+              <td class="dc-status">
+                <span class="badge" data-tone="{{ status_tones.get(d.status, 'muted') }}">{{ decision_status_label(d.status) }}</span>
+                {% if d.cached %}{{ badge("cached", "muted") }}{% endif %}
+              </td>
+              <td class="dc-meta mono is-right">
+                <span class="dc-meta-text" title="{{ d.provider }}/{{ d.model }}">{{ d.model }} · ${{ "%.4f" | format(d.cost_usd or 0) }} · {{ d.latency_ms or 0 }} ms</span>
+                <span class="dc-cost" title="{{ d.provider }}/{{ d.model }}">${{ "%.4f" | format(d.cost_usd or 0) }}</span>
+                <span class="chev dc-chev" aria-hidden="true">›</span>
+              </td>
+            </tr>
+            <tr class="dc-detail" id="{{ row_id }}" hidden>
+              <td colspan="5">
+                {% if d.rationale %}<p class="rationale">{{ d.rationale }}</p>{% endif %}
+                <div class="dist">
+                  {% for c in d.choices %}
+                  {% set cid = c.id if c is mapping else c %}
+                  {% set label = (c.label if c is mapping else c) or cid %}
+                  {% if cid | upper != "ABSTAIN" %}
+                  {% set pct = (dist.get(cid, 0) * 100) | round | int %}
+                  {% set matched_rule = (rules.routing | selectattr("id", "equalto", cid) | list | first) if d.task_type == "classify" else None %}
+                  <div class="dist-row">
+                    <span class="dist-label">{% if matched_rule %}{{ matched_rule.description or label }}{% else %}{{ label }}{% endif %}</span>
+                    <span class="dist-bar">{{ bar(pct if pct > 0 else 1, "info") }}</span>
+                    <span class="dist-pct mono">{{ pct }}%</span>
+                  </div>
+                  {% endif %}
+                  {% endfor %}
+                  {% set abstain_pct = (dist.get("ABSTAIN", 0) * 100) | round | int %}
+                  {% if abstain_pct > 0 %}
+                  <div class="dist-row is-abstain">
+                    <span class="dist-label">Unsure</span>
+                    <span class="dist-bar">{{ bar(abstain_pct, "warn") }}</span>
+                    <span class="dist-pct mono">{{ abstain_pct }}%</span>
+                  </div>
+                  {% endif %}
+                </div>
+                {{ json_drawer(d | tojson(indent=2), "Decision JSON") }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
         {% else %}
         <p class="empty-inline">No AI decisions recorded for this job.</p>
-        {% endfor %}
+        {% endif %}
       </div>
 
       <div class="tabpanel" id="panel-events" role="tabpanel" aria-labelledby="tab-events" data-panel="events" hidden>
