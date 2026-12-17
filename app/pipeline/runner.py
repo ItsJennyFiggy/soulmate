@@ -101,8 +101,18 @@ def _name_parts(src: Path, tags: dict) -> tuple[str, str]:
     """Stem and extension for a destination file: "NN - Title" / ".flac"."""
     if src.suffix.lower() not in AUDIO_EXTS:
         return sanitize_component(src.name), ""  # covers, logs: name untouched
-    title = sanitize_component(str(tags.get("title") or src.stem))
     side = _track_number(tags)
+    raw_title = str(tags.get("title") or "").strip()
+    if raw_title:
+        title = sanitize_component(raw_title)
+    else:
+        # no title tag: fall back to the source stem, dropping a leading
+        # "NN - "/"NN. " so the track number is not doubled ("07 - 07 - ...")
+        stem = src.stem
+        if side:
+            stripped = re.sub(rf"^\s*{re.escape(side)}\s*[-.\u2013]\s*", "", stem)
+            stem = stripped or stem
+        title = sanitize_component(stem)
     return (f"{side} - {title}" if side else title), src.suffix
 
 

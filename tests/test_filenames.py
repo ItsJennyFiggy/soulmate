@@ -45,6 +45,14 @@ def test_missing_title_falls_back_to_the_sanitized_source_stem():
     assert runner.destination_filename(Path("/x/track.flac"), {"tracknumber": "5"}) == "05 - track.flac"
 
 
+def test_stem_fallback_does_not_double_track_number():
+    # no title tag: "07 - Artist - Song.flac" with track 7 -> "07 - Artist - Song.flac", not "07 - 07 - ..."
+    assert runner.destination_filename(Path("/x/07 - Artist - Song.flac"), {"tracknumber": "7"}) == "07 - Artist - Song.flac"
+    assert runner.destination_filename(Path("/x/07. Artist - Song.flac"), {"tracknumber": "07"}) == "07 - Artist - Song.flac"
+    # different number in stem is kept
+    assert runner.destination_filename(Path("/x/03 - Song.flac"), {"tracknumber": "7"}) == "07 - 03 - Song.flac"
+
+
 def test_non_audio_files_keep_their_source_name():
     assert runner.destination_filename(Path("/x/cover.jpg"), {"title": "T", "tracknumber": "1"}) == "cover.jpg"
     assert runner.destination_filename(Path("/x/disc.log"), {}) == "disc.log"
