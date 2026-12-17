@@ -85,6 +85,10 @@ first-class stories (epic 4), not afterthoughts.
     - AC: `classify` decision picks the rule; a `name_entity` decision extracts a clean
     series/game title (no raw folder names as dirs); I can override any routing in
     the item view and re-plan.
+    - AC: destination filenames are normalized to the MusicBrainz Picard style the
+    library already uses — `NN - Title.ext`, track number zero-padded, artist left to
+    the parent folder, source filename never copied through; two tracks that would
+    land on the same name get ` (2)`, ` (3)`; non-audio files keep their source name.
 
 13. **As a collector, I want imports to be safe by default,** so that I never lose
     files or get surprised.

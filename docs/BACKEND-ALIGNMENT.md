@@ -24,6 +24,15 @@ Supersedes the `wants` + `items.want_id` sketch in UI spec v2 §5.
   so moving keeps the library organized for peers. Hardlink/copy code stays.
 - Wording: `Preview Import` in dry-run, `Import` in live mode. Conflicts →
   quarantine, never overwrite. Dry-run remains the default posture.
+- Destination **filenames** are normalized in the plan, never inherited from the
+  slskd source name: `NN - Title.ext` — the library's MusicBrainz Picard layout
+  (track number zero-padded to two digits, title only because the artist is the
+  parent folder, source extension and case kept, `sanitize_component` applied).
+  No track number → `Title.ext`; no title tag → sanitized source stem. Two files
+  that would map to one name get ` (2)`, ` (3)`, numbered by source name so the
+  plan is stable. Non-audio files (covers, logs) keep their source name. The
+  importer writes plan `dst_rel` as before, so the dry-run file-plan diff and the
+  live import show the same names.
 
 ## 3. Status bar & System (v1 scope)
 
