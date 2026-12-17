@@ -45,6 +45,7 @@ def apply_plan(settings, rules, db_path: Path, item: dict, plan: dict) -> dict:
 
     mode = getattr(rules, "import_mode", "move")
     written = []
+    placed: dict[str, str] = {}
     for entry in plan["files"]:
         src = Path(entry["src"])
         dst = Path(entry["dst"])
@@ -62,6 +63,7 @@ def apply_plan(settings, rules, db_path: Path, item: dict, plan: dict) -> dict:
             continue
         _place(src, dst, mode)
         written.append(str(dst))
+        placed[entry["src"]] = str(dst)
         # tags: keep existing + romanized overrides
         tags = dict(entry.get("tags") or {})
         rom = plan.get("romanized")
@@ -73,10 +75,9 @@ def apply_plan(settings, rules, db_path: Path, item: dict, plan: dict) -> dict:
         write_tags(dst, {k: v for k, v in tags.items() if k in ("title", "artist", "album", "albumartist", "date", "tracknumber", "catalognum")})
         audit(db_path, "import", "file_imported", item_id=item_id, src=str(src), dst=str(dst), mode=mode)
 
-    # lyrics sidecars: <track basename>.lrc next to the imported audio file
+    # lyrics sidecars: <imported track basename>.lrc next to the audio file
     for src_str, lmeta in (plan.get("lyrics") or {}).items():
-        src = Path(src_str)
-        match = next((w for w in written if Path(w).name == src.name), None)
+        match = placed.get(src_str)
         if match and lmeta.get("lrc"):
             lrc_path = Path(match).with_suffix(".lrc")
             lrc_path.write_text(lmeta["lrc"], encoding="utf-8")

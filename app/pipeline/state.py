@@ -13,6 +13,7 @@ STATES = [
 ]
 
 AUDIO_EXTS = {".flac", ".mp3", ".ogg", ".opus", ".m4a", ".wav", ".wma", ".aac"}
+MAX_COMPONENT = 120  # longest single path component we write (dir name or file name)
 
 _JAPANESE_RE = re.compile(r"[぀-ヿ一-鿿]")
 _CATALOG_RE = re.compile(r"\{([A-Z0-9][A-Z0-9\-]{3,})\}")
@@ -47,7 +48,7 @@ def sanitize_component(name: str) -> str:
     name = name.strip().strip(".")
     if name in ("", ".", ".."):
         name = "_"
-    return name[:120]
+    return name[:MAX_COMPONENT]
 
 
 def safe_join(root: Path, rel: str) -> Path:
