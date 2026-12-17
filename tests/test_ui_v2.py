@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -290,3 +291,58 @@ async def test_job_detail_labels_use_the_muted_token():
     # section titles are text-on-surface, not muted
     title = css.split(".section-title {", 1)[1].split("}", 1)[0]
     assert "color: var(--text);" in title
+
+
+# --- visual sweep (all routes) ------------------------------------------------
+# The six DOM probes in docs/visual-qa/sweep/ pin these on the rendered page;
+# these three keep the stylesheet honest without a browser in the loop.
+
+PALETTE = {
+    "#0f1115",  # canvas
+    "#161920",  # panel
+    "#1c2029",  # panel-high / surface-container-high
+    "#12151b",  # recessed
+    "#262a34",  # hairline
+    "#e5e7eb",  # text
+    "#9ca3af",  # muted
+    "#6b7280",  # disabled
+    "#38bdf8",  # cyan
+    "#10b981",  # emerald
+    "#f59e0b",  # amber
+    "#f43f5e",  # rose
+    "#001e2c",  # on-primary ink
+    "#2a1700",  # on-warning ink
+}
+
+
+def test_v2_css_uses_only_palette_colours():
+    """Probe 3: no ink or fill outside the token set (hover states included)."""
+    css = (REPO / "app/web/static" / "v2.css").read_text()
+    used = {h.lower() for h in re.findall(r"#[0-9A-Fa-f]{6}\b", css)}
+    assert used <= PALETTE, f"off-palette: {sorted(used - PALETTE)}"
+
+
+def test_v2_css_type_scale_never_goes_below_the_stitch_floor():
+    """Probe 4: mono-xs (10px) is the smallest type token in the design system."""
+    css = (REPO / "app/web/static" / "v2.css").read_text()
+    sizes = [float(n) for n in re.findall(r"font-size:\s*([0-9.]+)px", css)]
+    sizes += [float(n) for n in re.findall(r"font:\s*(?:[0-9]{3}\s+)?([0-9.]+)px/", css)]
+    assert sizes and min(sizes) >= 10, f"under the floor: {sorted({s for s in sizes if s < 10})}"
+    # UI labels are label-sm (11px); only mono meta may sit at mono-xs
+    for selector in (".table-head", ".panel-title", ".section-title", ".kv-cell-key",
+                     ".runtime-key", ".meta-key", ".field-label", ".subhead", ".file-plan th"):
+        block = css.split(selector + " {", 1)[1].split("}", 1)[0]
+        size = re.search(r"font-size:\s*([0-9.]+)px", block)
+        assert size, f"{selector} has no explicit size"
+        assert float(size.group(1)) >= 11, f"{selector}: {size.group(1)}px"
+
+
+def test_v2_css_uppercase_labels_are_muted_not_disabled():
+    """Probe 6: an uppercase label is muted (#9CA3AF); disabled is for controls."""
+    css = (REPO / "app/web/static" / "v2.css").read_text()
+    for selector in (".table-head", ".section-title", ".panel-title", ".kv-cell-key",
+                     ".acq-key", ".runtime-key", ".meta-key", ".field-label",
+                     ".subhead", ".file-plan th", ".file-head"):
+        block = css.split(selector + " {", 1)[1].split("}", 1)[0]
+        assert "text-transform: uppercase" in block, selector
+        assert "var(--disabled)" not in block, f"{selector} paints a label as disabled"
