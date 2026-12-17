@@ -362,3 +362,19 @@ async def test_job_detail_decisions_use_human_labels_and_rationale(client: Async
     assert "Game soundtrack published by Nintendo" in html
     assert '<span class="decision-choice">game_nintendo</span>' not in html
     assert "Nintendo catalogue number matched" in html
+
+
+async def test_dry_run_import_marks_preview_not_imported(client, dbp):
+    job_id = db.insert_job(dbp, "Test Album", "/tmp/src-album", {}, state="planned")
+    db.update_job(dbp, job_id, plan_json=json.dumps({
+        "destination_dir": "/lib/Test Album", "destination_rel": "Test Album",
+        "files": [{"src": "/tmp/src-album/01 - a.flac", "dst": "/lib/Test Album/01 - a.flac",
+                   "dst_rel": "Test Album/01 - a.flac", "tags": {}}],
+    }))
+    resp = await client.post(f"/jobs/{job_id}/import", follow_redirects=False)
+    assert resp.status_code == 303
+    assert "previewed=1" in resp.headers["location"]
+    # state must NOT become imported in dry-run
+    assert db.get_job(dbp, job_id)["state"] == "planned"
+    page = await client.get(f"/jobs/{job_id}?previewed=1")
+    assert "Dry-run preview" in page.text and "no files were written" in page.text

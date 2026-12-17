@@ -272,7 +272,11 @@ def create_app() -> FastAPI:
         plan = load_plan(job)
         if not plan:
             return RedirectResponse(f"/jobs/{job_id}?error=no_plan", status_code=303)
-        apply_plan(settings, rules, settings.db_path, job, plan)
+        result = apply_plan(settings, rules, settings.db_path, job, plan)
+        if result.get("dry_run"):
+            # dry-run writes nothing and must not look like an import: flag the
+            # preview so the detail page can say so explicitly
+            return RedirectResponse(f"/jobs/{job_id}?previewed={result.get('files', 0)}", status_code=303)
         return RedirectResponse(f"/jobs/{job_id}", status_code=303)
 
     @app.post("/jobs/{job_id}/force_rule")

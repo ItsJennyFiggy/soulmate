@@ -69,6 +69,13 @@
   {{ pipeline_strip(job.state) }}
 </header>
 
+{% if request.query_params.get("previewed") and settings.dry_run %}
+<p class="dry-run-banner" data-tone="warn">
+  Dry-run preview: {{ request.query_params.get("previewed") }} file(s) would be {{ rules.import_mode }}d to
+  <span class="mono">{{ plan.get("destination_dir") or dest_rel }}</span> — no files were written.
+</p>
+{% endif %}
+
 {# §1 ACQUISITION only exists when a prompt was recorded: a manual grab has no
    prompt, no query plan and no Source selection, so the section is omitted
    entirely (spec §4B) instead of showing three empty states. #}
