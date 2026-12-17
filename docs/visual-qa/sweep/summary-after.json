@@ -1,0 +1,358 @@
+{
+ "tag": "after",
+ "generated": "2026-12-17T00:44:36+00:00",
+ "routes": {
+  "jobs-desktop": {
+   "route": "/",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 27,
+   "offTokenLabels": 0,
+   "statusbarH": 40,
+   "sidebarW": 210,
+   "bottombarH": null
+  },
+  "job1-desktop": {
+   "route": "/jobs/1",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 13,
+   "offTokenLabels": 0,
+   "statusbarH": 40,
+   "sidebarW": 210,
+   "bottombarH": null
+  },
+  "job2-desktop": {
+   "route": "/jobs/2",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 14,
+   "offTokenLabels": 0,
+   "statusbarH": 40,
+   "sidebarW": 210,
+   "bottombarH": null
+  },
+  "job3-desktop": {
+   "route": "/jobs/3",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 14,
+   "offTokenLabels": 0,
+   "statusbarH": 40,
+   "sidebarW": 210,
+   "bottombarH": null
+  },
+  "job4-desktop": {
+   "route": "/jobs/4",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 13,
+   "offTokenLabels": 0,
+   "statusbarH": 40,
+   "sidebarW": 210,
+   "bottombarH": null
+  },
+  "job5-desktop": {
+   "route": "/jobs/5",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 13,
+   "offTokenLabels": 0,
+   "statusbarH": 40,
+   "sidebarW": 210,
+   "bottombarH": null
+  },
+  "search-idle-desktop": {
+   "route": "/search",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 10,
+   "offTokenLabels": 0,
+   "statusbarH": 40,
+   "sidebarW": 210,
+   "bottombarH": null
+  },
+  "search-vaundy-desktop": {
+   "route": "/search?q=vaundy",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 15,
+   "offTokenLabels": 0,
+   "statusbarH": 40,
+   "sidebarW": 210,
+   "bottombarH": null
+  },
+  "review-desktop": {
+   "route": "/review",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 19,
+   "offTokenLabels": 0,
+   "statusbarH": 40,
+   "sidebarW": 210,
+   "bottombarH": null
+  },
+  "system-desktop": {
+   "route": "/system",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 10,
+   "offTokenLabels": 0,
+   "statusbarH": 40,
+   "sidebarW": 210,
+   "bottombarH": null
+  },
+  "log-desktop": {
+   "route": "/system/log",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 15,
+   "offTokenLabels": 0,
+   "statusbarH": 40,
+   "sidebarW": 210,
+   "bottombarH": null
+  },
+  "jobs-mobile": {
+   "route": "/",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 0,
+   "offTokenLabels": 0,
+   "statusbarH": 38,
+   "sidebarW": null,
+   "bottombarH": 56
+  },
+  "job1-mobile": {
+   "route": "/jobs/1",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 0,
+   "offTokenLabels": 0,
+   "statusbarH": 38,
+   "sidebarW": null,
+   "bottombarH": 56
+  },
+  "job2-mobile": {
+   "route": "/jobs/2",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 0,
+   "offTokenLabels": 0,
+   "statusbarH": 38,
+   "sidebarW": null,
+   "bottombarH": 56
+  },
+  "job3-mobile": {
+   "route": "/jobs/3",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 0,
+   "offTokenLabels": 0,
+   "statusbarH": 38,
+   "sidebarW": null,
+   "bottombarH": 56
+  },
+  "job4-mobile": {
+   "route": "/jobs/4",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 0,
+   "offTokenLabels": 0,
+   "statusbarH": 38,
+   "sidebarW": null,
+   "bottombarH": 56
+  },
+  "job5-mobile": {
+   "route": "/jobs/5",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 0,
+   "offTokenLabels": 0,
+   "statusbarH": 38,
+   "sidebarW": null,
+   "bottombarH": 56
+  },
+  "search-idle-mobile": {
+   "route": "/search",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 0,
+   "offTokenLabels": 0,
+   "statusbarH": 38,
+   "sidebarW": null,
+   "bottombarH": 56
+  },
+  "search-vaundy-mobile": {
+   "route": "/search?q=vaundy",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 0,
+   "offTokenLabels": 0,
+   "statusbarH": 38,
+   "sidebarW": null,
+   "bottombarH": 56
+  },
+  "review-mobile": {
+   "route": "/review",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 0,
+   "offTokenLabels": 0,
+   "statusbarH": 38,
+   "sidebarW": null,
+   "bottombarH": 56
+  },
+  "system-mobile": {
+   "route": "/system",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 0,
+   "offTokenLabels": 0,
+   "statusbarH": 38,
+   "sidebarW": null,
+   "bottombarH": 56
+  },
+  "log-mobile": {
+   "route": "/system/log",
+   "overflowX": 0,
+   "boxInBox": 0,
+   "offPaletteHits": 0,
+   "underMinText": 0,
+   "minByFamily": {
+    "Inter": 11,
+    "JetBrains Mono": 10
+   },
+   "under36Targets": 0,
+   "offTokenLabels": 0,
+   "statusbarH": 38,
+   "sidebarW": null,
+   "bottombarH": 56
+  }
+ }
+}
