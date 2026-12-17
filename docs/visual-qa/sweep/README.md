@@ -6,10 +6,42 @@ Six DOM probes, one `browser_evaluate` per check, on every route at 1280×900 an
 `summary-before.json` / `summary-after.json`; full-page PNGs in `before/` and
 `after/`.
 
-Branch `feat/visual-sweep-all-routes` (off `origin/main` @ `596e618`). Mock mode:
+Branch `feat/visual-sweep-rebased`, rebased off `origin/main` @ `bcffe8d` (the
+merge of `feat/job-detail-pass3`); the original run below was taken on
+`feat/visual-sweep-all-routes` off `origin/main` @ `596e618`. Mock mode:
 `SOULMATE_MOCK=1 uv run python scripts/preview_ui.py --port 8101`. Routes: `/`,
 `/jobs/1`…`/jobs/5`, `/search`, `/search?q=vaundy`, `/review`, `/system`,
 `/system/log` — 11 routes × 2 viewports = 22 states per run.
+
+## Rebased onto post-pass3 main
+
+Pass 3 (`bcffe8d`) reworked the same ground this branch covers, so the three
+sweep commits replay through 18 conflict hunks — 17 in `app/web/static/v2.css`,
+1 in `tests/test_ui_v2.py`.
+
+Resolved per hunk: **pass 3 keeps** what it changed structurally — the
+decisions/events table markup and its `dc-*` classes, `.section-title` /
+`.section-kicker` / `.section-hint`, `.kv-cell-key` and the other label blocks,
+the shared `--pill-h` telemetry heights, the statusbar, the pill tabs and the
+label tokens (muted labels, text titles/values). **This branch keeps** its
+palette corrections (`--panel-high` instead of the `#181C24` hover, the
+on-primary/on-warning inks, `--hairline` borders), the type floor and its 36px
+touch bands. Where both sides set the same property, the larger size and the
+token over the raw hex win — which is why pass 3's `.dc-choice` / `.dc-conf` /
+`.dc-meta` cells now sit at the Inter 11px floor rather than 10px, and why
+`.section-hint` / `.ov-label` / `.file-plan-foot` / `.file-dur` / `.dist-pct` are
+muted at 11px. Both sides' new tests are kept.
+
+Re-verified on the rebased tree (fresh mock seed, 22 states): overflowX 0,
+box-in-box 0, off-palette 0, sub-floor text 0, mobile taps < 36px 0, labels off
+muted 0, smallest type Inter 11 / JetBrains Mono 10. 141 tests pass (138 + the 3
+below).
+
+Two numbers further down are pre-rebase and no longer hold: the telemetry pills
+are 20px at 390px as well now (pass-3 `--pill-h`, not 18/17px), and the tabs are
+26px pills that take their 36px touch floor from a pseudo-element band in the
+`@media (max-width: 899px)` touch block — pass 3 dropped the old mobile
+`.tab { height: 38px }`.
 
 ## Probes
 
@@ -61,7 +93,8 @@ the fixed findings is a mock artifact.
 
 Probes 1 and 2 were already clean on `596e618` and stay clean. Shell geometry is
 unchanged: 40px/38px bar, 210px sidebar, 56px bottom bar, 38px section summary,
-40×6px budget meter, 20px status pills (18px at 390px).
+40×6px budget meter, 20px status pills (18px at 390px on this run; post-pass-3
+they are 20px at both widths — see the rebase note above).
 
 Desktop `mobile taps <36` is `n/a` on purpose: the 36–44px floor is a touch rule
 (spec §1) and desktop rows are the 28–34px dense controls the spec asks for. The
@@ -71,7 +104,8 @@ probe still records them — see `probe5.under36` in the JSON.
 
 `tests/test_ui_v2.py` now pins probes 3, 4 and 6 against the stylesheet without a
 browser: no off-palette hex, no font below the token floor, labels at label-sm and
-muted. 126 tests pass (123 + 3).
+muted. 126 tests passed on the original branch; 141 after the rebase onto
+post-pass-3 main (38 more came with pass 3, and both sides' new tests are kept).
 
 ## Reproduce
 
@@ -136,7 +170,8 @@ the right size (`.section-mode`, `.dist-pct`, `.vote-label`, `.log-time`, `.log-
 | `v2.css:1418,1428` | `.path-toggle` `position: relative` and `color: inherit` — the button was inheriting the UA `buttontext` ink (`#ffffff`) |
 
 Heights verified unchanged: bar 40/38, sidebar 210, bottom bar 56, section summary 38,
-budget meter 40×6, status pills 20/18. Desktop rows stay 40 (jobs), 30 (log), 34 (nav).
+budget meter 40×6, status pills 20/18 (20/20 after the rebase — pass-3 `--pill-h`).
+Desktop rows stay 40 (jobs), 30 (log), 34 (nav).
 
 **Probe 6 — label colour**
 
@@ -151,7 +186,7 @@ budget meter 40×6, status pills 20/18. Desktop rows stay 40 (jobs), 30 (log), 3
 |---|---|
 | SHELL-2, SHELL-9b, B-2, SHELL-5, J-4, A-7, A-8, A-9, D-6, R-1, NEW-9, NEW-10, pass-1 §11 | verdicts in `docs/visual-qa-report-2.md` (do-not-touch) |
 | `.section-kicker` 10px mono, `.json` 10.5px mono, `.json-block > summary` 10px mono | at or above the mono-xs floor; D-6 says leave the kickers |
-| Mobile status pills 18px / mode badge 17px (Stitch mobile: 20px inside a 40px bar) | the bar is 38px per spec §2 and all four telemetry facts + brand stay at 390px (SHELL-3 verified) |
+| Mobile status pills 18px / mode badge 17px (Stitch mobile: 20px inside a 40px bar) | the bar is 38px per spec §2 and all four telemetry facts + brand stay at 390px (SHELL-3 verified); pass 3 has since taken the Stitch 20px pill at 390px too, which the rebase keeps |
 | Desktop controls 24–34px | the 36–44px floor is a touch rule; desktop rows are the 28–34px dense controls spec §1 asks for |
 | `.file-dst` muted at 390px | deliberate de-emphasis once the destination dir is hidden on mobile |
 | Uppercase *values* (`FLAC`, `BLACK TORCH`, `UCCJ-9080`) and status words (`FREE · Q:0`, `DRY RUN`) | they are values/tones, not labels; probe 6 excludes them and probe 3 covers their colour |
