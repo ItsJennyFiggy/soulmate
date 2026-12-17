@@ -128,6 +128,24 @@
     select((tabs.find((tab) => tab.classList.contains("is-active")) || tabs[0]).dataset.tab);
   });
 
+  // Job-detail decision rows: the body is a sibling <tr>, so it opens inline
+  // under its own row and the table columns never move (Stitch 42 §3).
+  document.querySelectorAll("[data-decision-row]").forEach((row) => {
+    const body = document.getElementById(row.dataset.decisionRow);
+    if (!body) return;
+    function setOpen(open) {
+      row.setAttribute("aria-expanded", open ? "true" : "false");
+      body.hidden = !open;
+    }
+    row.addEventListener("click", () => setOpen(row.getAttribute("aria-expanded") !== "true"));
+    row.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      setOpen(row.getAttribute("aria-expanded") !== "true");
+    });
+    setOpen(false);
+  });
+
   // Jobs bucket filter (the list route is intentionally unfiltered).
   const bucketButtons = [...document.querySelectorAll("[data-bucket-filter]")];
   function applyBucket(bucket, push) {

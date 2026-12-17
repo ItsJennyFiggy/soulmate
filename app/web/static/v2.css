@@ -80,6 +80,9 @@
   --radius-lg: 6px;
   --row-h: 40px;
   --statusbar-h: 40px;
+  /* one height for every telemetry pill in the bar (Stitch: 14px line + 2x2px
+     padding + 1px border), so slskd, write mode, budget and model all agree */
+  --pill-h: 20px;
   --sidebar-w: 210px;
   --bottombar-h: 56px;
 
@@ -186,6 +189,7 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  height: var(--pill-h);
   font-size: 11px;
   color: var(--muted);
   white-space: nowrap;
@@ -216,7 +220,7 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 20px;
+  height: var(--pill-h);
   padding: 0 8px;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-sm);
@@ -255,12 +259,10 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 }
 .status-meter[data-spent="true"] > span { min-width: 2px; }
 
-.badge-mode { height: 18px; font-size: 10px; letter-spacing: .05em; }
-
 .pill {
   display: inline-flex;
   align-items: center;
-  height: 20px;
+  height: var(--pill-h);
   padding: 0 8px;
   border: 1px solid var(--hairline);
   border-radius: 999px;
@@ -409,8 +411,7 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .crumb-sep { color: var(--disabled); }
 
 .section-summary,
-.tablist,
-.decision-summary,
+.dc-row,
 .log-row { cursor: pointer; }
 
 /* ==========================================================================
@@ -520,6 +521,13 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .badge[data-tone="warn"] { color: var(--amber); background: rgba(245, 158, 11, .10); border-color: rgba(245, 158, 11, .30); }
 .badge[data-tone="bad"] { color: var(--rose); background: rgba(244, 63, 94, .10); border-color: rgba(244, 63, 94, .30); }
 .badge[data-tone="muted"] { color: var(--muted); background: rgba(156, 163, 175, .08); border-color: rgba(156, 163, 175, .22); }
+/* the write-mode badge is the same pill as its neighbours: an unbordered badge
+   used to sit 2px shorter and broke the row (Stitch 42 telemetry cluster) */
+.badge-mode {
+  height: var(--pill-h);
+  font: 500 10px/1 var(--font-mono);
+  letter-spacing: .05em;
+}
 
 .bar {
   display: block;
@@ -829,11 +837,11 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 
 .subhead-row { display: flex; align-items: center; gap: 8px; margin: 14px 0 7px; }
 .subhead {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: .07em;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .02em;
   text-transform: uppercase;
-  color: var(--disabled);
+  color: var(--muted);
 }
 
 /* ==========================================================================
@@ -863,9 +871,9 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 /* labelled header facts (spec §4B): Catalog / Year / Format / Origin · Want */
 .meta-pair { display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; }
 .meta-key {
-  color: var(--disabled);
-  font-size: 9.5px;
-  letter-spacing: .06em;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: .02em;
   text-transform: uppercase;
 }
 .meta-val { min-width: 0; overflow-wrap: anywhere; }
@@ -929,21 +937,21 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 }
 .section-summary::-webkit-details-marker { display: none; }
 .section-summary:hover { background: #181C24; }
-.section-kicker { color: var(--disabled); font-size: 10px; }
+.section-kicker { color: var(--muted); font-size: 11px; }
 .section-title {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: .06em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--text);
 }
-.section-hint { margin-left: auto; color: var(--disabled); font-size: 10.5px; }
+.section-hint { margin-left: auto; color: var(--muted); font-size: 10.5px; }
 /* import mode status, right side of the Enrich summary (Stitch job detail 42) */
 .section-mode { margin-left: auto; font-size: 10.5px; white-space: nowrap; }
 .section-mode[data-tone="warn"] { color: var(--amber); }
 .section-mode[data-tone="bad"] { color: var(--rose); }
 .mode-sm { display: none; }
-.chev { color: var(--disabled); font-size: 14px; line-height: 1; transition: transform .12s ease; }
+.chev { color: var(--muted); font-size: 14px; line-height: 1; transition: transform .12s ease; }
 .section[open] > .section-summary .chev { transform: rotate(90deg); }
 .section-body { padding: 12px; border-top: 1px solid var(--hairline); }
 .section-body.flush { padding: 0; border-top: 1px solid var(--hairline); }
@@ -979,10 +987,10 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 }
 .kv-cell:last-child { border-right: 0; }
 .kv-cell-key {
-  color: var(--disabled);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: .07em;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .02em;
   text-transform: uppercase;
 }
 .kv-cell-val { color: var(--text); font-size: 12px; overflow-wrap: anywhere; }
@@ -1015,10 +1023,10 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .acq-row:last-child { padding-bottom: 0; }
 .acq-row .subhead-row { margin: 0; }
 .acq-key {
-  color: var(--disabled);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: .07em;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .02em;
   text-transform: uppercase;
 }
 
@@ -1036,7 +1044,7 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .override-bar .btn { margin-bottom: 0; }
 .ov-field { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .ov-field-grow { flex: 1 1 240px; }
-.ov-label { color: var(--disabled); font-size: 10px; white-space: nowrap; }
+.ov-label { color: var(--muted); font-size: 10px; white-space: nowrap; }
 .ov-field .select { max-width: 220px; }
 .ov-field .input { width: 100%; min-width: 0; }
 
@@ -1051,10 +1059,11 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
   padding: 6px 12px;
   background: var(--panel-high);
   border-bottom: 1px solid var(--hairline);
-  color: var(--disabled);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: .06em;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  letter-spacing: .02em;
   text-transform: uppercase;
   text-align: left;
   white-space: nowrap;
@@ -1071,14 +1080,14 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .file-plan-foot {
   padding: 6px 12px;
   border-top: 1px solid var(--hairline);
-  color: var(--disabled);
+  color: var(--muted);
   font-size: 10px;
 }
 .file-src-cell { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .file-src { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.file-dur { color: var(--disabled); font-size: 10px; flex: none; }
+.file-dur { color: var(--muted); font-size: 10px; flex: none; }
 .file-tags { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.file-lyrics { text-align: right; color: var(--disabled); white-space: nowrap; }
+.file-lyrics { text-align: right; color: var(--muted); white-space: nowrap; }
 .file-lyrics[data-has="yes"] { color: var(--emerald); }
 
 /* audio preview: a 24px toggle + hidden <audio>, no native player chrome */
@@ -1101,37 +1110,48 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 .play-btn.is-playing .play-icon { display: none; }
 .play-btn.is-playing .pause-icon { display: block; }
 .file-dst { color: var(--text); overflow-wrap: anywhere; }
-.fp-dst-dir { color: var(--disabled); }
-.file-arrow { color: var(--disabled); text-align: center; }
+.fp-dst-dir { color: var(--muted); }
+.file-arrow { color: var(--muted); text-align: center; }
 
 /* tabs */
-/* tab header row sits on the section panel itself: tinted strip + hairline */
+/* tab header row: a tinted strip with the two tab pills on it (Stitch job
+   detail 42 §3) — px-gutter-md/py-gutter-xs, gap-gutter-sm, border-b */
 .tablist {
   display: flex;
-  align-items: stretch;
-  gap: 2px;
-  padding: 0 10px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
   background: var(--panel-high);
   border-bottom: 1px solid var(--hairline);
 }
+/* a tab is a pill, not an underline: 26px tall = py-1 (4px) + label-md 16px
+   line + 1px border, 4px radius, surface fill and outline border when selected */
 .tab {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  height: 34px;
-  padding: 0 10px;
-  border: 0;
-  border-bottom: 2px solid transparent;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--panel-high);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--muted);
-  font-size: 11.5px;
-  font-weight: 550;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
   cursor: pointer;
+  transition: color .1s ease, background .1s ease, border-color .1s ease;
 }
 .tab:hover { color: var(--text); }
-.tab.is-active { color: var(--cyan); border-bottom-color: var(--cyan); }
-.tab-count { color: var(--disabled); font-size: 10px; }
-.tabpanel { padding: 10px 12px 12px; }
+.tab.is-active {
+  background: var(--canvas);
+  border-color: var(--hairline);
+  color: var(--text);
+}
+/* the count is part of the label, as Stitch writes "AI Decisions (5)" */
+.tab-count { color: inherit; opacity: .72; font-size: 10px; }
+.tabpanel { padding: 0; }
+.tabpanel > .empty-inline { padding: 10px 12px; }
 /* a flush body's empty state still needs the panel gutter */
 .flush-pad { padding: 10px 12px; }
 
@@ -1149,6 +1169,16 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 body[data-page="job"] .detail-delete-body { border: 0; }
 /* the event log reads as a plain table inside the section, not a panel in it */
 body[data-page="job"] .job-events { border: 0; border-radius: 0; background: transparent; }
+/* …and its header row is the same label-sm strip the other tables use */
+body[data-page="job"] .job-events .table-head {
+  height: 26px;
+  background: var(--panel-high);
+  border-bottom: 1px solid var(--hairline);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .02em;
+}
 /* …including the card treatment the log's rows get at 390px */
 body[data-page="job"] .job-events .log-item {
   margin-bottom: 0;
@@ -1159,34 +1189,80 @@ body[data-page="job"] .job-events .log-item {
 }
 body[data-page="job"] .job-events .log-item:last-child { border-bottom: 0; }
 
-.decision { border-bottom: 1px solid rgba(38, 42, 52, .6); }
-.decision:last-child { border-bottom: 0; }
-.decision-summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 4px 2px;
-  list-style: none;
-  flex-wrap: wrap;
-  min-width: 0;
-  overflow: hidden;
+/* decisions: a real table under the tab strip (Stitch job detail 42 §3).
+   Header row on the tinted strip, hairline rows at py-1.5/px-gutter-md, and the
+   detailed body in a full-width row beneath its own row. */
+.decisions { width: 100%; table-layout: fixed; border-collapse: collapse; }
+/* column shares follow the Stitch decisions table (18 / 28 / 14 / 14 / 26),
+   widened on the last column because our cell carries model + cost + latency */
+.dc-col-task { width: 16%; }
+.dc-col-choice { width: 27%; }
+.dc-col-conf { width: 12%; }
+.dc-col-status { width: 15%; }
+.dc-col-meta { width: 30%; }
+.decisions th {
+  padding: 6px 12px;
+  background: var(--panel-high);
+  border-bottom: 1px solid var(--hairline);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
 }
-.decision-summary::-webkit-details-marker { display: none; }
-.decision-summary .chev { margin-left: auto; }
-.decision[open] > .decision-summary .chev { transform: rotate(90deg); }
-.decision-task { font-size: 12px; font-weight: 550; }
-.decision-choice { color: var(--muted); font-size: 10.5px; overflow-wrap: anywhere; }
-.decision-conf { color: var(--text); font-size: 10.5px; }
-.decision-model, .decision-cost, .decision-latency { color: var(--disabled); font-size: 10px; }
-.decision-body { padding: 4px 2px 12px; }
-.rationale { color: var(--muted); font-size: 11.5px; margin-bottom: 8px; overflow-wrap: anywhere; }
+.decisions td {
+  padding: 6px 12px;
+  border-bottom: 1px solid rgba(38, 42, 52, .7);
+  vertical-align: middle;
+  min-width: 0;
+}
+.decisions th.is-right,
+.decisions td.is-right { text-align: right; }
+.dc-row { cursor: pointer; }
+.dc-row:hover td { background: #181C24; }
+.dc-row:focus-visible { outline: 1px solid var(--cyan); outline-offset: -1px; }
+.dc-row[aria-expanded="true"] td { background: #181C24; }
+.dc-task { color: var(--text); font-size: 12px; }
+.dc-choice {
+  color: var(--text);
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dc-conf { color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.dc-status { white-space: nowrap; }
+.dc-status .badge { font: 500 10px/1 var(--font-mono); padding: 0 6px; }
+.dc-meta { color: var(--muted); font-size: 10px; white-space: nowrap; }
+/* 1280px has room for model · cost · latency; 390px shows the cost only, as the
+   Stitch mobile row does, so the number never gets clipped away */
+.dc-cost { display: none; }
+.dc-meta-text {
+  display: inline-block;
+  max-width: calc(100% - 16px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+.dc-chev { font-size: 12px; vertical-align: middle; }
+.dc-row[aria-expanded="true"] .dc-chev { transform: rotate(90deg); }
+/* the opened body: surface fill and a cyan edge, as Stitch's expanded row */
+.dc-detail td {
+  padding: 8px 12px 12px;
+  background: var(--canvas);
+  border-left: 2px solid var(--cyan);
+}
+.decisions tbody tr:last-child td { border-bottom: 0; }
+.rationale { color: var(--muted); font-size: 12px; margin-bottom: 8px; overflow-wrap: anywhere; }
 
 .dist { display: flex; flex-direction: column; gap: 5px; max-width: 640px; }
 .dist-row { display: grid; grid-template-columns: minmax(0, 1fr) 200px 76px; gap: 8px; align-items: center; font-size: 11px; }
 .dist-label { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dist-bar .bar { width: 100%; }
-.dist-pct { color: var(--disabled); font-size: 10px; text-align: right; }
+.dist-pct { color: var(--muted); font-size: 10px; text-align: right; }
 .dist-row.is-abstain .dist-label { color: var(--amber); }
 
 /* JSON blocks */
@@ -1824,7 +1900,6 @@ a.decision-name:hover { color: var(--cyan); }
   .btn-sm { height: 36px; }
   .filter { height: 36px; }
   .input, .select, .toggle { height: 36px; }
-  .tab { height: 38px; }
   .play-btn { width: 36px; height: 36px; }
   .play-btn svg { width: 15px; height: 15px; }
   .statusbar-inner { gap: 7px; padding: 0 10px; }
@@ -1833,19 +1908,20 @@ a.decision-name:hover { color: var(--cyan); }
   /* compact telemetry: slskd chip, mode badge, `$X.XX / $25.00`, model pill —
      all four stay visible at 390px (spec §2; Stitch mobile keeps the budget) */
   .status-cluster { gap: 4px; }
-  .status-chip { height: 18px; padding: 0 5px; gap: 4px; font-size: 9px; }
-  .status-item { gap: 4px; font-size: 9.5px; }
-  .status-budget, .status-muted { font-size: 9.5px; }
+  /* same pill height as desktop: the bar shrinks to 38px, the pills keep the
+     Stitch 20px so slskd and the write mode never disagree (Stitch mobile) */
+  .status-chip { padding: 0 5px; gap: 4px; font-size: 10px; }
+  .status-item { gap: 4px; font-size: 10px; }
+  .status-budget, .status-muted { font-size: 10px; }
   .status-meter { display: none; }
-  .badge-mode { height: 17px; padding: 0 6px; font-size: 9px; }
+  .badge-mode { padding: 0 6px; font-size: 10px; }
   .pill-model {
     display: inline-block;
     min-width: 0;
-    max-width: 76px;
-    height: 18px;
+    max-width: 64px;
     padding: 0 6px;
-    font-size: 9px;
-    line-height: 16px;
+    font-size: 10px;
+    line-height: 18px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1960,8 +2036,8 @@ a.decision-name:hover { color: var(--cyan); }
   .pipeline-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .pipeline-arrow { display: none; }
   .pipeline-card { align-items: flex-start; gap: 4px; }
-  .pipeline-card-label { white-space: normal; font-size: 9.5px; line-height: 1.35; }
-  .pipeline-card-status { display: block; font-size: 9.5px; }
+  .pipeline-card-label { white-space: normal; font-size: 10px; line-height: 1.35; }
+  .pipeline-card-status { display: block; font-size: 10px; }
 
   .section-hint { display: none; }
   .section-mode { font-size: 10px; }
@@ -2002,9 +2078,36 @@ a.decision-name:hover { color: var(--cyan); }
   .fp-dst-dir { display: none; }
   .file-plan th:first-child,
   .file-plan td:first-child { padding-left: 10px; }
-  .decision-summary { gap: 6px; }
-  .decision-model, .decision-cost, .decision-latency { font-size: 9.5px; }
-  .decision-body .json { font-size: 10px; }
+  /* decisions stack into two-line rows, as the Stitch mobile panel: task +
+     confidence + status on the first line, choice + model on the second */
+  .decisions, .decisions tbody { display: block; }
+  .decisions thead { display: none; }
+  .dc-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas:
+      "task conf status"
+      "choice choice model";
+    align-items: center;
+    gap: 2px 8px;
+    padding: 6px 10px;
+    border-bottom: 1px solid rgba(38, 42, 52, .7);
+  }
+  .dc-row > .dc-task { grid-area: task; }
+  .dc-row > .dc-choice { grid-area: choice; }
+  .dc-row > .dc-conf { grid-area: conf; }
+  .dc-row > .dc-status { grid-area: status; justify-self: end; }
+  .dc-row > .dc-meta { grid-area: model; overflow: hidden; text-align: right; }
+  .dc-meta-text { display: none; }
+  .dc-cost { display: inline; }
+  .decisions td { display: block; padding: 0; border-bottom: 0; }
+  .dc-detail { display: block; }
+  .dc-detail td {
+    display: block;
+    padding: 8px 10px 10px;
+    border-bottom: 1px solid rgba(38, 42, 52, .7);
+  }
+  .dc-detail .json { font-size: 10px; }
 
   /* review */
   .decision-head { padding: 8px 10px; gap: 6px; }
@@ -2133,9 +2236,9 @@ a.decision-name:hover { color: var(--cyan); }
     align-items: center;
     min-height: 0;
   }
-  .log-time { grid-area: time; font-size: 9.5px; }
+  .log-time { grid-area: time; font-size: 10px; }
   .log-row > .cell:nth-child(2) { grid-area: level; justify-self: start; }
-  .log-stage { grid-area: stage; font-size: 9.5px; }
+  .log-stage { grid-area: stage; font-size: 10px; }
   .log-job { display: none; }
   .log-event { grid-area: event; white-space: normal; font-size: 11.5px; }
   .log-json-actions { grid-area: actions; }

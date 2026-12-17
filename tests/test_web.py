@@ -317,7 +317,7 @@ async def test_review_release_options_are_disambiguated(client: AsyncClient, dbp
 
     # the job-detail choice text uses the same label, so no fragment leaks there
     detail = (await client.get(f"/jobs/{job_id}")).text
-    choice_text = detail.split('class="decision-choice">', 1)[1].split("</span>", 1)[0]
+    choice_text = detail.split('class="dc-choice mono"', 1)[1].split(">", 1)[1].split("</td>", 1)[0]
     assert choice_text == "fly away / way out · 12 tracks"
 
 
