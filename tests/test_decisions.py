@@ -60,6 +60,27 @@ async def test_cache_prevents_second_provider_call(engine, mock_provider):
     assert r1.status == r2.status == "auto"
 
 
+async def test_insert_race_replays_stored_decision(engine, mock_provider, dbp, monkeypatch):
+    # two rapid review applies can both miss the cache and race on the UNIQUE
+    # cache_key: the loser must replay the stored row, not 500
+    import sqlite3 as _sq
+    from app import db as _db
+    mock = script_engine(engine, mock_provider, {
+        "lyrics_match": [[RawSample("a", None, 0.95, "clear")], [RawSample("a", None, 0.95, "clear")]],
+    })
+    await engine.decide("lyrics_match", CHOICES, {"x": 7})
+    real_insert = _db.insert_decision
+    def racing_insert(db_path, rec):
+        raise _sq.IntegrityError("UNIQUE constraint failed: decisions.cache_key")
+    monkeypatch.setattr(_db, "insert_decision", racing_insert)
+    # engine references db.insert_decision via module attr, so patch there too
+    import app.decisions.engine as eng
+    monkeypatch.setattr(eng.db, "insert_decision", racing_insert)
+    r = await engine.decide("lyrics_match", CHOICES, {"x": 7})
+    assert r.cached is True and r.choice == "a" and r.status == "auto"
+    assert mock.calls == 1  # no second provider call
+
+
 async def test_cache_key_changes_with_context(engine, mock_provider):
     mock = script_engine(engine, mock_provider, {
         "lyrics_match": [[RawSample("a", None, 0.95, "clear")]] * 2,

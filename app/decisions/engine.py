@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 import time
 from pathlib import Path
 
@@ -188,7 +189,24 @@ class DecisionEngine:
                               cost, latency_ms, cached=False, cache_key=ckey,
                               prompt=prompt if self.settings.debug else None, pkey=pkey)
             result.rationale = rationale
-            db.insert_decision(self.db_path, result.to_record())
+            try:
+                db.insert_decision(self.db_path, result.to_record())
+            except sqlite3.IntegrityError:
+                # a concurrent request (e.g. two rapid review applies) inserted the
+                # same cache_key first: replay the stored row instead of failing
+                existing = db.get_decision_by_cache(self.db_path, ckey)
+                if not existing:
+                    raise
+                audit(self.db_path, "decisions", "decision_cache_hit", item_id=req.item_id,
+                      task_type=req.task_type, cache_key=ckey[:12], note="insert race")
+                result_json = json.loads(existing["result_json"])
+                return self._mk(
+                    req, existing["choice"], json.loads(existing["distribution_json"]),
+                    float(existing["confidence"]), existing["status"], pname, use_model,
+                    result_json.get("samples", []), float(existing["cost_usd"]),
+                    int(existing["latency_ms"]), cached=True, cache_key=ckey,
+                    prompt=prompt if self.settings.debug else None, pkey=pkey,
+                )
             audit(self.db_path, "decisions", "decision",
                   item_id=req.item_id, task_type=req.task_type, provider=pname, model=use_model,
                   choice=choice if req.choices is not None else "generated",
