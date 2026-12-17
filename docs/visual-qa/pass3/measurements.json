@@ -1,0 +1,547 @@
+{
+  "probe": {
+    "method": "playwright chromium, page.evaluate + getComputedStyle on /jobs/{1,2,3,6}, sections forced open",
+    "viewports": {
+      "desktop": "1280x900",
+      "mobile": "390x844"
+    },
+    "before_app": "git worktree at ba4e8fe (branch base), SOULMATE_MOCK=1 preview_ui.py --port 8098",
+    "after_app": "this branch, SOULMATE_MOCK=1 preview_ui.py --port 8099",
+    "live": "http://192.168.86.32:8091 (deployed main @ e5aecbc), CSS substituted via page.route",
+    "note": "color channels are rgb(); 156,163,175 = #9CA3AF (text-on-surface-muted), 229,231,235 = #E5E7EB (text-on-surface), 107,114,128 = #6B7280 (disabled), 28,32,41 = #1C2029 (surface-container-high), 15,17,21 = #0F1115 (surface)"
+  },
+  "complaint1_decisions_and_events": {
+    "tab_strip": {
+      "tablist_height": {
+        "before": 35,
+        "after": 35
+      },
+      "tab_height": {
+        "before": 34,
+        "after": 26
+      },
+      "tab_font_size": {
+        "before": "11.5px",
+        "after": "12px"
+      },
+      "tab_text_color": {
+        "before": "rgb(56, 189, 248)",
+        "after": "rgb(229, 231, 235)"
+      },
+      "tab_background": {
+        "before": "rgba(0, 0, 0, 0)",
+        "after": "rgb(15, 17, 21)"
+      },
+      "tab_border_bottom_width": {
+        "before": "2px",
+        "after": "1px"
+      },
+      "tab_count_color": {
+        "before": "rgb(107, 114, 128)",
+        "after": "rgb(229, 231, 235)"
+      },
+      "mobile_tablist_height": {
+        "before": 39,
+        "after": 35
+      },
+      "mobile_tab_height": {
+        "before": 38,
+        "after": 26
+      },
+      "stitch": "tablist px-gutter-md/py-gutter-xs bg-surface-container-high border-b; tab px-gutter-sm py-1 rounded bg-surface border border-outline text-on-surface label-md 12/16/500 -> 26px pill in a 35px strip"
+    },
+    "decisions_table": {
+      "header_row_present_before": false,
+      "header_row_present_after": true,
+      "th_font_size": {
+        "before": null,
+        "after": "11px"
+      },
+      "th_color": {
+        "before": null,
+        "after": "rgb(156, 163, 175)"
+      },
+      "th_background": {
+        "before": null,
+        "after": "rgb(28, 32, 41)"
+      },
+      "th_text_transform": {
+        "before": null,
+        "after": "uppercase"
+      },
+      "th_height": {
+        "before": null,
+        "after": 26.5
+      },
+      "row_height": {
+        "before": null,
+        "after": 34
+      },
+      "mobile_row_height": {
+        "before": null,
+        "after": 49.5
+      },
+      "row_padding": "6px 12px (td), Stitch py-1.5 px-gutter-md",
+      "task_font": {
+        "before": null,
+        "after": "12px"
+      },
+      "choice_font": {
+        "before": null,
+        "after": "10px"
+      },
+      "confidence_font": {
+        "before": null,
+        "after": "10px"
+      },
+      "meta_font": {
+        "before": null,
+        "after": "10px"
+      },
+      "status_badge_font": {
+        "before": null,
+        "after": "10px"
+      },
+      "status_badge_height": {
+        "before": null,
+        "after": 20
+      },
+      "stitch": "thead border-b bg-surface-container-high, th py-1.5 px-gutter-md label-sm 11px uppercase muted; tbody divide-y; td body-sm 12px / mono-xs 10px; badge px-1.5 py-0.5 rounded mono-xs"
+    },
+    "event_log_header": {
+      "font_size": {
+        "before": "10px",
+        "after": "11px"
+      },
+      "background": {
+        "before": "rgb(18, 21, 27)",
+        "after": "rgb(28, 32, 41)"
+      },
+      "time_font_mobile": {
+        "before": "9.5px",
+        "after": "10px"
+      }
+    }
+  },
+  "complaint2_header_colors": {
+    "file_plan_th_color": {
+      "before": "rgb(107, 114, 128)",
+      "after": "rgb(156, 163, 175)"
+    },
+    "file_plan_th_font_size": {
+      "before": "9.5px",
+      "after": "11px"
+    },
+    "kv_cell_key_color": {
+      "before": "rgb(107, 114, 128)",
+      "after": "rgb(156, 163, 175)"
+    },
+    "kv_cell_key_font_size": {
+      "before": "9.5px",
+      "after": "11px"
+    },
+    "stitch_token": "text-on-surface-muted #9CA3AF, label-sm 11px, uppercase, letter-spacing .02em"
+  },
+  "complaint3_type_scale": {
+    "meta_key": {
+      "font": {
+        "before": "9.5px",
+        "after": "11px"
+      },
+      "color": {
+        "before": "rgb(107, 114, 128)",
+        "after": "rgb(156, 163, 175)"
+      }
+    },
+    "acq_key": {
+      "font": {
+        "before": "9.5px",
+        "after": "11px"
+      }
+    },
+    "subhead": {
+      "font": {
+        "before": "10px",
+        "after": "11px"
+      }
+    },
+    "section_kicker": {
+      "font": {
+        "before": "10px",
+        "after": "11px"
+      }
+    },
+    "tab_font": {
+      "font": {
+        "before": "11.5px",
+        "after": "12px"
+      }
+    },
+    "event_time_mobile": {
+      "font": {
+        "before": "9.5px",
+        "after": "10px"
+      }
+    },
+    "event_stage_mobile": {
+      "font": {
+        "before": "9.5px",
+        "after": "10px"
+      }
+    },
+    "pipeline_label_mobile": {
+      "font": {
+        "before": "9.5px",
+        "after": "10px"
+      }
+    },
+    "tokens": {
+      "label-sm": "11px/14px",
+      "label-md": "12px/16px",
+      "body-sm": "12px/16px",
+      "mono-xs": "10px/14px",
+      "mono-sm": "11px/15px"
+    }
+  },
+  "complaint4_title_brightness": {
+    "section_title_color": {
+      "before": "rgb(156, 163, 175)",
+      "after": "rgb(229, 231, 235)"
+    },
+    "section_title_font": {
+      "before": "11px",
+      "after": "12px"
+    },
+    "page_title_color": {
+      "before": "rgb(229, 231, 235)",
+      "after": "rgb(229, 231, 235)"
+    },
+    "page_title_font": {
+      "before": "18px",
+      "after": "18px"
+    },
+    "mobile_page_title_font": {
+      "before": "16px",
+      "after": "16px"
+    },
+    "stitch_token": "text-on-surface #E5E7EB"
+  },
+  "complaint5_statusbar": {
+    "bar_height": {
+      "desktop": {
+        "before": 40,
+        "after": 40
+      },
+      "mobile": {
+        "before": 38,
+        "after": 38
+      }
+    },
+    "slskd_chip_height": {
+      "desktop": {
+        "before": 20,
+        "after": 20
+      },
+      "mobile": {
+        "before": 18,
+        "after": 20
+      }
+    },
+    "write_mode_badge_height": {
+      "desktop": {
+        "before": 20,
+        "after": 20
+      },
+      "mobile": {
+        "before": 17,
+        "after": 20
+      }
+    },
+    "budget_item_height": {
+      "desktop": {
+        "before": 15.9,
+        "after": 20
+      },
+      "mobile": {
+        "before": 13.8,
+        "after": 20
+      }
+    },
+    "model_pill_height": {
+      "desktop": {
+        "before": 20,
+        "after": 20
+      },
+      "mobile": {
+        "before": 18,
+        "after": 20
+      }
+    },
+    "live_host": {
+      "job1-desktop": {
+        "deployed": {
+          "bar": 40,
+          "slskd": 20,
+          "mode": 20,
+          "budget": 15.9,
+          "model": 20,
+          "scrollWidth": 1280,
+          "viewport": 1280
+        },
+        "branch_css": {
+          "bar": 40,
+          "slskd": 20,
+          "mode": 20,
+          "budget": 20,
+          "model": 20,
+          "scrollWidth": 1280,
+          "viewport": 1280
+        }
+      },
+      "job2-desktop": {
+        "deployed": {
+          "bar": null,
+          "slskd": null,
+          "mode": null,
+          "budget": null,
+          "model": null,
+          "scrollWidth": 1280,
+          "viewport": 1280
+        },
+        "branch_css": {
+          "bar": null,
+          "slskd": null,
+          "mode": null,
+          "budget": null,
+          "model": null,
+          "scrollWidth": 1280,
+          "viewport": 1280
+        }
+      },
+      "job3-desktop": {
+        "deployed": {
+          "bar": 40,
+          "slskd": 20,
+          "mode": 20,
+          "budget": 15.9,
+          "model": 20,
+          "scrollWidth": 1280,
+          "viewport": 1280
+        },
+        "branch_css": {
+          "bar": 40,
+          "slskd": 20,
+          "mode": 20,
+          "budget": 20,
+          "model": 20,
+          "scrollWidth": 1280,
+          "viewport": 1280
+        }
+      },
+      "job1-mobile": {
+        "deployed": {
+          "bar": 38,
+          "slskd": 18,
+          "mode": 17,
+          "budget": 13.8,
+          "model": 18,
+          "scrollWidth": 390,
+          "viewport": 390
+        },
+        "branch_css": {
+          "bar": 38,
+          "slskd": 20,
+          "mode": 20,
+          "budget": 20,
+          "model": 20,
+          "scrollWidth": 390,
+          "viewport": 390
+        }
+      },
+      "job2-mobile": {
+        "deployed": {
+          "bar": null,
+          "slskd": null,
+          "mode": null,
+          "budget": null,
+          "model": null,
+          "scrollWidth": 390,
+          "viewport": 390
+        },
+        "branch_css": {
+          "bar": null,
+          "slskd": null,
+          "mode": null,
+          "budget": null,
+          "model": null,
+          "scrollWidth": 390,
+          "viewport": 390
+        }
+      },
+      "job3-mobile": {
+        "deployed": {
+          "bar": 38,
+          "slskd": 18,
+          "mode": 17,
+          "budget": 13.8,
+          "model": 18,
+          "scrollWidth": 390,
+          "viewport": 390
+        },
+        "branch_css": {
+          "bar": 38,
+          "slskd": 20,
+          "mode": 20,
+          "budget": 20,
+          "model": 20,
+          "scrollWidth": 390,
+          "viewport": 390
+        }
+      }
+    },
+    "spec": "bar 40px desktop / 38px mobile; pills 20px (Stitch: mono-xs 14px line + 2x2px padding + 1px border)"
+  },
+  "regressions_checked": {
+    "flatten_probe": {
+      "rule": "inside every .section-body, no layout container may have border-width > 0 AND border-radius > 0 AND a non-transparent background; controls and content excluded",
+      "before": {
+        "job1-desktop": {
+          "layout_boxes": 0,
+          "scanned": 26
+        },
+        "job2-desktop": {
+          "layout_boxes": 0,
+          "scanned": 25
+        },
+        "job3-desktop": {
+          "layout_boxes": 0,
+          "scanned": 33
+        },
+        "job6-desktop": {
+          "layout_boxes": 0,
+          "scanned": 29
+        },
+        "job1-mobile": {
+          "layout_boxes": 0,
+          "scanned": 26
+        },
+        "job2-mobile": {
+          "layout_boxes": 0,
+          "scanned": 25
+        },
+        "job3-mobile": {
+          "layout_boxes": 0,
+          "scanned": 33
+        },
+        "job6-mobile": {
+          "layout_boxes": 0,
+          "scanned": 29
+        }
+      },
+      "after": {
+        "job1-desktop": {
+          "layout_boxes": 0,
+          "scanned": 26
+        },
+        "job2-desktop": {
+          "layout_boxes": 0,
+          "scanned": 24
+        },
+        "job3-desktop": {
+          "layout_boxes": 0,
+          "scanned": 65
+        },
+        "job6-desktop": {
+          "layout_boxes": 0,
+          "scanned": 29
+        },
+        "job1-mobile": {
+          "layout_boxes": 0,
+          "scanned": 26
+        },
+        "job2-mobile": {
+          "layout_boxes": 0,
+          "scanned": 24
+        },
+        "job3-mobile": {
+          "layout_boxes": 0,
+          "scanned": 65
+        },
+        "job6-mobile": {
+          "layout_boxes": 0,
+          "scanned": 29
+        }
+      }
+    },
+    "overflow": {
+      "before": {
+        "job1-desktop": {
+          "scrollWidth": 1280,
+          "viewport": 1280
+        },
+        "job2-desktop": {
+          "scrollWidth": 1280,
+          "viewport": 1280
+        },
+        "job3-desktop": {
+          "scrollWidth": 1280,
+          "viewport": 1280
+        },
+        "job6-desktop": {
+          "scrollWidth": 1280,
+          "viewport": 1280
+        },
+        "job1-mobile": {
+          "scrollWidth": 390,
+          "viewport": 390
+        },
+        "job2-mobile": {
+          "scrollWidth": 390,
+          "viewport": 390
+        },
+        "job3-mobile": {
+          "scrollWidth": 390,
+          "viewport": 390
+        },
+        "job6-mobile": {
+          "scrollWidth": 390,
+          "viewport": 390
+        }
+      },
+      "after": {
+        "job1-desktop": {
+          "scrollWidth": 1280,
+          "viewport": 1280
+        },
+        "job2-desktop": {
+          "scrollWidth": 1280,
+          "viewport": 1280
+        },
+        "job3-desktop": {
+          "scrollWidth": 1280,
+          "viewport": 1280
+        },
+        "job6-desktop": {
+          "scrollWidth": 1280,
+          "viewport": 1280
+        },
+        "job1-mobile": {
+          "scrollWidth": 390,
+          "viewport": 390
+        },
+        "job2-mobile": {
+          "scrollWidth": 390,
+          "viewport": 390
+        },
+        "job3-mobile": {
+          "scrollWidth": 390,
+          "viewport": 390
+        },
+        "job6-mobile": {
+          "scrollWidth": 390,
+          "viewport": 390
+        }
+      }
+    }
+  }
+}
