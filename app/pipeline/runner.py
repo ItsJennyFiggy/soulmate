@@ -12,11 +12,16 @@ from app.pipeline import classify as classify_mod
 from app.pipeline import lyrics_stage, metadata, romanize
 from app.pipeline.intake import stage_item
 from app.pipeline.state import (
+    AUDIO_EXTS,
+    MAX_COMPONENT,
     iter_audio_files,
     read_tags,
     safe_join,
     sanitize_component,
 )
+
+# destination names follow the library's existing Picard layout ("NN - Title.ext")
+_TRACK_RE = re.compile(r"\s*(\d+)")
 
 
 def _clean_name(name: str) -> str:
@@ -76,6 +81,60 @@ def _render_dir(template: str, fields: dict) -> str:
     for k, v in fields.items():
         out = out.replace("{" + k + "}", str(v))
     return out.strip("/")
+
+
+def _track_number(tags: dict) -> str:
+    """Zero-padded track number from a tag value like "3", "03" or "3/12"."""
+    m = _TRACK_RE.match(str(tags.get("tracknumber") or ""))
+    if not m or int(m.group(1)) <= 0:
+        return ""
+    return f"{int(m.group(1)):02d}"
+
+
+def _fit(stem: str, ext: str, dup: int = 1) -> str:
+    """Assemble a filename that keeps its extension and collision suffix."""
+    suffix = "" if dup < 2 else f" ({dup})"
+    return f"{stem[: MAX_COMPONENT - len(suffix) - len(ext)].rstrip()}{suffix}{ext}"
+
+
+def _name_parts(src: Path, tags: dict) -> tuple[str, str]:
+    """Stem and extension for a destination file: "NN - Title" / ".flac"."""
+    if src.suffix.lower() not in AUDIO_EXTS:
+        return sanitize_component(src.name), ""  # covers, logs: name untouched
+    title = sanitize_component(str(tags.get("title") or src.stem))
+    side = _track_number(tags)
+    return (f"{side} - {title}" if side else title), src.suffix
+
+
+def destination_filename(src: Path, tags: dict) -> str:
+    """Picard-style name from the file's own tags: "NN - Title.ext".
+
+    Track number zero-padded to two digits, title only (the artist lives in the
+    parent folder), source extension and case kept. Without a track number the
+    name is "Title.ext"; without a title tag the sanitized source stem is used.
+    """
+    return _fit(*_name_parts(src, tags))
+
+
+def destination_filenames(entries: list[tuple[Path, dict]]) -> list[str]:
+    """Destination names for `entries` [(src, tags)], in the same order.
+
+    Clashes get " (2)", " (3)", ... numbered by source name so the plan is
+    stable across runs.
+    """
+    tags_by_src = dict(entries)
+    taken: set[str] = set()
+    names: dict[Path, str] = {}
+    for src in sorted(tags_by_src, key=lambda p: (p.name, str(p))):
+        stem, ext = _name_parts(src, tags_by_src[src])
+        dup = 1
+        name = _fit(stem, ext, dup)
+        while name in taken:
+            dup += 1
+            name = _fit(stem, ext, dup)
+        taken.add(name)
+        names[src] = name
+    return [names[src] for src, _tags in entries]
 
 
 def render_rule_destination(
@@ -141,10 +200,10 @@ async def run_item(settings, rules, engine: DecisionEngine, db_path: Path, item:
         rule_dir = next((r.dir for r in rules.routing if r.id == rule), "{artist}/{album}")
         dest_rel = _render_dir(rule_dir, fields)
 
+        tagged = [(src, read_tags(src)) for src in iter_audio_files(work_path)]
         files = []
-        for src in iter_audio_files(work_path):
-            tags = read_tags(src)
-            dst_rel = f"{dest_rel}/{sanitize_component(src.name)}"
+        for (src, tags), name in zip(tagged, destination_filenames(tagged)):
+            dst_rel = f"{dest_rel}/{name}"
             files.append({
                 "src": str(src),
                 "dst": str(safe_join(Path(rules.library_root), dst_rel)),
