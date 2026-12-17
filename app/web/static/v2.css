@@ -1128,6 +1128,7 @@ code, .mono { font-family: var(--font-mono); font-variant-ligatures: none; }
 /* a tab is a pill, not an underline: 26px tall = py-1 (4px) + label-md 16px
    line + 1px border, 4px radius, surface fill and outline border when selected */
 .tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2251,13 +2252,15 @@ a.decision-name:hover { color: var(--cyan); }
   .log-copy { opacity: 1; width: 28px; height: 28px; border-color: transparent; }
   .log-json { margin: 2px 10px 8px; font-size: 10px; max-height: 220px; }
 
-  /* inline text links and the path toggle keep their painted box but get a
-     36px tap area (spec §1; WCAG 2.5.8 exempts links inside a sentence) */
+  /* inline text links, the path toggle and the pill tabs keep their painted
+     box but get a 36px tap area (spec §1; WCAG 2.5.8 exempts links inside a
+     sentence, and Stitch job detail §3 keeps the tab a 26px pill) */
   .breadcrumb a::after,
   .decision-job::after,
   .brand::after,
   .log-copy::after,
-  .path-toggle::after {
+  .path-toggle::after,
+  .tab::after {
     content: ""; position: absolute; left: 0; right: 0; top: 50%;
     height: 36px; transform: translateY(-50%);
   }
